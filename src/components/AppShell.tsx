@@ -1,10 +1,12 @@
 import type { ReactNode } from 'react'
 import {
+  ArrowLeft,
   BookA,
   Bookmark,
   BookOpen,
   ClipboardCheck,
   FlaskConical,
+  Home,
   Moon,
   Pill,
   Search,
@@ -18,10 +20,6 @@ interface AppShellProps {
   onOpenSearch: () => void
   theme: 'light' | 'dark'
   onToggleTheme: () => void
-  completedLessonsCount: number
-  totalLessonsCount: number
-  completedCaseCount: number
-  totalCaseCount: number
   children: ReactNode
 }
 
@@ -29,16 +27,25 @@ interface NavItem {
   id: AppSection
   label: string
   shortLabel: string
-  icon: typeof Pill
+  icon: typeof Home
 }
 
-const NAV_ITEMS: NavItem[] = [
+const DESKTOP_NAV: NavItem[] = [
+  { id: 'home', label: 'Home', shortLabel: 'Home', icon: Home },
   { id: 'learn', label: 'Learn', shortLabel: 'Learn', icon: BookOpen },
   { id: 'medications', label: 'Medications', shortLabel: 'Meds', icon: Pill },
   { id: 'labs', label: 'Blood Tests', shortLabel: 'Labs', icon: FlaskConical },
   { id: 'quiz', label: 'Lab Quiz', shortLabel: 'Quiz', icon: ClipboardCheck },
   { id: 'abbreviations', label: 'Abbreviations', shortLabel: 'Abbr', icon: BookA },
-  { id: 'study-hub', label: 'Notes & Saved', shortLabel: 'Saved', icon: Bookmark },
+  { id: 'study-hub', label: 'Saved', shortLabel: 'Saved', icon: Bookmark },
+]
+
+const MOBILE_NAV: NavItem[] = [
+  { id: 'home', label: 'Home', shortLabel: 'Home', icon: Home },
+  { id: 'learn', label: 'Learn', shortLabel: 'Learn', icon: BookOpen },
+  { id: 'medications', label: 'Medications', shortLabel: 'Meds', icon: Pill },
+  { id: 'labs', label: 'Blood Tests', shortLabel: 'Labs', icon: FlaskConical },
+  { id: 'quiz', label: 'Lab Quiz', shortLabel: 'Quiz', icon: ClipboardCheck },
 ]
 
 export function AppShell({
@@ -47,97 +54,99 @@ export function AppShell({
   onOpenSearch,
   theme,
   onToggleTheme,
-  completedLessonsCount,
-  totalLessonsCount,
-  completedCaseCount,
-  totalCaseCount,
   children,
 }: AppShellProps) {
   return (
     <div className="flex min-h-screen flex-col bg-[var(--bg)] text-[var(--text)]">
-      {/* Clean White Top Header matching Patch & Pixel Anatomy Map */}
-      <header className="sticky top-0 z-30 border-b border-[var(--border)] bg-[var(--surface)]">
-        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
-          {/* Left: Brand */}
+      {/* Crisp White Top Bar */}
+      <header className="sticky top-0 z-30 border-b border-[var(--border)] bg-[var(--surface)] shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+        <div className="mx-auto flex h-15 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
+          {/* Left: Brand / Home Link */}
           <div className="flex shrink-0 items-center gap-2.5">
+            {activeSection !== 'home' && (
+              <button
+                type="button"
+                onClick={() => onChangeSection('home')}
+                className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1.5 text-xs font-medium text-[var(--text)] transition-colors hover:bg-[var(--bg-subtle)] lg:hidden"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" />
+                <span>Home</span>
+              </button>
+            )}
+
             <button
               type="button"
-              onClick={() => onChangeSection('learn')}
-              className="flex items-center gap-2 text-left"
+              onClick={() => onChangeSection('home')}
+              className="flex items-center gap-2.5 text-left"
+              aria-label="Go to WardWise AU Home"
             >
-              <span className="flex h-7 w-7 items-center justify-center rounded-md bg-[var(--primary)] font-mono-data text-sm font-bold text-white dark:text-slate-950">
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--primary)] font-mono-data text-base font-bold text-white dark:text-slate-950">
                 +
               </span>
               <span className="leading-tight">
-                <span className="block text-sm font-semibold tracking-tight text-[var(--text)]">
+                <span className="block text-[15px] font-semibold tracking-tight text-[var(--text)]">
                   WardWise AU
                 </span>
                 <span className="hidden text-[11px] font-medium text-[var(--primary)] sm:block">
-                  Nursing Clinical Guide
+                  Australian Nursing Guide
                 </span>
               </span>
             </button>
           </div>
 
-          {/* Center: Desktop Underline Tabs */}
-          <nav
-            className="hidden h-full items-stretch gap-1 lg:flex"
-            aria-label="Primary navigation"
-          >
-            {NAV_ITEMS.map((item) => {
+          {/* Center: Clear Desktop Navigation */}
+          <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary navigation">
+            {DESKTOP_NAV.map((item) => {
+              const Icon = item.icon
               const isActive = activeSection === item.id
-              const progressHint =
-                item.id === 'learn' && completedLessonsCount > 0
-                  ? `${completedLessonsCount}/${totalLessonsCount}`
-                  : item.id === 'quiz' && completedCaseCount > 0
-                    ? `${completedCaseCount}/${totalCaseCount}`
-                    : null
-
               return (
                 <button
                   key={item.id}
                   type="button"
                   onClick={() => onChangeSection(item.id)}
                   aria-current={isActive ? 'page' : undefined}
-                  className={`relative flex items-center gap-1.5 border-b-2 px-3 text-[13px] font-medium transition-colors ${
+                  className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-[13.5px] font-medium transition-colors ${
                     isActive
-                      ? 'border-[var(--primary)] text-[var(--primary)]'
-                      : 'border-transparent text-[var(--text-muted)] hover:text-[var(--text)]'
+                      ? 'bg-[var(--primary-soft)] font-semibold text-[var(--primary)]'
+                      : 'text-[var(--text-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text)]'
                   }`}
                 >
+                  <Icon className="h-4 w-4 shrink-0" />
                   <span>{item.label}</span>
-                  {progressHint && (
-                    <span className="font-mono-data text-[11px] text-[var(--text-subtle)]">
-                      {progressHint}
-                    </span>
-                  )}
                 </button>
               )
             })}
           </nav>
 
-          {/* Right: Search & Optional Night Shift Toggle */}
+          {/* Right: Quick Search & Night Shift Toggle */}
           <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={onOpenSearch}
-              className="flex items-center gap-2 rounded-md border border-[var(--border)] bg-[var(--bg-subtle)] px-2.5 py-1.5 text-xs text-[var(--text-subtle)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text)] sm:w-52 sm:justify-between"
-              aria-label="Search medications, labs, and abbreviations"
+              onClick={() => onChangeSection('abbreviations')}
+              className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-medium lg:hidden ${
+                activeSection === 'abbreviations'
+                  ? 'border-[var(--primary)] bg-[var(--primary-soft)] text-[var(--primary)]'
+                  : 'border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)]'
+              }`}
             >
-              <span className="flex items-center gap-1.5">
-                <Search className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline">Search guide...</span>
-                <span className="sm:hidden">Search</span>
-              </span>
-              <kbd className="hidden rounded border border-[var(--border)] bg-[var(--surface)] px-1 font-mono-data text-[10px] sm:inline">
-                Ctrl K
-              </kbd>
+              <BookA className="h-3.5 w-3.5" />
+              <span>Abbr</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={onOpenSearch}
+              className="inline-flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--bg-subtle)] px-3 py-1.5 text-xs font-medium text-[var(--text-muted)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text)]"
+              aria-label="Open quick search"
+            >
+              <Search className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Search</span>
             </button>
 
             <button
               type="button"
               onClick={onToggleTheme}
-              className="rounded-md border border-[var(--border)] bg-[var(--surface)] p-1.5 text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--text)]"
+              className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-2 text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--text)]"
               title={theme === 'dark' ? 'Switch to light theme' : 'Switch to night shift dark theme'}
               aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
             >
@@ -147,32 +156,31 @@ export function AppShell({
         </div>
       </header>
 
-      {/* Main Content */}
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 pb-24 sm:px-6 lg:py-7 lg:pb-10">
+      {/* Main Content Workspace */}
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 pb-24 sm:px-6 lg:py-8 lg:pb-12">
         {children}
       </main>
 
-      {/* Slim Clinical Disclaimer Footer matching Anatomy Map */}
-      <footer className="hidden border-t border-[var(--border)] bg-[var(--surface)] px-6 py-2.5 text-[11px] text-[var(--text-subtle)] lg:block">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4">
+      {/* Slim Footer */}
+      <footer className="hidden border-t border-[var(--border)] bg-[var(--surface)] px-6 py-2.5 text-xs text-[var(--text-subtle)] lg:block">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4">
           <span>
             <strong className="font-semibold text-[var(--text-muted)]">
               Educational reference only.
             </strong>{' '}
-            Verify doses, contraindications, and local protocols against eMIMS, AMH, AIDH, and
-            hospital clinical guidelines.
+            Always verify doses and protocols against eMIMS, AMH, AIDH, and local hospital policy.
           </span>
           <span className="shrink-0 font-mono-data">Australian SI Units · ACSQHC Standards</span>
         </div>
       </footer>
 
-      {/* Mobile Bottom Tab Bar */}
+      {/* Mobile Bottom Tab Bar — 5 roomy thumb-friendly tabs */}
       <nav
         className="safe-pb fixed inset-x-0 bottom-0 z-30 border-t border-[var(--border)] bg-[var(--surface)] lg:hidden"
         aria-label="Mobile navigation"
       >
-        <div className="grid grid-cols-6">
-          {NAV_ITEMS.map((item) => {
+        <div className="grid grid-cols-5">
+          {MOBILE_NAV.map((item) => {
             const Icon = item.icon
             const isActive = activeSection === item.id
             return (
@@ -180,7 +188,7 @@ export function AppShell({
                 key={item.id}
                 type="button"
                 onClick={() => onChangeSection(item.id)}
-                className={`flex flex-col items-center justify-center gap-0.5 py-2 text-[10px] font-medium transition-colors ${
+                className={`flex flex-col items-center justify-center gap-1 py-2.5 text-[11px] font-medium transition-colors ${
                   isActive ? 'text-[var(--primary)]' : 'text-[var(--text-subtle)]'
                 }`}
                 aria-current={isActive ? 'page' : undefined}

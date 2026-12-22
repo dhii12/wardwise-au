@@ -4,13 +4,12 @@ import { AbbreviationsView } from './components/AbbreviationsView'
 import { AppShell } from './components/AppShell'
 import { BloodTestsView } from './components/BloodTestsView'
 import { GlobalSearchModal } from './components/GlobalSearchModal'
+import { HomeHubView } from './components/HomeHubView'
 import { LabQuizView } from './components/LabQuizView'
 import { LearnView } from './components/LearnView'
 import { MedicationsView } from './components/MedicationsView'
 import { StudyHubView } from './components/StudyHubView'
 import { MEDICAL_ABBREVIATIONS } from './data/abbreviations'
-import { CURRICULUM_LESSONS } from './data/curriculum'
-import { LAB_QUIZ_CASES } from './data/labQuizCases'
 import { MEDICATIONS } from './data/medications'
 import { useStudyState } from './hooks/useStudyState'
 import type { AppSection } from './types/clinical'
@@ -36,7 +35,7 @@ export default function App() {
     resetProgress,
   } = useStudyState()
 
-  const [section, setSection] = useState<AppSection>('learn')
+  const [section, setSection] = useState<AppSection>('home')
   const [searchOpen, setSearchOpen] = useState(false)
   const [selectedLessonId, setSelectedLessonId] = useState<string | null>(null)
   const [selectedMedId, setSelectedMedId] = useState<string | null>(null)
@@ -66,6 +65,12 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [])
 
+  const navigateSection = (next: AppSection) => {
+    if (next !== 'abbreviations') setLaunchAbbrQuiz(false)
+    setSection(next)
+    window.scrollTo({ top: 0 })
+  }
+
   const navigateToLesson = (id: string) => {
     setSelectedLessonId(id)
     setSection('learn')
@@ -91,12 +96,13 @@ export default function App() {
   }
 
   const navigateToAbbreviation = (id: string) => {
+    setLaunchAbbrQuiz(false)
     setHighlightedAbbrId(id)
     setSection('abbreviations')
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
-  const handleStartAbbrQuizFromLearn = () => {
+  const handleStartHardAbbrQuiz = () => {
     setLaunchAbbrQuiz(true)
     setSection('abbreviations')
     window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -122,19 +128,26 @@ export default function App() {
 
       <AppShell
         activeSection={section}
-        onChangeSection={(next) => {
-          if (next !== 'abbreviations') setLaunchAbbrQuiz(false)
-          setSection(next)
-          window.scrollTo({ top: 0 })
-        }}
+        onChangeSection={navigateSection}
         onOpenSearch={() => setSearchOpen(true)}
         theme={state.theme}
         onToggleTheme={toggleTheme}
-        completedLessonsCount={state.completedLessons.length}
-        totalLessonsCount={CURRICULUM_LESSONS.length}
-        completedCaseCount={Object.keys(state.completedCases).length}
-        totalCaseCount={LAB_QUIZ_CASES.length}
       >
+        {section === 'home' && (
+          <HomeHubView
+            state={state}
+            allMedications={allMedications}
+            allAbbreviations={allAbbreviations}
+            onNavigateSection={navigateSection}
+            onSelectLesson={navigateToLesson}
+            onSelectMedication={navigateToMedication}
+            onSelectLab={navigateToLab}
+            onSelectCase={navigateToCase}
+            onSelectAbbreviation={navigateToAbbreviation}
+            onStartHardAbbrQuiz={handleStartHardAbbrQuiz}
+          />
+        )}
+
         {section === 'learn' && (
           <LearnView
             selectedLessonId={selectedLessonId}
@@ -144,7 +157,7 @@ export default function App() {
             onNavigateToMedication={navigateToMedication}
             onNavigateToLab={navigateToLab}
             onNavigateToCase={navigateToCase}
-            onStartAbbrQuiz={handleStartAbbrQuizFromLearn}
+            onStartAbbrQuiz={handleStartHardAbbrQuiz}
           />
         )}
 

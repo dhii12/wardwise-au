@@ -175,12 +175,12 @@ export function LabQuizView({
     )
 
     return (
-      <div className="space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-3">
+      <div className="space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <button
             type="button"
             onClick={() => onSelectCase(null)}
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--primary)] hover:underline"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2 text-sm font-medium text-[var(--primary)] hover:border-[var(--primary)]"
           >
             <ArrowLeft className="h-4 w-4" />
             <span>All Clinical Cases</span>
@@ -189,45 +189,48 @@ export function LabQuizView({
           <button
             type="button"
             onClick={() => setHideFlags((v) => !v)}
-            className={`inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors ${
+            className={`inline-flex items-center gap-1.5 rounded-lg border px-3.5 py-2 text-sm font-medium transition-colors ${
               hideFlags
                 ? 'border-[var(--primary)] bg-[var(--primary-soft)] text-[var(--primary)]'
                 : 'border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)]'
             }`}
           >
-            {hideFlags ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
-            <span>{hideFlags ? 'Show H/L Flags' : 'Challenge Mode (Hide H/L Flags)'}</span>
+            {hideFlags ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />}
+            <span>{hideFlags ? 'Show H/L Flags' : 'Challenge Mode (Hide Flags)'}</span>
           </button>
         </div>
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          {/* Left: Patient Handover + Pathology Table */}
+          {/* Left: Handover + SI Pathology Table */}
           <div className="space-y-5 lg:col-span-6">
-            <section className="clinical-sheet p-5">
+            <section className="clinical-sheet p-5 sm:p-6">
               <div className="flex items-center gap-2 font-mono-data text-xs text-[var(--text-subtle)]">
                 <span>{SETTING_LABELS[activeCase.setting]}</span>
-                <span>/</span>
-                <span className={activeCase.difficulty === 'acute' ? 'font-semibold text-[var(--accent)]' : 'capitalize'}>
+                <span>·</span>
+                <span
+                  className={
+                    activeCase.difficulty === 'acute'
+                      ? 'font-semibold text-[var(--accent)]'
+                      : 'capitalize'
+                  }
+                >
                   {activeCase.difficulty}
                 </span>
               </div>
 
-              <h1 className="mt-2 text-lg font-semibold text-[var(--text)] sm:text-xl">
-                {activeCase.title}
-              </h1>
-              <p className="mt-2 text-sm leading-relaxed text-[var(--text-muted)]">
+              <h1 className="mt-2 text-xl font-semibold text-[var(--text)]">{activeCase.title}</h1>
+              <p className="mt-2.5 text-[15px] leading-relaxed text-[var(--text-muted)]">
                 {activeCase.patientSummary}
               </p>
 
-              {/* Observations table-style strip */}
-              <div className="mt-4 border-t border-[var(--border)] pt-3">
-                <div className="mb-2 text-xs font-semibold uppercase tracking-wide text-[var(--text-subtle)]">
+              <div className="mt-5 rounded-lg bg-[var(--bg-subtle)] p-4">
+                <div className="mb-2.5 text-xs font-semibold uppercase tracking-wide text-[var(--text-subtle)]">
                   Observations
                 </div>
-                <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-xs sm:grid-cols-3">
+                <dl className="grid grid-cols-2 gap-x-4 gap-y-2.5 text-sm sm:grid-cols-3">
                   {activeCase.vitals.map((v, i) => (
                     <div key={i}>
-                      <dt className="text-[var(--text-subtle)]">{v.label}</dt>
+                      <dt className="text-xs text-[var(--text-subtle)]">{v.label}</dt>
                       <dd
                         className={`font-mono-data font-semibold ${
                           v.abnormal ? 'text-[var(--accent)]' : 'text-[var(--text)]'
@@ -240,11 +243,11 @@ export function LabQuizView({
                 </dl>
               </div>
 
-              <div className="mt-4 border-t border-[var(--border)] pt-3">
-                <div className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-[var(--text-subtle)]">
+              <div className="mt-4 border-t border-[var(--border)] pt-4">
+                <div className="mb-2 text-xs font-semibold uppercase tracking-wide text-[var(--text-subtle)]">
                   Charted Medications &amp; Fluids
                 </div>
-                <ul className="space-y-1 font-mono-data text-xs text-[var(--text-muted)]">
+                <ul className="space-y-1.5 font-mono-data text-xs text-[var(--text-muted)]">
                   {activeCase.currentMeds.map((m, i) => (
                     <li key={i}>• {m}</li>
                   ))}
@@ -254,23 +257,23 @@ export function LabQuizView({
 
             {/* Pathology Table */}
             <section className="clinical-sheet overflow-hidden">
-              <div className="flex items-center justify-between border-b border-[var(--border)] bg-[var(--bg-subtle)] px-4 py-2.5">
-                <span className="text-xs font-semibold text-[var(--text)]">
+              <div className="flex items-center justify-between border-b border-[var(--border)] bg-[var(--bg-subtle)] px-4 py-3">
+                <span className="text-sm font-semibold text-[var(--text)]">
                   {activeCase.panelName}
                 </span>
-                <span className="font-mono-data text-[11px] text-[var(--text-subtle)]">
+                <span className="font-mono-data text-xs text-[var(--text-subtle)]">
                   AU SI Units
                 </span>
               </div>
 
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
+                <table className="w-full text-left text-sm">
                   <thead>
-                    <tr className="border-b border-[var(--border)] text-[11px] text-[var(--text-subtle)]">
-                      <th className="px-4 py-2 font-medium">Analyte</th>
-                      <th className="px-3 py-2 font-medium">Result</th>
-                      <th className="px-3 py-2 font-medium">Reference</th>
-                      {!hideFlags && <th className="px-3 py-2 text-right font-medium">Flag</th>}
+                    <tr className="border-b border-[var(--border)] text-xs text-[var(--text-subtle)]">
+                      <th className="px-4 py-2.5 font-semibold">Analyte</th>
+                      <th className="px-3 py-2.5 font-semibold">Result</th>
+                      <th className="px-3 py-2.5 font-semibold">Reference</th>
+                      {!hideFlags && <th className="px-3 py-2.5 text-right font-semibold">Flag</th>}
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[var(--border)]">
@@ -282,11 +285,9 @@ export function LabQuizView({
                           key={idx}
                           className={!hideFlags && isCrit ? 'bg-[var(--accent-soft)]' : undefined}
                         >
-                          <td className="px-4 py-2.5 font-medium text-[var(--text)]">
-                            {row.label}
-                          </td>
+                          <td className="px-4 py-3 font-medium text-[var(--text)]">{row.label}</td>
                           <td
-                            className={`px-3 py-2.5 font-mono-data font-semibold ${
+                            className={`px-3 py-3 font-mono-data font-semibold ${
                               !hideFlags && isCrit
                                 ? 'text-[var(--accent)]'
                                 : !hideFlags && isAbn
@@ -295,15 +296,15 @@ export function LabQuizView({
                             }`}
                           >
                             {row.value}{' '}
-                            <span className="font-normal text-[var(--text-subtle)]">
+                            <span className="text-xs font-normal text-[var(--text-subtle)]">
                               {row.unit}
                             </span>
                           </td>
-                          <td className="px-3 py-2.5 font-mono-data text-[var(--text-subtle)]">
+                          <td className="px-3 py-3 font-mono-data text-xs text-[var(--text-subtle)]">
                             {row.referenceRange}
                           </td>
                           {!hideFlags && (
-                            <td className="px-3 py-2.5 text-right font-mono-data">
+                            <td className="px-3 py-3 text-right font-mono-data text-xs">
                               {row.flag ? (
                                 <span
                                   className={`font-bold ${
@@ -329,7 +330,7 @@ export function LabQuizView({
           {/* Right: Question Workspace */}
           <div className="lg:col-span-6">
             {caseFinished ? (
-              <div className="clinical-sheet space-y-5 p-6">
+              <div className="clinical-sheet space-y-5 p-6 sm:p-8">
                 <div className="flex items-baseline justify-between border-b border-[var(--border)] pb-4">
                   <div>
                     <div className="text-xs font-semibold uppercase tracking-wide text-[var(--primary)]">
@@ -339,7 +340,7 @@ export function LabQuizView({
                       {finalScore} / {activeCase.questions.length} Correct
                     </h2>
                   </div>
-                  <span className="font-mono-data text-lg font-bold text-[var(--primary)]">
+                  <span className="font-mono-data text-xl font-bold text-[var(--primary)]">
                     {Math.round((finalScore / activeCase.questions.length) * 100)}%
                   </span>
                 </div>
@@ -348,8 +349,8 @@ export function LabQuizView({
                   {activeCase.questions.map((q, idx) => {
                     const gotRight = answersByQ[q.id] === q.correctOptionId
                     return (
-                      <div key={q.id} className="py-3 first:pt-0">
-                        <div className="flex items-center gap-2 text-sm font-medium text-[var(--text)]">
+                      <div key={q.id} className="py-3.5 first:pt-0">
+                        <div className="flex items-center gap-2 text-sm font-semibold text-[var(--text)]">
                           {gotRight ? (
                             <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
                           ) : (
@@ -359,7 +360,7 @@ export function LabQuizView({
                             Step {idx + 1}: {q.stageLabel}
                           </span>
                         </div>
-                        <p className="mt-1 pl-6 text-xs leading-relaxed text-[var(--text-muted)]">
+                        <p className="mt-1.5 pl-6 text-sm leading-relaxed text-[var(--text-muted)]">
                           {q.clinicalTakeaway}
                         </p>
                       </div>
@@ -367,7 +368,7 @@ export function LabQuizView({
                   })}
                 </div>
 
-                <div className="space-y-2 border-t border-[var(--border)] pt-4">
+                <div className="space-y-2.5 border-t border-[var(--border)] pt-4">
                   <div className="text-xs font-semibold uppercase tracking-wide text-[var(--text-subtle)]">
                     Revise Referenced Entries
                   </div>
@@ -380,7 +381,7 @@ export function LabQuizView({
                           key={labId}
                           type="button"
                           onClick={() => onNavigateToLab(labId)}
-                          className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border)] px-2.5 py-1.5 text-xs font-medium text-[var(--text)] hover:border-[var(--primary)]"
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] px-3 py-2 text-xs font-medium text-[var(--text)] hover:border-[var(--primary)]"
                         >
                           <FlaskConical className="h-3.5 w-3.5 text-[var(--primary)]" />
                           <span>{lab.name}</span>
@@ -395,7 +396,7 @@ export function LabQuizView({
                           key={medId}
                           type="button"
                           onClick={() => onNavigateToMedication(medId)}
-                          className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border)] px-2.5 py-1.5 text-xs font-medium text-[var(--text)] hover:border-[var(--primary)]"
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] px-3 py-2 text-xs font-medium text-[var(--text)] hover:border-[var(--primary)]"
                         >
                           <Pill className="h-3.5 w-3.5 text-[var(--primary)]" />
                           <span>{med.genericName}</span>
@@ -405,50 +406,52 @@ export function LabQuizView({
                   </div>
                 </div>
 
-                <div className="flex flex-wrap gap-2 pt-2">
+                <div className="flex flex-wrap gap-2.5 pt-2">
                   <button
                     type="button"
                     onClick={handleRestartCase}
-                    className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border)] px-3.5 py-2 text-xs font-medium text-[var(--text)]"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] px-4 py-2.5 text-sm font-medium text-[var(--text)]"
                   >
-                    <RotateCcw className="h-3.5 w-3.5" />
+                    <RotateCcw className="h-4 w-4" />
                     <span>Retry Case</span>
                   </button>
                   <button
                     type="button"
                     onClick={openNextCase}
-                    className="inline-flex items-center gap-1.5 rounded-md bg-[var(--primary)] px-4 py-2 text-xs font-medium text-white hover:bg-[var(--primary-hover)] dark:text-slate-950"
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--primary)] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[var(--primary-hover)] dark:text-slate-950"
                   >
                     <span>Next Clinical Case</span>
-                    <ArrowRight className="h-3.5 w-3.5" />
+                    <ArrowRight className="h-4 w-4" />
                   </button>
                 </div>
               </div>
             ) : (
-              <div className="clinical-sheet space-y-4 p-5 sm:p-6">
+              <div className="clinical-sheet space-y-5 p-5 sm:p-7">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-semibold text-[var(--primary)]">{currentQ.stageLabel}</span>
+                  <span className="font-semibold uppercase tracking-wide text-[var(--primary)]">
+                    {currentQ.stageLabel}
+                  </span>
                   <span className="font-mono-data text-[var(--text-subtle)]">
                     Step {questionIdx + 1} of {activeCase.questions.length}
                   </span>
                 </div>
 
-                <h2 className="text-base font-semibold leading-snug text-[var(--text)]">
+                <h2 className="text-lg font-semibold leading-snug text-[var(--text)]">
                   {currentQ.prompt}
                 </h2>
 
-                <div className="space-y-2">
+                <div className="space-y-2.5">
                   {currentQ.options.map((opt) => {
                     const isPicked = selectedOptionId === opt.id
                     const isCorrect = opt.id === currentQ.correctOptionId
                     const revealed = selectedOptionId !== null
 
                     let style =
-                      'border-[var(--border)] bg-[var(--surface)] hover:border-[var(--border-strong)]'
+                      'border-[var(--border)] bg-[var(--surface)] hover:border-[var(--primary)]'
                     if (revealed) {
                       if (isCorrect) {
                         style =
-                          'border-emerald-600 bg-emerald-50/70 dark:border-emerald-500 dark:bg-emerald-950/40'
+                          'border-emerald-600 bg-emerald-50/80 dark:border-emerald-500 dark:bg-emerald-950/40'
                       } else if (isPicked && !isCorrect) {
                         style = 'border-[var(--accent)] bg-[var(--accent-soft)]'
                       } else {
@@ -462,23 +465,23 @@ export function LabQuizView({
                         type="button"
                         disabled={revealed}
                         onClick={() => handleAnswerCaseQuestion(opt.id)}
-                        className={`w-full rounded-md border p-3.5 text-left transition-colors ${style}`}
+                        className={`w-full rounded-lg border p-4 text-left transition-colors ${style}`}
                       >
-                        <div className="flex items-start gap-2.5 text-sm font-medium text-[var(--text)]">
+                        <div className="flex items-start gap-2.5 text-[15px] font-medium text-[var(--text)]">
                           <span className="mt-0.5 font-mono-data text-xs font-bold uppercase text-[var(--text-subtle)]">
                             {opt.id}.
                           </span>
                           <span className="flex-1 leading-relaxed">{opt.text}</span>
                           {revealed && isCorrect && (
-                            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                            <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-400" />
                           )}
                           {revealed && isPicked && !isCorrect && (
-                            <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent)]" />
+                            <XCircle className="mt-0.5 h-5 w-5 shrink-0 text-[var(--accent)]" />
                           )}
                         </div>
 
                         {revealed && (isPicked || isCorrect) && (
-                          <p className="mt-2 border-t border-[var(--border)] pt-2 text-xs leading-relaxed text-[var(--text-muted)]">
+                          <p className="mt-2.5 border-t border-[var(--border)] pt-2.5 text-sm leading-relaxed text-[var(--text-muted)]">
                             {opt.explanation}
                           </p>
                         )}
@@ -489,7 +492,7 @@ export function LabQuizView({
 
                 {selectedOptionId !== null && (
                   <div className="space-y-3 pt-1">
-                    <div className="clinical-callout-teal text-xs leading-relaxed text-[var(--text)]">
+                    <div className="clinical-callout-teal text-sm leading-relaxed text-[var(--text)]">
                       <span className="font-semibold text-[var(--primary)]">Takeaway: </span>
                       {currentQ.clinicalTakeaway}
                     </div>
@@ -497,7 +500,7 @@ export function LabQuizView({
                     <button
                       type="button"
                       onClick={handleNextQuestion}
-                      className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-[var(--primary)] px-4 py-2.5 text-sm font-medium text-white hover:bg-[var(--primary-hover)] dark:text-slate-950"
+                      className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[var(--primary)] px-4 py-3 text-sm font-semibold text-white hover:bg-[var(--primary-hover)] dark:text-slate-950"
                     >
                       <span>
                         {questionIdx + 1 < activeCase.questions.length
@@ -519,15 +522,15 @@ export function LabQuizView({
   const completedCount = Object.keys(completedCases).length
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-col gap-3 border-b border-[var(--border)] pb-4 sm:flex-row sm:items-end sm:justify-between">
+    <div className="space-y-6">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-[var(--text)] sm:text-2xl">
+          <h1 className="text-2xl font-semibold tracking-tight text-[var(--text)]">
             Blood Test Case Quizzes
           </h1>
-          <p className="mt-1 text-sm text-[var(--text-muted)]">
-            Interpret Australian SI pathology panels, identify unsafe medications to hold, and pick
-            priority bedside actions ({completedCount}/{LAB_QUIZ_CASES.length} completed).
+          <p className="mt-1 text-[15px] text-[var(--text-muted)]">
+            Read real Australian SI pathology panels, catch unsafe medications, and practise
+            bedside actions ({completedCount}/{LAB_QUIZ_CASES.length} completed).
           </p>
         </div>
 
@@ -535,7 +538,7 @@ export function LabQuizView({
           <button
             type="button"
             onClick={() => setMode('cases')}
-            className={`rounded-md border px-3 py-1.5 text-xs font-medium ${
+            className={`rounded-lg border px-3.5 py-2 text-sm font-medium ${
               mode === 'cases'
                 ? 'border-[var(--primary)] bg-[var(--primary)] text-white dark:text-slate-950'
                 : 'border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)]'
@@ -546,7 +549,7 @@ export function LabQuizView({
           <button
             type="button"
             onClick={() => setMode('rapid')}
-            className={`rounded-md border px-3 py-1.5 text-xs font-medium ${
+            className={`rounded-lg border px-3.5 py-2 text-sm font-medium ${
               mode === 'rapid'
                 ? 'border-[var(--primary)] bg-[var(--primary)] text-white dark:text-slate-950'
                 : 'border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)]'
@@ -559,34 +562,34 @@ export function LabQuizView({
 
       {mode === 'rapid' ? (
         <div className="mx-auto max-w-2xl space-y-4">
-          <div className="flex items-center justify-between text-xs text-[var(--text-subtle)]">
+          <div className="flex items-center justify-between text-sm text-[var(--text-muted)]">
             <span>Single-result bedside action drill</span>
             <span className="font-mono-data font-semibold text-[var(--primary)]">
               Session: {rapidStreak.correct}/{rapidStreak.answered}
             </span>
           </div>
 
-          <div className="clinical-sheet space-y-4 p-5 sm:p-6">
+          <div className="clinical-sheet space-y-5 p-6 sm:p-7">
             <div>
-              <div className="font-mono-data text-xs text-[var(--primary)]">
+              <div className="font-mono-data text-xs font-semibold text-[var(--primary)]">
                 {rapidQuestion.subtitle}
               </div>
-              <h2 className="mt-1.5 text-base font-semibold leading-snug text-[var(--text)]">
+              <h2 className="mt-2 text-lg font-semibold leading-snug text-[var(--text)]">
                 {rapidQuestion.prompt}
               </h2>
             </div>
 
-            <div className="space-y-2">
+            <div className="space-y-2.5">
               {rapidQuestion.options.map((opt) => {
                 const revealed = rapidSelected !== null
                 const isCorrect = opt.id === rapidQuestion.correctId
                 const isPicked = rapidSelected === opt.id
                 let style =
-                  'border-[var(--border)] bg-[var(--surface)] hover:border-[var(--border-strong)]'
+                  'border-[var(--border)] bg-[var(--surface)] hover:border-[var(--primary)]'
                 if (revealed) {
                   if (isCorrect) {
                     style =
-                      'border-emerald-600 bg-emerald-50/70 dark:border-emerald-500 dark:bg-emerald-950/40'
+                      'border-emerald-600 bg-emerald-50/80 dark:border-emerald-500 dark:bg-emerald-950/40'
                   } else if (isPicked) {
                     style = 'border-[var(--accent)] bg-[var(--accent-soft)]'
                   } else {
@@ -605,7 +608,7 @@ export function LabQuizView({
                         answered: s.answered + 1,
                       }))
                     }}
-                    className={`w-full rounded-md border p-3.5 text-left text-sm leading-relaxed text-[var(--text)] transition-colors ${style}`}
+                    className={`w-full rounded-lg border p-4 text-left text-[15px] leading-relaxed text-[var(--text)] transition-colors ${style}`}
                   >
                     {opt.text}
                   </button>
@@ -614,8 +617,8 @@ export function LabQuizView({
             </div>
 
             {rapidSelected !== null && (
-              <div className="space-y-3 border-t border-[var(--border)] pt-3">
-                <p className="text-xs leading-relaxed text-[var(--text-muted)]">
+              <div className="space-y-4 border-t border-[var(--border)] pt-4">
+                <p className="text-sm leading-relaxed text-[var(--text-muted)]">
                   <strong className="text-[var(--text)]">Context: </strong>
                   {rapidQuestion.rationale}
                 </p>
@@ -623,7 +626,7 @@ export function LabQuizView({
                   <button
                     type="button"
                     onClick={() => onNavigateToLab(rapidQuestion.labId)}
-                    className="text-xs font-medium text-[var(--primary)] hover:underline"
+                    className="text-sm font-medium text-[var(--primary)] hover:underline"
                   >
                     Open Blood Test Reference
                   </button>
@@ -633,9 +636,9 @@ export function LabQuizView({
                       setRapidSeed((s) => s + 7)
                       setRapidSelected(null)
                     }}
-                    className="inline-flex items-center gap-1.5 rounded-md bg-[var(--primary)] px-4 py-2 text-xs font-medium text-white dark:text-slate-950"
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--primary)] px-4 py-2.5 text-sm font-semibold text-white dark:text-slate-950"
                   >
-                    <RefreshCw className="h-3.5 w-3.5" />
+                    <RefreshCw className="h-4 w-4" />
                     <span>Next Question</span>
                   </button>
                 </div>
@@ -645,7 +648,7 @@ export function LabQuizView({
         </div>
       ) : (
         <>
-          <div className="flex flex-wrap gap-x-4 gap-y-1 border-b border-[var(--border)]">
+          <div className="clinical-sheet flex flex-wrap gap-2 p-3">
             {SETTINGS.map((setting) => {
               const active = settingFilter === setting
               return (
@@ -653,10 +656,10 @@ export function LabQuizView({
                   key={setting}
                   type="button"
                   onClick={() => setSettingFilter(setting)}
-                  className={`border-b-2 pb-2 text-xs font-medium transition-colors ${
+                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
                     active
-                      ? 'border-[var(--primary)] text-[var(--primary)]'
-                      : 'border-transparent text-[var(--text-muted)] hover:text-[var(--text)]'
+                      ? 'bg-[var(--primary)] text-white dark:text-slate-950'
+                      : 'bg-[var(--bg-subtle)] text-[var(--text-muted)] hover:text-[var(--text)]'
                   }`}
                 >
                   {setting === 'all' ? 'All Settings' : SETTING_LABELS[setting]}
@@ -673,12 +676,12 @@ export function LabQuizView({
                   key={c.id}
                   type="button"
                   onClick={() => onSelectCase(c.id)}
-                  className="flex w-full flex-col justify-between gap-3 px-4 py-4 text-left transition-colors hover:bg-[var(--bg-subtle)] sm:flex-row sm:items-center sm:px-5"
+                  className="flex w-full flex-col justify-between gap-3 px-5 py-4 text-left transition-colors hover:bg-[var(--bg-subtle)] sm:flex-row sm:items-center"
                 >
                   <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2 font-mono-data text-[11px] text-[var(--text-subtle)]">
+                    <div className="flex flex-wrap items-center gap-2 font-mono-data text-xs text-[var(--text-subtle)]">
                       <span>{SETTING_LABELS[c.setting]}</span>
-                      <span>/</span>
+                      <span>·</span>
                       <span
                         className={
                           c.difficulty === 'acute'
@@ -688,29 +691,27 @@ export function LabQuizView({
                       >
                         {c.difficulty}
                       </span>
-                      <span>/</span>
+                      <span>·</span>
                       <span>
                         {c.panelName} ({c.questions.length} steps)
                       </span>
                     </div>
-                    <h2 className="mt-1 text-sm font-semibold text-[var(--text)] sm:text-base">
-                      {c.title}
-                    </h2>
-                    <p className="mt-0.5 line-clamp-1 text-xs text-[var(--text-muted)]">
+                    <h2 className="mt-1 text-base font-semibold text-[var(--text)]">{c.title}</h2>
+                    <p className="mt-0.5 line-clamp-2 text-sm text-[var(--text-muted)]">
                       {c.patientSummary}
                     </p>
                   </div>
 
-                  <div className="flex shrink-0 items-center gap-3 text-xs">
+                  <div className="flex shrink-0 items-center gap-3 text-sm">
                     {attempt && (
-                      <span className="inline-flex items-center gap-1 font-mono-data font-semibold text-emerald-700 dark:text-emerald-400">
-                        <CheckCircle2 className="h-3.5 w-3.5" />
+                      <span className="inline-flex items-center gap-1 font-mono-data text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+                        <CheckCircle2 className="h-4 w-4" />
                         {attempt.score}/{attempt.total}
                       </span>
                     )}
-                    <span className="inline-flex items-center gap-1 font-medium text-[var(--primary)]">
+                    <span className="inline-flex items-center gap-1 font-semibold text-[var(--primary)]">
                       <span>{attempt ? 'Review' : 'Start'}</span>
-                      <ArrowRight className="h-3.5 w-3.5" />
+                      <ArrowRight className="h-4 w-4" />
                     </span>
                   </div>
                 </button>

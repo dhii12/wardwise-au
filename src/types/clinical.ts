@@ -217,6 +217,7 @@ export interface UserStudyState {
 }
 
 export type AppSection =
+  | 'home'
   | 'learn'
   | 'medications'
   | 'labs'

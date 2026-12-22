@@ -2,9 +2,11 @@ import { useMemo, useState } from 'react'
 import {
   ArrowDown,
   ArrowLeft,
+  ArrowRight,
   ArrowUp,
   Bookmark,
   ChevronDown,
+  ChevronRight,
   ChevronUp,
   ClipboardCheck,
   Layers,
@@ -53,15 +55,17 @@ function ReferenceRangeBar({ test }: { test: BloodTest }) {
   const critHighStart = criticalHigh !== undefined ? pct(criticalHigh) : 100
 
   return (
-    <div className="space-y-2 pt-3">
+    <div className="mt-4 space-y-2.5 rounded-lg bg-[var(--bg-subtle)] p-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <span className="text-xs text-[var(--text-subtle)]">Australian SI Reference Range</span>
-        <span className="font-mono-data text-sm font-semibold text-[var(--primary)]">
+        <span className="text-xs font-medium text-[var(--text-subtle)]">
+          Australian SI Normal Range
+        </span>
+        <span className="font-mono-data text-[15px] font-semibold text-[var(--primary)]">
           {test.normalRangeText}
         </span>
       </div>
 
-      <div className="relative h-2 w-full overflow-hidden rounded-full bg-amber-200/80 dark:bg-amber-900/40">
+      <div className="relative h-2.5 w-full overflow-hidden rounded-full bg-amber-200/80 dark:bg-amber-900/40">
         {critLowWidth > 0 && (
           <div
             className="absolute inset-y-0 left-0 bg-rose-600/85"
@@ -80,19 +84,19 @@ function ReferenceRangeBar({ test }: { test: BloodTest }) {
         )}
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--text-subtle)]">
-        <div className="flex items-center gap-3">
-          <span className="inline-flex items-center gap-1">
-            <span className="inline-block h-2 w-2 rounded-xs bg-teal-600 dark:bg-teal-400" />
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--text-subtle)]">
+        <div className="flex items-center gap-3.5">
+          <span className="inline-flex items-center gap-1.5">
+            <span className="inline-block h-2.5 w-2.5 rounded-xs bg-teal-600 dark:bg-teal-400" />
             Normal
           </span>
-          <span className="inline-flex items-center gap-1">
-            <span className="inline-block h-2 w-2 rounded-xs bg-amber-400" />
+          <span className="inline-flex items-center gap-1.5">
+            <span className="inline-block h-2.5 w-2.5 rounded-xs bg-amber-400" />
             Abnormal
           </span>
           {(criticalLow !== undefined || criticalHigh !== undefined) && (
-            <span className="inline-flex items-center gap-1">
-              <span className="inline-block h-2 w-2 rounded-xs bg-rose-600" />
+            <span className="inline-flex items-center gap-1.5">
+              <span className="inline-block h-2.5 w-2.5 rounded-xs bg-rose-600" />
               Critical
             </span>
           )}
@@ -101,7 +105,7 @@ function ReferenceRangeBar({ test }: { test: BloodTest }) {
       </div>
 
       {test.criticalNote && (
-        <div className="clinical-callout-red mt-2 text-xs font-medium text-[var(--accent)]">
+        <div className="clinical-callout-red mt-2 text-sm font-medium text-[var(--accent)]">
           Critical threshold: {test.criticalNote}
         </div>
       )}
@@ -149,6 +153,13 @@ export function BloodTestsView({
     return filteredLabs[0] ?? null
   }, [selectedLabId, filteredLabs])
 
+  const activeIndex = activeLab ? filteredLabs.findIndex((l) => l.id === activeLab.id) : -1
+  const prevLab = activeIndex > 0 ? filteredLabs[activeIndex - 1] : null
+  const nextLab =
+    activeIndex >= 0 && activeIndex < filteredLabs.length - 1
+      ? filteredLabs[activeIndex + 1]
+      : null
+
   const relatedCases = useMemo(() => {
     if (!activeLab) return []
     return LAB_QUIZ_CASES.filter((c) => c.linkedLabIds.includes(activeLab.id))
@@ -158,36 +169,37 @@ export function BloodTestsView({
     onSelectLab(id)
     setPhysOpen(false)
     setDirectionTab('high')
+    window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
   const abnormalProfile = activeLab ? activeLab[directionTab] : null
 
   return (
-    <div className="space-y-5">
-      <div className="border-b border-[var(--border)] pb-4">
-        <h1 className="text-xl font-semibold tracking-tight text-[var(--text)] sm:text-2xl">
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-2xl font-semibold tracking-tight text-[var(--text)]">
           Blood Tests &amp; Bedside Interpretation
         </h1>
-        <p className="mt-1 text-sm text-[var(--text-muted)]">
-          {BLOOD_TESTS.length} Australian SI hospital blood tests — what each result measures and
-          how nursing care changes when values run high or low.
+        <p className="mt-1 text-[15px] text-[var(--text-muted)]">
+          {BLOOD_TESTS.length} Australian SI blood tests — what each result means and exactly how
+          patient care changes when levels are high or low.
         </p>
       </div>
 
-      {/* Flat Search + Panel Tabs */}
-      <div className="space-y-3">
+      {/* Search & Panel Filter Sheet */}
+      <div className="clinical-sheet space-y-3.5 p-4">
         <div className="relative">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-subtle)]" />
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-subtle)]" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Filter analyte (Potassium, K+, INR, Lactate, Hb, Neutrophils, Troponin)..."
-            className="w-full rounded-md border border-[var(--border)] bg-[var(--surface)] py-2 pl-9 pr-3 text-sm text-[var(--text)] placeholder:text-[var(--text-subtle)]"
+            className="w-full rounded-lg border border-[var(--border)] bg-[var(--bg-subtle)] py-2.5 pl-10 pr-3 text-sm text-[var(--text)] placeholder:text-[var(--text-subtle)]"
           />
         </div>
 
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-[var(--border)]">
+        <div className="flex flex-wrap items-center gap-2 border-t border-[var(--border)] pt-3">
           {PANELS.map((panel) => {
             const active = panelFilter === panel
             return (
@@ -195,23 +207,26 @@ export function BloodTestsView({
                 key={panel}
                 type="button"
                 onClick={() => setPanelFilter(panel)}
-                className={`border-b-2 pb-2 text-xs font-medium transition-colors ${
+                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
                   active
-                    ? 'border-[var(--primary)] text-[var(--primary)]'
-                    : 'border-transparent text-[var(--text-muted)] hover:text-[var(--text)]'
+                    ? 'bg-[var(--primary)] text-white dark:text-slate-950'
+                    : 'bg-[var(--bg-subtle)] text-[var(--text-muted)] hover:text-[var(--text)]'
                 }`}
               >
                 {panel === 'all' ? 'All Panels' : LAB_PANEL_LABELS[panel].split(' / ')[0]}
               </button>
             )
           })}
+          <span className="ml-auto font-mono-data text-xs text-[var(--text-subtle)]">
+            {filteredLabs.length} shown
+          </span>
         </div>
       </div>
 
-      {/* Clean Editorial Split */}
+      {/* Spacious Split View */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <div className={`lg:col-span-4 ${selectedLabId ? 'hidden lg:block' : 'block'}`}>
-          <div className="clinical-sheet divide-y divide-[var(--border)] lg:max-h-[calc(100vh-230px)] lg:overflow-y-auto">
+          <div className="clinical-sheet divide-y divide-[var(--border)] lg:sticky lg:top-20 lg:max-h-[calc(100vh-110px)] lg:overflow-y-auto">
             {filteredLabs.map((lab) => {
               const isSelected = activeLab?.id === lab.id
               const isSaved = bookmarkedLabs.includes(lab.id)
@@ -220,28 +235,29 @@ export function BloodTestsView({
                   key={lab.id}
                   type="button"
                   onClick={() => handleSelectLab(lab.id)}
-                  className={`w-full border-l-2 px-4 py-3 text-left transition-colors ${
+                  className={`flex w-full items-center justify-between gap-2 border-l-[3px] px-4 py-3.5 text-left transition-colors ${
                     isSelected
                       ? 'border-[var(--primary)] bg-[var(--primary-soft)]'
                       : 'border-transparent hover:bg-[var(--bg-subtle)]'
                   }`}
                 >
-                  <div className="flex items-baseline justify-between gap-2">
-                    <div className="flex min-w-0 items-baseline gap-2">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-baseline gap-2">
                       <span className="font-mono-data text-xs font-semibold text-[var(--primary)]">
                         {lab.shortCode}
                       </span>
-                      <span className="truncate text-sm font-semibold text-[var(--text)]">
+                      <span className="truncate text-[15px] font-semibold text-[var(--text)]">
                         {lab.name}
                       </span>
+                      {isSaved && (
+                        <Bookmark className="h-3.5 w-3.5 shrink-0 fill-current text-[var(--primary)]" />
+                      )}
                     </div>
-                    {isSaved && (
-                      <Bookmark className="h-3 w-3 shrink-0 fill-current text-[var(--primary)]" />
-                    )}
+                    <div className="mt-0.5 font-mono-data text-xs text-[var(--text-muted)]">
+                      {lab.normalRangeText}
+                    </div>
                   </div>
-                  <div className="mt-0.5 font-mono-data text-xs text-[var(--text-subtle)]">
-                    {lab.normalRangeText}
-                  </div>
+                  <ChevronRight className="h-4 w-4 shrink-0 text-[var(--text-subtle)] lg:hidden" />
                 </button>
               )
             })}
@@ -250,21 +266,21 @@ export function BloodTestsView({
 
         <div className={`lg:col-span-8 ${selectedLabId ? 'block' : 'hidden lg:block'}`}>
           {activeLab && abnormalProfile ? (
-            <article className="clinical-sheet p-5 sm:p-7">
+            <article className="clinical-sheet p-5 sm:p-8">
               <button
                 type="button"
                 onClick={() => onSelectLab(null)}
-                className="mb-4 inline-flex items-center gap-1.5 text-xs font-medium text-[var(--primary)] lg:hidden"
+                className="mb-4 inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] px-3 py-1.5 text-xs font-medium text-[var(--primary)] lg:hidden"
               >
                 <ArrowLeft className="h-3.5 w-3.5" />
                 <span>All Blood Tests</span>
               </button>
 
               {/* Header */}
-              <div className="border-b border-[var(--border)] pb-5">
+              <div className="border-b border-[var(--border)] pb-6">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
-                    <div className="text-xs font-medium text-[var(--text-subtle)]">
+                    <div className="text-xs font-semibold uppercase tracking-wide text-[var(--text-subtle)]">
                       {LAB_PANEL_LABELS[activeLab.panel]}
                     </div>
                     <h2 className="mt-1 flex items-baseline gap-2.5 text-2xl font-semibold tracking-tight text-[var(--text)]">
@@ -279,9 +295,9 @@ export function BloodTestsView({
                     <button
                       type="button"
                       onClick={() => onNavigateToCase(relatedCases[0].id)}
-                      className="inline-flex items-center gap-1.5 rounded-md bg-[var(--primary)] px-3 py-1.5 text-xs font-medium text-white hover:bg-[var(--primary-hover)] dark:text-slate-950"
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--primary)] px-3.5 py-2 text-sm font-medium text-white hover:bg-[var(--primary-hover)] dark:text-slate-950"
                     >
-                      <ClipboardCheck className="h-3.5 w-3.5" />
+                      <ClipboardCheck className="h-4 w-4" />
                       <span>Practice Case ({relatedCases.length})</span>
                     </button>
                   )}
@@ -292,12 +308,12 @@ export function BloodTestsView({
 
               <div className="divide-y divide-[var(--border)]">
                 {/* Meaning + Expandable Physiology */}
-                <section className="space-y-3 py-5">
+                <section className="space-y-3 py-6">
                   <div>
-                    <h3 className="text-sm font-semibold text-[var(--text)]">
+                    <h3 className="text-base font-semibold text-[var(--text)]">
                       What It Actually Measures
                     </h3>
-                    <p className="mt-1 text-sm leading-relaxed text-[var(--text-muted)]">
+                    <p className="mt-1.5 text-[15px] leading-relaxed text-[var(--text-muted)]">
                       {activeLab.whatItMeasures}
                     </p>
                   </div>
@@ -306,36 +322,36 @@ export function BloodTestsView({
                     <button
                       type="button"
                       onClick={() => setPhysOpen((v) => !v)}
-                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--primary)] hover:underline"
+                      className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--primary)] hover:underline"
                     >
-                      <Layers className="h-3.5 w-3.5" />
+                      <Layers className="h-4 w-4" />
                       <span>
                         {physOpen ? 'Hide deeper physiology' : 'Read deeper physiology & nuances'}
                       </span>
                       {physOpen ? (
-                        <ChevronUp className="h-3.5 w-3.5" />
+                        <ChevronUp className="h-4 w-4" />
                       ) : (
-                        <ChevronDown className="h-3.5 w-3.5" />
+                        <ChevronDown className="h-4 w-4" />
                       )}
                     </button>
                     {physOpen && (
-                      <p className="mt-2 border-l-2 border-[var(--border)] pl-3.5 text-sm leading-relaxed text-[var(--text-muted)]">
+                      <p className="mt-2.5 border-l-2 border-[var(--border)] pl-4 text-[15px] leading-relaxed text-[var(--text-muted)]">
                         {activeLab.deeperPhysiology}
                       </p>
                     )}
                   </div>
                 </section>
 
-                {/* HIGH vs LOW Switcher */}
-                <section className="space-y-4 py-5">
-                  <div className="flex gap-4 border-b border-[var(--border)]">
+                {/* HIGH vs LOW Clear Segmented Toggle */}
+                <section className="space-y-5 py-6">
+                  <div className="grid grid-cols-2 gap-2 rounded-lg bg-[var(--bg-subtle)] p-1.5">
                     <button
                       type="button"
                       onClick={() => setDirectionTab('high')}
-                      className={`inline-flex items-center gap-1.5 border-b-2 pb-2 text-sm font-semibold transition-colors ${
+                      className={`inline-flex items-center justify-center gap-2 rounded-md px-3 py-2.5 text-sm font-semibold transition-colors ${
                         directionTab === 'high'
-                          ? 'border-[var(--accent)] text-[var(--accent)]'
-                          : 'border-transparent text-[var(--text-muted)] hover:text-[var(--text)]'
+                          ? 'bg-[var(--surface)] text-[var(--accent)] shadow-xs'
+                          : 'text-[var(--text-muted)] hover:text-[var(--text)]'
                       }`}
                     >
                       <ArrowUp className="h-4 w-4" />
@@ -344,10 +360,10 @@ export function BloodTestsView({
                     <button
                       type="button"
                       onClick={() => setDirectionTab('low')}
-                      className={`inline-flex items-center gap-1.5 border-b-2 pb-2 text-sm font-semibold transition-colors ${
+                      className={`inline-flex items-center justify-center gap-2 rounded-md px-3 py-2.5 text-sm font-semibold transition-colors ${
                         directionTab === 'low'
-                          ? 'border-sky-600 text-sky-700 dark:border-sky-400 dark:text-sky-400'
-                          : 'border-transparent text-[var(--text-muted)] hover:text-[var(--text)]'
+                          ? 'bg-[var(--surface)] text-sky-700 shadow-xs dark:text-sky-400'
+                          : 'text-[var(--text-muted)] hover:text-[var(--text)]'
                       }`}
                     >
                       <ArrowDown className="h-4 w-4" />
@@ -356,32 +372,34 @@ export function BloodTestsView({
                   </div>
 
                   <div className="space-y-4">
-                    <h3 className="text-base font-semibold text-[var(--text)]">
+                    <h3 className="text-lg font-semibold text-[var(--text)]">
                       {abnormalProfile.term}
                     </h3>
 
                     <div className="clinical-callout-teal">
-                      <h4 className="text-sm font-semibold text-[var(--primary)]">
+                      <h4 className="text-base font-semibold text-[var(--primary)]">
                         How Management of Care Changes (Priority Nursing Actions)
                       </h4>
-                      <ol className="mt-2 list-decimal space-y-1.5 pl-4 text-sm leading-relaxed text-[var(--text)]">
+                      <ol className="mt-2.5 list-decimal space-y-2 pl-5 text-[15px] leading-relaxed text-[var(--text)]">
                         {abnormalProfile.careChanges.map((step, idx) => (
                           <li key={idx}>{step}</li>
                         ))}
                       </ol>
                     </div>
 
-                    <div className="clinical-callout-red text-xs leading-relaxed text-[var(--text)]">
-                      <span className="font-semibold text-[var(--accent)]">Escalation Trigger: </span>
+                    <div className="clinical-callout-red text-sm leading-relaxed text-[var(--text)]">
+                      <span className="font-semibold text-[var(--accent)]">
+                        Escalation Trigger:{' '}
+                      </span>
                       {abnormalProfile.escalationTrigger}
                     </div>
 
-                    <div className="grid grid-cols-1 gap-5 pt-1 sm:grid-cols-2">
+                    <div className="grid grid-cols-1 gap-6 pt-1 sm:grid-cols-2">
                       <div>
                         <h4 className="text-xs font-semibold uppercase tracking-wide text-[var(--text-subtle)]">
                           Common Hospital Causes
                         </h4>
-                        <ul className="mt-2 list-disc space-y-1.5 pl-4 text-sm text-[var(--text-muted)]">
+                        <ul className="mt-2 list-disc space-y-2 pl-5 text-[15px] leading-relaxed text-[var(--text-muted)]">
                           {abnormalProfile.commonCauses.map((c, i) => (
                             <li key={i}>{c}</li>
                           ))}
@@ -391,7 +409,7 @@ export function BloodTestsView({
                         <h4 className="text-xs font-semibold uppercase tracking-wide text-[var(--text-subtle)]">
                           Bedside Signs to Assess For
                         </h4>
-                        <ul className="mt-2 list-disc space-y-1.5 pl-4 text-sm text-[var(--text-muted)]">
+                        <ul className="mt-2 list-disc space-y-2 pl-5 text-[15px] leading-relaxed text-[var(--text-muted)]">
                           {abnormalProfile.clinicalSigns.map((s, i) => (
                             <li key={i}>{s}</li>
                           ))}
@@ -402,11 +420,11 @@ export function BloodTestsView({
                 </section>
 
                 {/* Specimen Pearls */}
-                <section className="space-y-1.5 py-5">
+                <section className="space-y-2 py-6">
                   <h3 className="text-xs font-semibold uppercase tracking-wide text-[var(--text-subtle)]">
-                    Specimen &amp; Interpretation Pearls
+                    Specimen &amp; Collection Pearls
                   </h3>
-                  <ul className="list-disc space-y-1 pl-4 text-sm text-[var(--text-muted)]">
+                  <ul className="list-disc space-y-1.5 pl-5 text-[15px] leading-relaxed text-[var(--text-muted)]">
                     {activeLab.specimenPearls.map((p, i) => (
                       <li key={i}>{p}</li>
                     ))}
@@ -415,7 +433,7 @@ export function BloodTestsView({
 
                 {/* Linked Medications */}
                 {activeLab.linkedMedicationIds.length > 0 && (
-                  <section className="space-y-2.5 py-5">
+                  <section className="space-y-3 py-6">
                     <h3 className="text-xs font-semibold uppercase tracking-wide text-[var(--text-subtle)]">
                       Linked Medications
                     </h3>
@@ -428,12 +446,12 @@ export function BloodTestsView({
                             key={medId}
                             type="button"
                             onClick={() => onNavigateToMedication(medId)}
-                            className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1.5 text-xs font-medium text-[var(--text)] hover:border-[var(--primary)] hover:text-[var(--primary)]"
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm font-medium text-[var(--text)] hover:border-[var(--primary)] hover:text-[var(--primary)]"
                           >
-                            <Pill className="h-3.5 w-3.5 text-[var(--primary)]" />
+                            <Pill className="h-4 w-4 text-[var(--primary)]" />
                             <span>{med.genericName}</span>
                             {med.brandNamesAU[0] && (
-                              <span className="font-mono-data text-[11px] text-[var(--text-subtle)]">
+                              <span className="font-mono-data text-xs text-[var(--text-subtle)]">
                                 ({med.brandNamesAU[0]})
                               </span>
                             )}
@@ -455,6 +473,38 @@ export function BloodTestsView({
                 note={personalNotes[`lab:${activeLab.id}`]}
                 onSaveNote={(text) => onSaveNote(`lab:${activeLab.id}`, text)}
               />
+
+              {/* Smooth Prev / Next Lab Navigation */}
+              {(prevLab || nextLab) && (
+                <div className="mt-5 flex items-center justify-between gap-2 border-t border-[var(--border)] pt-4">
+                  {prevLab ? (
+                    <button
+                      type="button"
+                      onClick={() => handleSelectLab(prevLab.id)}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] px-3 py-2 text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text)]"
+                    >
+                      <ArrowLeft className="h-3.5 w-3.5" />
+                      <span>
+                        {prevLab.name} ({prevLab.shortCode})
+                      </span>
+                    </button>
+                  ) : (
+                    <span />
+                  )}
+                  {nextLab && (
+                    <button
+                      type="button"
+                      onClick={() => handleSelectLab(nextLab.id)}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] px-3 py-2 text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text)]"
+                    >
+                      <span>
+                        {nextLab.name} ({nextLab.shortCode})
+                      </span>
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </button>
+                  )}
+                </div>
+              )}
             </article>
           ) : null}
         </div>

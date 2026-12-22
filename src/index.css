@@ -4,16 +4,16 @@
 
 :root {
   color-scheme: light;
-  --bg: #ffffff;
+  --bg: #f4f6f9;
   --bg-subtle: #f8fafc;
   --surface: #ffffff;
   --surface-subtle: #f8fafc;
-  --border: #e2e8f0;
-  --border-strong: #cbd5e1;
+  --border: #dce3ec;
+  --border-strong: #bcc8d6;
   --primary: #0f766e;
-  --primary-hover: #115e59;
-  --primary-soft: #f0fdfa;
-  --primary-border: #99f6e4;
+  --primary-hover: #0d5f59;
+  --primary-soft: #eefbf8;
+  --primary-border: #99e2d8;
   --accent: #be123c;
   --accent-soft: #fff1f2;
   --accent-border: #fecdd3;
@@ -21,7 +21,7 @@
   --warn-soft: #fffbeb;
   --warn-border: #fde68a;
   --text: #0f172a;
-  --text-muted: #475569;
+  --text-muted: #334155;
   --text-subtle: #64748b;
   --ring: #0f766e;
 }
@@ -36,15 +36,15 @@
   --border-strong: #475569;
   --primary: #2dd4bf;
   --primary-hover: #14b8a6;
-  --primary-soft: rgba(20, 184, 166, 0.12);
-  --primary-border: rgba(45, 212, 191, 0.32);
+  --primary-soft: rgba(20, 184, 166, 0.14);
+  --primary-border: rgba(45, 212, 191, 0.35);
   --accent: #fb7185;
   --accent-soft: rgba(225, 29, 72, 0.14);
-  --accent-border: rgba(251, 113, 133, 0.32);
+  --accent-border: rgba(251, 113, 133, 0.35);
   --warn: #fbbf24;
   --warn-soft: rgba(245, 158, 11, 0.14);
-  --warn-border: rgba(251, 191, 36, 0.32);
-  --text: #f1f5f9;
+  --warn-border: rgba(251, 191, 36, 0.35);
+  --text: #f8fafc;
   --text-muted: #cbd5e1;
   --text-subtle: #94a3b8;
   --ring: #2dd4bf;
@@ -61,6 +61,8 @@ body {
   background-color: var(--bg);
   color: var(--text);
   font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 16px;
+  line-height: 1.55;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -80,41 +82,42 @@ body {
 }
 
 .safe-pb {
-  padding-bottom: max(0.45rem, env(safe-area-inset-bottom));
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
 }
 
-/* Subtle custom scrollbars matching Anatomy Modality Map */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.35);
+  background: rgba(148, 163, 184, 0.42);
   border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(100, 116, 139, 0.55);
+  background: rgba(100, 116, 139, 0.62);
 }
 
+/* Crisp white sheet sitting cleanly on the soft light canvas */
 .clinical-sheet {
   background-color: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
 }
 
 .clinical-callout-teal {
   border-left: 3px solid var(--primary);
-  background-color: var(--bg-subtle);
-  padding: 0.875rem 1rem;
-  border-radius: 0 6px 6px 0;
+  background-color: var(--primary-soft);
+  padding: 1rem 1.125rem;
+  border-radius: 0 8px 8px 0;
 }
 
 .clinical-callout-red {
   border-left: 3px solid var(--accent);
   background-color: var(--accent-soft);
-  padding: 0.875rem 1rem;
-  border-radius: 0 6px 6px 0;
+  padding: 1rem 1.125rem;
+  border-radius: 0 8px 8px 0;
 }

@@ -1,8 +1,10 @@
 import { useMemo, useState } from 'react'
 import {
   ArrowLeft,
+  ArrowRight,
   Bookmark,
   ChevronDown,
+  ChevronRight,
   ChevronUp,
   FlaskConical,
   Layers,
@@ -117,9 +119,17 @@ export function MedicationsView({
     return filteredMeds[0] ?? null
   }, [allMedications, selectedMedId, filteredMeds])
 
+  const activeIndex = activeMed ? filteredMeds.findIndex((m) => m.id === activeMed.id) : -1
+  const prevMed = activeIndex > 0 ? filteredMeds[activeIndex - 1] : null
+  const nextMed =
+    activeIndex >= 0 && activeIndex < filteredMeds.length - 1
+      ? filteredMeds[activeIndex + 1]
+      : null
+
   const handleSelectMed = (id: string) => {
     onSelectMed(id)
     setDeepDiveOpen(false)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
   const handleQuickAddSubmit = (e: React.FormEvent) => {
@@ -153,13 +163,20 @@ export function MedicationsView({
         .filter(Boolean),
       plainEnglishSummary: qaSummary.trim(),
       indications: [qaClass.trim() || 'Added by user'],
-      preAdminChecks: splitLines(qaPreChecks, ['Verify indication, dose, observations, and eMIMS/AMH guidance before administering.']),
-      nursingConsiderations: splitLines(qaConsiderations, ['Monitor therapeutic response and local ward protocol.']),
-      redFlagAdverseEffects: splitLines(qaRedFlags, ['Escalate unexpected deterioration or adverse reactions promptly.']),
+      preAdminChecks: splitLines(qaPreChecks, [
+        'Verify indication, dose, observations, and eMIMS/AMH guidance before administering.',
+      ]),
+      nursingConsiderations: splitLines(qaConsiderations, [
+        'Monitor therapeutic response and local ward protocol.',
+      ]),
+      redFlagAdverseEffects: splitLines(qaRedFlags, [
+        'Escalate unexpected deterioration or adverse reactions promptly.',
+      ]),
       reversalAgent: qaAntidote.trim() || undefined,
       linkedLabIds: [],
       deepDive: {
-        mechanismOfAction: 'Custom entry added by user. Add further pharmacology notes in the Ward Note box below.',
+        mechanismOfAction:
+          'Custom entry added by user. Add further pharmacology notes in the Ward Note box below.',
         pharmacokinetics: 'Verify local eMIMS / AMH monograph for full pharmacokinetics.',
         keyInteractions: ['Check eMIMS Interaction Checker for patient-specific drug interactions.'],
         administrationPearls: ['Verify AIDH / local hospital policy for parenteral dilution and rate.'],
@@ -185,16 +202,16 @@ export function MedicationsView({
   const currentCard = flashcardDeck[cardIndex % flashcardDeck.length]
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col gap-3 border-b border-[var(--border)] pb-4 sm:flex-row sm:items-end sm:justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-[var(--text)] sm:text-2xl">
-            Medications Reference
+          <h1 className="text-2xl font-semibold tracking-tight text-[var(--text)]">
+            Medications Guide
           </h1>
-          <p className="mt-1 text-sm text-[var(--text-muted)]">
-            {allMedications.length} Australian hospital drugs with eMIMS brands, bedside checks, and
-            expandable pharmacology.
+          <p className="mt-1 text-[15px] text-[var(--text-muted)]">
+            {allMedications.length} Australian hospital drugs with eMIMS brands, pre-administration
+            checks, red flags, and deeper pharmacology.
           </p>
         </div>
 
@@ -205,9 +222,9 @@ export function MedicationsView({
               setQuickAddOpen((v) => !v)
               setFlashcardMode(false)
             }}
-            className="inline-flex items-center gap-1.5 rounded-md bg-[var(--primary)] px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-[var(--primary-hover)] dark:text-slate-950"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--primary)] px-3.5 py-2 text-sm font-medium text-white transition-colors hover:bg-[var(--primary-hover)] dark:text-slate-950"
           >
-            {quickAddOpen ? <X className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}
+            {quickAddOpen ? <X className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
             <span>{quickAddOpen ? 'Close Form' : 'Quick Add Medication'}</span>
           </button>
 
@@ -219,35 +236,32 @@ export function MedicationsView({
               setCardIndex(0)
               setCardFlipped(false)
             }}
-            className={`inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors ${
+            className={`rounded-lg border px-3.5 py-2 text-sm font-medium transition-colors ${
               flashcardMode
                 ? 'border-[var(--primary)] bg-[var(--primary-soft)] text-[var(--primary)]'
                 : 'border-[var(--border)] bg-[var(--surface)] text-[var(--text)] hover:border-[var(--border-strong)]'
             }`}
           >
-            <span>{flashcardMode ? 'Back to List' : 'Flashcards'}</span>
+            {flashcardMode ? 'Back to List' : 'Flashcards'}
           </button>
         </div>
       </div>
 
-      {/* Quick Add Inline Drawer */}
+      {/* Quick Add Inline Panel */}
       {quickAddOpen && (
-        <form
-          onSubmit={handleQuickAddSubmit}
-          className="clinical-sheet space-y-4 bg-[var(--bg-subtle)] p-4 sm:p-5"
-        >
-          <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-[var(--text)]">
-              Quick Add Your Own Medication
+        <form onSubmit={handleQuickAddSubmit} className="clinical-sheet space-y-4 p-5 sm:p-6">
+          <div className="flex items-center justify-between border-b border-[var(--border)] pb-3">
+            <h2 className="text-base font-semibold text-[var(--text)]">
+              Add a Medication to Your Guide
             </h2>
             <span className="text-xs text-[var(--text-subtle)]">
-              Saved locally to your Medications list &amp; search
+              Saved locally &amp; searchable
             </span>
           </div>
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <div>
-              <label htmlFor="qa-med-generic" className="mb-1 block text-xs font-medium text-[var(--text-muted)]">
+              <label htmlFor="qa-med-generic" className="mb-1.5 block text-xs font-semibold text-[var(--text-muted)]">
                 Generic Name *
               </label>
               <input
@@ -257,13 +271,13 @@ export function MedicationsView({
                 value={qaGeneric}
                 onChange={(e) => setQaGeneric(e.target.value)}
                 placeholder="e.g., Dabigatran"
-                className="w-full rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-sm text-[var(--text)]"
+                className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text)]"
               />
             </div>
 
             <div>
-              <label htmlFor="qa-med-brands" className="mb-1 block text-xs font-medium text-[var(--text-muted)]">
-                AU Brand(s) (comma-separated)
+              <label htmlFor="qa-med-brands" className="mb-1.5 block text-xs font-semibold text-[var(--text-muted)]">
+                AU Brand(s)
               </label>
               <input
                 id="qa-med-brands"
@@ -271,12 +285,12 @@ export function MedicationsView({
                 value={qaBrands}
                 onChange={(e) => setQaBrands(e.target.value)}
                 placeholder="e.g., Pradaxa"
-                className="w-full rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-sm text-[var(--text)]"
+                className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text)]"
               />
             </div>
 
             <div>
-              <label htmlFor="qa-med-class" className="mb-1 block text-xs font-medium text-[var(--text-muted)]">
+              <label htmlFor="qa-med-class" className="mb-1.5 block text-xs font-semibold text-[var(--text-muted)]">
                 Drug Class
               </label>
               <input
@@ -285,12 +299,12 @@ export function MedicationsView({
                 value={qaClass}
                 onChange={(e) => setQaClass(e.target.value)}
                 placeholder="e.g., Direct Thrombin Inhibitor"
-                className="w-full rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-sm text-[var(--text)]"
+                className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text)]"
               />
             </div>
 
             <div>
-              <label htmlFor="qa-med-routes" className="mb-1 block text-xs font-medium text-[var(--text-muted)]">
+              <label htmlFor="qa-med-routes" className="mb-1.5 block text-xs font-semibold text-[var(--text-muted)]">
                 Routes
               </label>
               <input
@@ -299,19 +313,19 @@ export function MedicationsView({
                 value={qaRoutes}
                 onChange={(e) => setQaRoutes(e.target.value)}
                 placeholder="PO, IV, Subcut"
-                className="w-full rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-sm text-[var(--text)]"
+                className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text)]"
               />
             </div>
 
             <div>
-              <label htmlFor="qa-med-setting" className="mb-1 block text-xs font-medium text-[var(--text-muted)]">
+              <label htmlFor="qa-med-setting" className="mb-1.5 block text-xs font-semibold text-[var(--text-muted)]">
                 Clinical Setting
               </label>
               <select
                 id="qa-med-setting"
                 value={qaSetting}
                 onChange={(e) => setQaSetting(e.target.value as ClinicalSetting)}
-                className="w-full rounded-md border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1.5 text-sm text-[var(--text)]"
+                className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text)]"
               >
                 {(Object.keys(SETTING_LABELS) as ClinicalSetting[]).map((s) => (
                   <option key={s} value={s}>
@@ -322,14 +336,14 @@ export function MedicationsView({
             </div>
 
             <div>
-              <label htmlFor="qa-med-schedule" className="mb-1 block text-xs font-medium text-[var(--text-muted)]">
+              <label htmlFor="qa-med-schedule" className="mb-1.5 block text-xs font-semibold text-[var(--text-muted)]">
                 Schedule
               </label>
               <select
                 id="qa-med-schedule"
                 value={qaSchedule}
                 onChange={(e) => setQaSchedule(e.target.value as DrugSchedule)}
-                className="w-full rounded-md border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1.5 text-sm text-[var(--text)]"
+                className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text)]"
               >
                 <option value="S4">S4 Prescription</option>
                 <option value="S8">S8 Controlled Drug</option>
@@ -340,34 +354,34 @@ export function MedicationsView({
             </div>
 
             <div>
-              <label htmlFor="qa-med-freq" className="mb-1 block text-xs font-medium text-[var(--text-muted)]">
+              <label htmlFor="qa-med-freq" className="mb-1.5 block text-xs font-semibold text-[var(--text-muted)]">
                 Frequency
               </label>
               <select
                 id="qa-med-freq"
                 value={qaCommonality}
                 onChange={(e) => setQaCommonality(e.target.value as 'common' | 'less-common')}
-                className="w-full rounded-md border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1.5 text-sm text-[var(--text)]"
+                className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text)]"
               >
                 <option value="common">Common Ward Med</option>
                 <option value="less-common">Less Common / Specialty</option>
               </select>
             </div>
 
-            <div className="flex items-end pb-1">
-              <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-[var(--text)]">
+            <div className="flex items-end pb-2">
+              <label className="inline-flex cursor-pointer items-center gap-2 text-sm font-medium text-[var(--text)]">
                 <input
                   type="checkbox"
                   checked={qaHighAlert}
                   onChange={(e) => setQaHighAlert(e.target.checked)}
                   className="h-4 w-4 accent-[var(--accent)]"
                 />
-                <span>Flag as High-Alert / APINCH</span>
+                <span>High-Alert / APINCH</span>
               </label>
             </div>
 
             <div className="sm:col-span-2 lg:col-span-4">
-              <label htmlFor="qa-med-summary" className="mb-1 block text-xs font-medium text-[var(--text-muted)]">
+              <label htmlFor="qa-med-summary" className="mb-1.5 block text-xs font-semibold text-[var(--text-muted)]">
                 Plain-English Purpose *
               </label>
               <textarea
@@ -377,12 +391,12 @@ export function MedicationsView({
                 value={qaSummary}
                 onChange={(e) => setQaSummary(e.target.value)}
                 placeholder="What does this drug do and why is the patient taking it?"
-                className="w-full rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-sm text-[var(--text)]"
+                className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text)]"
               />
             </div>
 
             <div className="sm:col-span-2">
-              <label htmlFor="qa-med-checks" className="mb-1 block text-xs font-medium text-[var(--text-muted)]">
+              <label htmlFor="qa-med-checks" className="mb-1.5 block text-xs font-semibold text-[var(--text-muted)]">
                 Before You Give Checks (one per line)
               </label>
               <textarea
@@ -390,41 +404,41 @@ export function MedicationsView({
                 rows={2}
                 value={qaPreChecks}
                 onChange={(e) => setQaPreChecks(e.target.value)}
-                placeholder={'Check CrCl / eGFR\nDo NOT open capsules (75% jump in absorption)'}
-                className="w-full rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-sm text-[var(--text)]"
+                placeholder={'Check CrCl / eGFR\nDo NOT open capsules'}
+                className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text)]"
               />
             </div>
 
             <div className="sm:col-span-2">
-              <label htmlFor="qa-med-redflags" className="mb-1 block text-xs font-medium text-[var(--text-muted)]">
-                Red Flags / Key Nursing Considerations (one per line)
+              <label htmlFor="qa-med-redflags" className="mb-1.5 block text-xs font-semibold text-[var(--text-muted)]">
+                Red Flags / Adverse Effects (one per line)
               </label>
               <textarea
                 id="qa-med-redflags"
                 rows={2}
                 value={qaRedFlags}
                 onChange={(e) => setQaRedFlags(e.target.value)}
-                placeholder={'Major GI/intracranial bleeding\nAccumulates rapidly if CrCl < 30'}
-                className="w-full rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-sm text-[var(--text)]"
+                placeholder={'Major GI/intracranial bleeding\nAccumulates if CrCl < 30'}
+                className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text)]"
               />
             </div>
 
             <div className="sm:col-span-2">
-              <label htmlFor="qa-med-considerations" className="mb-1 block text-xs font-medium text-[var(--text-muted)]">
-                Extra Bedside Pearls (optional, one per line)
+              <label htmlFor="qa-med-considerations" className="mb-1.5 block text-xs font-semibold text-[var(--text-muted)]">
+                Extra Bedside Pearls (optional)
               </label>
               <input
                 id="qa-med-considerations"
                 type="text"
                 value={qaConsiderations}
                 onChange={(e) => setQaConsiderations(e.target.value)}
-                placeholder="e.g., Store in original blister pack (moisture sensitive)"
-                className="w-full rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-sm text-[var(--text)]"
+                placeholder="e.g., Store in original blister pack"
+                className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text)]"
               />
             </div>
 
             <div className="sm:col-span-2">
-              <label htmlFor="qa-med-antidote" className="mb-1 block text-xs font-medium text-[var(--text-muted)]">
+              <label htmlFor="qa-med-antidote" className="mb-1.5 block text-xs font-semibold text-[var(--text-muted)]">
                 Reversal Agent / Antidote (optional)
               </label>
               <input
@@ -433,22 +447,22 @@ export function MedicationsView({
                 value={qaAntidote}
                 onChange={(e) => setQaAntidote(e.target.value)}
                 placeholder="e.g., Idarucizumab (Praxbind)"
-                className="w-full rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-sm text-[var(--text)]"
+                className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text)]"
               />
             </div>
           </div>
 
-          <div className="flex justify-end gap-2">
+          <div className="flex justify-end gap-2 pt-1">
             <button
               type="button"
               onClick={() => setQuickAddOpen(false)}
-              className="rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-xs font-medium text-[var(--text-muted)]"
+              className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 py-2 text-sm font-medium text-[var(--text-muted)]"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="rounded-md bg-[var(--primary)] px-4 py-1.5 text-xs font-medium text-white hover:bg-[var(--primary-hover)] dark:text-slate-950"
+              className="rounded-lg bg-[var(--primary)] px-5 py-2 text-sm font-semibold text-white hover:bg-[var(--primary-hover)] dark:text-slate-950"
             >
               Save Medication
             </button>
@@ -456,17 +470,17 @@ export function MedicationsView({
         </form>
       )}
 
-      {/* Flat Filter Strip */}
-      <div className="space-y-3">
-        <div className="flex flex-col gap-2.5 md:flex-row md:items-center">
+      {/* Search & Filters Sheet */}
+      <div className="clinical-sheet space-y-3.5 p-4">
+        <div className="flex flex-col gap-3 md:flex-row md:items-center">
           <div className="relative flex-1">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-subtle)]" />
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-subtle)]" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Filter by generic name, AU brand (Lasix, Clexane, Keppra), or class..."
-              className="w-full rounded-md border border-[var(--border)] bg-[var(--surface)] py-2 pl-9 pr-3 text-sm text-[var(--text)] placeholder:text-[var(--text-subtle)]"
+              placeholder="Filter by generic, AU brand (Lasix, Clexane, Keppra), or class..."
+              className="w-full rounded-lg border border-[var(--border)] bg-[var(--bg-subtle)] py-2.5 pl-10 pr-3 text-sm text-[var(--text)] placeholder:text-[var(--text-subtle)]"
             />
           </div>
 
@@ -477,7 +491,7 @@ export function MedicationsView({
               onChange={(e) =>
                 setCommonalityFilter(e.target.value as 'all' | 'common' | 'less-common')
               }
-              className="rounded-md border border-[var(--border)] bg-[var(--surface)] px-2.5 py-2 text-xs font-medium text-[var(--text)]"
+              className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm font-medium text-[var(--text)]"
             >
               <option value="all">All Frequencies</option>
               <option value="common">Common Only</option>
@@ -487,32 +501,31 @@ export function MedicationsView({
             <button
               type="button"
               onClick={() => setHighAlertOnly((v) => !v)}
-              className={`rounded-md border px-2.5 py-2 text-xs font-medium transition-colors ${
+              className={`rounded-lg border px-3 py-2 text-sm font-medium transition-colors ${
                 highAlertOnly
                   ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
                   : 'border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] hover:text-[var(--text)]'
               }`}
             >
-              High-Alert Only
+              High-Alert
             </button>
 
             <button
               type="button"
               onClick={() => setBookmarkedOnly((v) => !v)}
-              className={`inline-flex items-center gap-1 rounded-md border px-2.5 py-2 text-xs font-medium transition-colors ${
+              className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-sm font-medium transition-colors ${
                 bookmarkedOnly
                   ? 'border-[var(--primary)] bg-[var(--primary-soft)] text-[var(--primary)]'
                   : 'border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] hover:text-[var(--text)]'
               }`}
             >
-              <Bookmark className="h-3.5 w-3.5" />
+              <Bookmark className="h-4 w-4" />
               <span>Saved ({bookmarkedMeds.length})</span>
             </button>
           </div>
         </div>
 
-        {/* Clean Setting Tabs */}
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-[var(--border)]">
+        <div className="flex flex-wrap items-center gap-2 border-t border-[var(--border)] pt-3">
           {SETTINGS_FILTER.map((setting) => {
             const active = settingFilter === setting
             return (
@@ -520,17 +533,17 @@ export function MedicationsView({
                 key={setting}
                 type="button"
                 onClick={() => setSettingFilter(setting)}
-                className={`border-b-2 pb-2 text-xs font-medium transition-colors ${
+                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
                   active
-                    ? 'border-[var(--primary)] text-[var(--primary)]'
-                    : 'border-transparent text-[var(--text-muted)] hover:text-[var(--text)]'
+                    ? 'bg-[var(--primary)] text-white dark:text-slate-950'
+                    : 'bg-[var(--bg-subtle)] text-[var(--text-muted)] hover:text-[var(--text)]'
                 }`}
               >
                 {setting === 'all' ? 'All Settings' : SETTING_LABELS[setting]}
               </button>
             )
           })}
-          <span className="ml-auto pb-2 font-mono-data text-xs text-[var(--text-subtle)]">
+          <span className="ml-auto font-mono-data text-xs text-[var(--text-subtle)]">
             {filteredMeds.length} shown
           </span>
         </div>
@@ -538,15 +551,15 @@ export function MedicationsView({
 
       {/* Flashcard Mode */}
       {flashcardMode && currentCard ? (
-        <div className="mx-auto max-w-2xl space-y-4 pt-2">
-          <div className="flex items-center justify-between text-xs text-[var(--text-subtle)]">
+        <div className="mx-auto max-w-2xl space-y-4">
+          <div className="flex items-center justify-between text-sm text-[var(--text-muted)]">
             <span>
               Card {(cardIndex % flashcardDeck.length) + 1} of {flashcardDeck.length}
             </span>
             <span>{currentCard.settings.map((s) => SETTING_LABELS[s]).join(', ')}</span>
           </div>
 
-          <div className="clinical-sheet p-6">
+          <div className="clinical-sheet p-6 sm:p-8">
             <div className="flex items-center gap-2 font-mono-data text-xs text-[var(--text-subtle)]">
               <span>{currentCard.schedule}</span>
               {currentCard.highAlert && (
@@ -560,35 +573,37 @@ export function MedicationsView({
               {currentCard.genericName}
             </h2>
             {currentCard.brandNamesAU.length > 0 && (
-              <p className="mt-1 font-mono-data text-xs text-[var(--text-muted)]">
+              <p className="mt-1 font-mono-data text-sm text-[var(--text-muted)]">
                 AU Brands: {currentCard.brandNamesAU.join(', ')}
               </p>
             )}
 
             {!cardFlipped ? (
               <div className="mt-6 space-y-4">
-                <p className="text-sm text-[var(--text-muted)]">
-                  Recall: What class is this drug, what must you check before administering, and
+                <p className="text-[15px] text-[var(--text-muted)]">
+                  Test yourself: What class is this drug, what must you check before giving it, and
                   what is the key red flag?
                 </p>
                 <button
                   type="button"
                   onClick={() => setCardFlipped(true)}
-                  className="w-full rounded-md bg-[var(--primary)] px-4 py-2.5 text-sm font-medium text-white hover:bg-[var(--primary-hover)] dark:text-slate-950"
+                  className="w-full rounded-lg bg-[var(--primary)] px-4 py-3 text-sm font-semibold text-white hover:bg-[var(--primary-hover)] dark:text-slate-950"
                 >
                   Reveal Answer
                 </button>
               </div>
             ) : (
-              <div className="mt-5 space-y-4 border-t border-[var(--border)] pt-4 text-sm">
+              <div className="mt-5 space-y-4 border-t border-[var(--border)] pt-5 text-[15px]">
                 <div>
                   <div className="font-semibold text-[var(--primary)]">{currentCard.drugClass}</div>
                   <p className="mt-1 text-[var(--text-muted)]">{currentCard.plainEnglishSummary}</p>
                 </div>
 
                 <div className="clinical-callout-teal">
-                  <div className="text-xs font-semibold text-[var(--primary)]">Before You Give</div>
-                  <ul className="mt-1.5 list-disc space-y-1 pl-4 text-xs text-[var(--text)]">
+                  <div className="text-xs font-semibold uppercase tracking-wide text-[var(--primary)]">
+                    Before You Give
+                  </div>
+                  <ul className="mt-1.5 list-disc space-y-1.5 pl-4 text-sm text-[var(--text)]">
                     {currentCard.preAdminChecks.slice(0, 3).map((c, idx) => (
                       <li key={idx}>{c}</li>
                     ))}
@@ -596,14 +611,16 @@ export function MedicationsView({
                 </div>
 
                 <div className="clinical-callout-red">
-                  <div className="text-xs font-semibold text-[var(--accent)]">Red Flags</div>
-                  <ul className="mt-1 list-disc space-y-1 pl-4 text-xs text-[var(--text)]">
+                  <div className="text-xs font-semibold uppercase tracking-wide text-[var(--accent)]">
+                    Red Flags
+                  </div>
+                  <ul className="mt-1.5 list-disc space-y-1.5 pl-4 text-sm text-[var(--text)]">
                     {currentCard.redFlagAdverseEffects.slice(0, 2).map((rf, idx) => (
                       <li key={idx}>{rf}</li>
                     ))}
                   </ul>
                   {currentCard.reversalAgent && (
-                    <div className="mt-2 text-xs font-medium text-[var(--accent)]">
+                    <div className="mt-2 text-sm font-medium text-[var(--accent)]">
                       Reversal: {currentCard.reversalAgent}
                     </div>
                   )}
@@ -618,7 +635,7 @@ export function MedicationsView({
                         setCardIndex((i) => i + 1)
                         setCardFlipped(false)
                       }}
-                      className="rounded-md border border-[var(--warn-border)] bg-[var(--warn-soft)] px-3 py-1.5 text-xs font-medium text-[var(--warn)]"
+                      className="rounded-lg border border-[var(--warn-border)] bg-[var(--warn-soft)] px-3.5 py-2 text-sm font-medium text-[var(--warn)]"
                     >
                       Needs Review →
                     </button>
@@ -629,7 +646,7 @@ export function MedicationsView({
                         setCardIndex((i) => i + 1)
                         setCardFlipped(false)
                       }}
-                      className="rounded-md bg-[var(--primary)] px-3 py-1.5 text-xs font-medium text-white dark:text-slate-950"
+                      className="rounded-lg bg-[var(--primary)] px-4 py-2 text-sm font-semibold text-white dark:text-slate-950"
                     >
                       Confident →
                     </button>
@@ -640,7 +657,7 @@ export function MedicationsView({
                       setFlashcardMode(false)
                       handleSelectMed(currentCard.id)
                     }}
-                    className="text-xs font-medium text-[var(--primary)] hover:underline"
+                    className="text-sm font-medium text-[var(--primary)] hover:underline"
                   >
                     Open Full Entry
                   </button>
@@ -656,7 +673,7 @@ export function MedicationsView({
                 setCardIndex((i) => (i - 1 + flashcardDeck.length) % flashcardDeck.length)
                 setCardFlipped(false)
               }}
-              className="rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-xs font-medium text-[var(--text-muted)]"
+              className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 py-2 text-sm font-medium text-[var(--text-muted)]"
             >
               Previous
             </button>
@@ -666,24 +683,24 @@ export function MedicationsView({
                 setCardIndex(Math.floor(Math.random() * flashcardDeck.length))
                 setCardFlipped(false)
               }}
-              className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-xs font-medium text-[var(--text-muted)]"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 py-2 text-sm font-medium text-[var(--text-muted)]"
             >
-              <RefreshCw className="h-3.5 w-3.5" />
+              <RefreshCw className="h-4 w-4" />
               <span>Random</span>
             </button>
           </div>
         </div>
       ) : (
-        /* Clean Flat Editorial Split Pane */
+        /* Spacious Split Reference Layout */
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          {/* Left Flat Index */}
+          {/* Left Index */}
           <div className={`lg:col-span-4 ${selectedMedId ? 'hidden lg:block' : 'block'}`}>
             {filteredMeds.length === 0 ? (
               <div className="clinical-sheet p-6 text-center text-sm text-[var(--text-muted)]">
                 No medications match these filters.
               </div>
             ) : (
-              <div className="clinical-sheet divide-y divide-[var(--border)] lg:max-h-[calc(100vh-230px)] lg:overflow-y-auto">
+              <div className="clinical-sheet divide-y divide-[var(--border)] lg:sticky lg:top-20 lg:max-h-[calc(100vh-110px)] lg:overflow-y-auto">
                 {filteredMeds.map((med) => {
                   const isSelected = activeMed?.id === med.id
                   const isSaved = bookmarkedMeds.includes(med.id)
@@ -694,54 +711,41 @@ export function MedicationsView({
                       key={med.id}
                       type="button"
                       onClick={() => handleSelectMed(med.id)}
-                      className={`w-full border-l-2 px-4 py-3 text-left transition-colors ${
+                      className={`flex w-full items-center justify-between gap-2 border-l-[3px] px-4 py-3.5 text-left transition-colors ${
                         isSelected
                           ? 'border-[var(--primary)] bg-[var(--primary-soft)]'
                           : 'border-transparent hover:bg-[var(--bg-subtle)]'
                       }`}
                     >
-                      <div className="flex items-baseline justify-between gap-2">
-                        <div className="flex min-w-0 items-center gap-1.5">
-                          <span className="truncate text-sm font-semibold text-[var(--text)]">
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-1.5">
+                          <span className="truncate text-[15px] font-semibold text-[var(--text)]">
                             {med.genericName}
                           </span>
                           {isSaved && (
-                            <Bookmark className="h-3 w-3 shrink-0 fill-current text-[var(--primary)]" />
+                            <Bookmark className="h-3.5 w-3.5 shrink-0 fill-current text-[var(--primary)]" />
                           )}
                         </div>
-
-                        <div className="flex shrink-0 items-center gap-1.5 font-mono-data text-[11px]">
-                          {med.highAlert && (
-                            <span className="font-semibold text-[var(--accent)]">APINCH</span>
-                          )}
-                          <span className="text-[var(--text-subtle)]">{med.schedule}</span>
-                        </div>
-                      </div>
-
-                      <div className="mt-0.5 flex items-center justify-between gap-2 text-xs">
-                        <span className="truncate text-[var(--text-muted)]">
+                        <div className="mt-0.5 truncate text-xs text-[var(--text-muted)]">
                           {med.brandNamesAU.length > 0 ? med.brandNamesAU.join(', ') : med.drugClass}
-                        </span>
-                        {med.isCustom ? (
-                          <span className="shrink-0 text-[11px] font-medium text-[var(--primary)]">
-                            Custom
-                          </span>
-                        ) : mStatus ? (
-                          <span
-                            className={`shrink-0 text-[11px] font-medium ${
-                              mStatus === 'confident'
-                                ? 'text-emerald-700 dark:text-emerald-400'
-                                : 'text-[var(--warn)]'
-                            }`}
-                          >
-                            {mStatus === 'confident' ? 'Confident' : 'Review'}
-                          </span>
-                        ) : med.commonality === 'less-common' ? (
-                          <span className="shrink-0 text-[11px] text-[var(--text-subtle)]">
-                            Specialty
-                          </span>
-                        ) : null}
+                        </div>
+                        <div className="mt-1 flex items-center gap-2 font-mono-data text-[11px]">
+                          <span className="text-[var(--text-subtle)]">{med.schedule}</span>
+                          {med.highAlert && (
+                            <span className="font-semibold text-[var(--accent)]">High-Alert</span>
+                          )}
+                          {med.isCustom && (
+                            <span className="font-semibold text-[var(--primary)]">Custom</span>
+                          )}
+                          {mStatus === 'confident' && (
+                            <span className="text-emerald-700 dark:text-emerald-400">Confident</span>
+                          )}
+                          {mStatus === 'review' && (
+                            <span className="text-[var(--warn)]">Review</span>
+                          )}
+                        </div>
                       </div>
+                      <ChevronRight className="h-4 w-4 shrink-0 text-[var(--text-subtle)] lg:hidden" />
                     </button>
                   )
                 })}
@@ -749,14 +753,14 @@ export function MedicationsView({
             )}
           </div>
 
-          {/* Right White Monograph Sheet */}
+          {/* Right Clinical Sheet */}
           <div className={`lg:col-span-8 ${selectedMedId ? 'block' : 'hidden lg:block'}`}>
             {activeMed ? (
-              <article className="clinical-sheet p-5 sm:p-7">
+              <article className="clinical-sheet p-5 sm:p-8">
                 <button
                   type="button"
                   onClick={() => onSelectMed(null)}
-                  className="mb-4 inline-flex items-center gap-1.5 text-xs font-medium text-[var(--primary)] lg:hidden"
+                  className="mb-4 inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] px-3 py-1.5 text-xs font-medium text-[var(--primary)] lg:hidden"
                 >
                   <ArrowLeft className="h-3.5 w-3.5" />
                   <span>All Medications</span>
@@ -770,23 +774,15 @@ export function MedicationsView({
                         <span className="font-semibold text-[var(--text)]">
                           {activeMed.schedule}
                         </span>
-                        <span className="text-[var(--text-subtle)]">/</span>
+                        <span className="text-[var(--text-subtle)]">·</span>
                         <span className="text-[var(--text-muted)]">
-                          {activeMed.commonality === 'common' ? 'Common' : 'Specialty'}
+                          {activeMed.commonality === 'common' ? 'Common Ward Med' : 'Specialty Med'}
                         </span>
                         {activeMed.highAlert && (
                           <>
-                            <span className="text-[var(--text-subtle)]">/</span>
+                            <span className="text-[var(--text-subtle)]">·</span>
                             <span className="font-semibold text-[var(--accent)]">
-                              High-Alert{activeMed.apinch ? ` · ${activeMed.apinch}` : ''}
-                            </span>
-                          </>
-                        )}
-                        {activeMed.isCustom && (
-                          <>
-                            <span className="text-[var(--text-subtle)]">/</span>
-                            <span className="font-semibold text-[var(--primary)]">
-                              Added by you
+                              High-Alert{activeMed.apinch ? ` (${activeMed.apinch})` : ''}
                             </span>
                           </>
                         )}
@@ -795,7 +791,7 @@ export function MedicationsView({
                       <h2 className="mt-2 text-2xl font-semibold tracking-tight text-[var(--text)]">
                         {activeMed.genericName}
                       </h2>
-                      <p className="mt-0.5 text-sm font-medium text-[var(--primary)]">
+                      <p className="mt-0.5 text-[15px] font-medium text-[var(--primary)]">
                         {activeMed.drugClass}
                       </p>
                     </div>
@@ -808,7 +804,7 @@ export function MedicationsView({
                           onSelectMed(null)
                           toast.info(`Deleted ${activeMed.genericName}`)
                         }}
-                        className="inline-flex items-center gap-1 rounded-md border border-[var(--border)] px-2.5 py-1.5 text-xs text-[var(--accent)] hover:bg-[var(--accent-soft)]"
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] px-3 py-1.5 text-xs font-medium text-[var(--accent)] hover:bg-[var(--accent-soft)]"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                         <span>Delete</span>
@@ -816,22 +812,21 @@ export function MedicationsView({
                     )}
                   </div>
 
-                  {/* Clean Metadata Strip (no extra nested card) */}
-                  <dl className="mt-4 grid grid-cols-1 gap-x-6 gap-y-2 border-t border-[var(--border)] pt-3 text-xs sm:grid-cols-3">
+                  <dl className="mt-4 grid grid-cols-1 gap-x-6 gap-y-3 rounded-lg bg-[var(--bg-subtle)] p-4 text-sm sm:grid-cols-3">
                     <div>
-                      <dt className="text-[var(--text-subtle)]">AU Brands (eMIMS)</dt>
+                      <dt className="text-xs text-[var(--text-subtle)]">AU Brands (eMIMS)</dt>
                       <dd className="mt-0.5 font-mono-data font-medium text-[var(--text)]">
                         {activeMed.brandNamesAU.length > 0 ? activeMed.brandNamesAU.join(', ') : '—'}
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-[var(--text-subtle)]">Routes</dt>
+                      <dt className="text-xs text-[var(--text-subtle)]">Routes</dt>
                       <dd className="mt-0.5 font-mono-data font-medium text-[var(--text)]">
                         {activeMed.routes.join(', ')}
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-[var(--text-subtle)]">Clinical Settings</dt>
+                      <dt className="text-xs text-[var(--text-subtle)]">Clinical Settings</dt>
                       <dd className="mt-0.5 font-medium text-[var(--text)]">
                         {activeMed.settings.map((s) => SETTING_LABELS[s]).join(', ')}
                       </dd>
@@ -839,16 +834,16 @@ export function MedicationsView({
                   </dl>
                 </div>
 
-                {/* Sections separated cleanly by whitespace & hairlines */}
+                {/* Sections */}
                 <div className="divide-y divide-[var(--border)]">
-                  <section className="space-y-2 py-5">
-                    <h3 className="text-sm font-semibold text-[var(--text)]">Bedside Summary</h3>
-                    <p className="text-sm leading-relaxed text-[var(--text-muted)]">
+                  <section className="space-y-2.5 py-6">
+                    <h3 className="text-base font-semibold text-[var(--text)]">Bedside Summary</h3>
+                    <p className="text-[15px] leading-relaxed text-[var(--text-muted)]">
                       {activeMed.plainEnglishSummary}
                     </p>
                     {activeMed.indications.length > 0 && (
-                      <p className="text-xs text-[var(--text-subtle)]">
-                        <strong className="font-medium text-[var(--text-muted)]">
+                      <p className="text-sm text-[var(--text-subtle)]">
+                        <strong className="font-semibold text-[var(--text-muted)]">
                           Indications:{' '}
                         </strong>
                         {activeMed.indications.join('; ')}
@@ -856,12 +851,12 @@ export function MedicationsView({
                     )}
                   </section>
 
-                  <section className="py-5">
+                  <section className="py-6">
                     <div className="clinical-callout-teal">
-                      <h3 className="text-sm font-semibold text-[var(--primary)]">
+                      <h3 className="text-base font-semibold text-[var(--primary)]">
                         Before You Give (Pre-Administration Checks)
                       </h3>
-                      <ol className="mt-2 list-decimal space-y-1.5 pl-4 text-sm leading-relaxed text-[var(--text)]">
+                      <ol className="mt-2.5 list-decimal space-y-2 pl-5 text-[15px] leading-relaxed text-[var(--text)]">
                         {activeMed.preAdminChecks.map((check, idx) => (
                           <li key={idx}>{check}</li>
                         ))}
@@ -869,29 +864,29 @@ export function MedicationsView({
                     </div>
                   </section>
 
-                  <section className="space-y-2 py-5">
-                    <h3 className="text-sm font-semibold text-[var(--text)]">
+                  <section className="space-y-2.5 py-6">
+                    <h3 className="text-base font-semibold text-[var(--text)]">
                       Nursing Considerations &amp; Monitoring
                     </h3>
-                    <ul className="list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-[var(--text-muted)]">
+                    <ul className="list-disc space-y-2 pl-5 text-[15px] leading-relaxed text-[var(--text-muted)]">
                       {activeMed.nursingConsiderations.map((item, idx) => (
                         <li key={idx}>{item}</li>
                       ))}
                     </ul>
                   </section>
 
-                  <section className="py-5">
+                  <section className="py-6">
                     <div className="clinical-callout-red">
-                      <h3 className="text-sm font-semibold text-[var(--accent)]">
+                      <h3 className="text-base font-semibold text-[var(--accent)]">
                         Red-Flag Adverse Effects (Hold / Escalate)
                       </h3>
-                      <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-[var(--text)]">
+                      <ul className="mt-2.5 list-disc space-y-2 pl-5 text-[15px] leading-relaxed text-[var(--text)]">
                         {activeMed.redFlagAdverseEffects.map((rf, idx) => (
                           <li key={idx}>{rf}</li>
                         ))}
                       </ul>
                       {activeMed.reversalAgent && (
-                        <div className="mt-3 border-t border-[var(--accent-border)] pt-2.5 text-xs">
+                        <div className="mt-3.5 border-t border-[var(--accent-border)] pt-3 text-sm">
                           <span className="font-semibold text-[var(--accent)]">
                             Reversal Agent:{' '}
                           </span>
@@ -904,7 +899,7 @@ export function MedicationsView({
                   </section>
 
                   {activeMed.linkedLabIds.length > 0 && (
-                    <section className="space-y-2.5 py-5">
+                    <section className="space-y-3 py-6">
                       <h3 className="text-xs font-semibold uppercase tracking-wide text-[var(--text-subtle)]">
                         Blood Tests to Monitor
                       </h3>
@@ -917,9 +912,9 @@ export function MedicationsView({
                               key={labId}
                               type="button"
                               onClick={() => onNavigateToLab(labId)}
-                              className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1.5 text-xs font-medium text-[var(--text)] hover:border-[var(--primary)] hover:text-[var(--primary)]"
+                              className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm font-medium text-[var(--text)] hover:border-[var(--primary)] hover:text-[var(--primary)]"
                             >
-                              <FlaskConical className="h-3.5 w-3.5 text-[var(--primary)]" />
+                              <FlaskConical className="h-4 w-4 text-[var(--primary)]" />
                               <span className="font-mono-data font-semibold text-[var(--primary)]">
                                 {lab.shortCode}
                               </span>
@@ -932,11 +927,11 @@ export function MedicationsView({
                   )}
 
                   {/* Layer 2 Deep Dive */}
-                  <section className="py-4">
+                  <section className="py-5">
                     <button
                       type="button"
                       onClick={() => setDeepDiveOpen((v) => !v)}
-                      className="flex w-full items-center justify-between py-1 text-left text-sm font-semibold text-[var(--text)]"
+                      className="flex w-full items-center justify-between py-1 text-left text-base font-semibold text-[var(--text)]"
                       aria-expanded={deepDiveOpen}
                     >
                       <span className="flex items-center gap-2">
@@ -944,14 +939,14 @@ export function MedicationsView({
                         <span>Deeper Pharmacology, Interactions &amp; Admin Pearls</span>
                       </span>
                       {deepDiveOpen ? (
-                        <ChevronUp className="h-4 w-4 text-[var(--text-subtle)]" />
+                        <ChevronUp className="h-5 w-5 text-[var(--text-subtle)]" />
                       ) : (
-                        <ChevronDown className="h-4 w-4 text-[var(--text-subtle)]" />
+                        <ChevronDown className="h-5 w-5 text-[var(--text-subtle)]" />
                       )}
                     </button>
 
                     {deepDiveOpen && (
-                      <div className="mt-3 space-y-4 border-l-2 border-[var(--border)] pl-4 text-sm leading-relaxed">
+                      <div className="mt-4 space-y-4 border-l-2 border-[var(--border)] pl-4 text-[15px] leading-relaxed">
                         <div>
                           <h4 className="text-xs font-semibold uppercase tracking-wide text-[var(--text-subtle)]">
                             Mechanism of Action
@@ -972,7 +967,7 @@ export function MedicationsView({
                           <h4 className="text-xs font-semibold uppercase tracking-wide text-[var(--text-subtle)]">
                             Key Interactions
                           </h4>
-                          <ul className="mt-1 list-disc space-y-1 pl-5 text-[var(--text-muted)]">
+                          <ul className="mt-1 list-disc space-y-1.5 pl-5 text-[var(--text-muted)]">
                             {activeMed.deepDive.keyInteractions.map((inter, idx) => (
                               <li key={idx}>{inter}</li>
                             ))}
@@ -982,7 +977,7 @@ export function MedicationsView({
                           <h4 className="text-xs font-semibold uppercase tracking-wide text-[var(--text-subtle)]">
                             Administration Pearls
                           </h4>
-                          <ul className="mt-1 list-disc space-y-1 pl-5 text-[var(--text-muted)]">
+                          <ul className="mt-1 list-disc space-y-1.5 pl-5 text-[var(--text-muted)]">
                             {activeMed.deepDive.administrationPearls.map((pearl, idx) => (
                               <li key={idx}>{pearl}</li>
                             ))}
@@ -1003,10 +998,38 @@ export function MedicationsView({
                   note={personalNotes[`med:${activeMed.id}`]}
                   onSaveNote={(text) => onSaveNote(`med:${activeMed.id}`, text)}
                 />
+
+                {/* Smooth Prev / Next Entry Navigation */}
+                {(prevMed || nextMed) && (
+                  <div className="mt-5 flex items-center justify-between gap-2 border-t border-[var(--border)] pt-4">
+                    {prevMed ? (
+                      <button
+                        type="button"
+                        onClick={() => handleSelectMed(prevMed.id)}
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] px-3 py-2 text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text)]"
+                      >
+                        <ArrowLeft className="h-3.5 w-3.5" />
+                        <span>{prevMed.genericName}</span>
+                      </button>
+                    ) : (
+                      <span />
+                    )}
+                    {nextMed && (
+                      <button
+                        type="button"
+                        onClick={() => handleSelectMed(nextMed.id)}
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] px-3 py-2 text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text)]"
+                      >
+                        <span>{nextMed.genericName}</span>
+                        <ArrowRight className="h-3.5 w-3.5" />
+                      </button>
+                    )}
+                  </div>
+                )}
               </article>
             ) : (
               <div className="clinical-sheet p-8 text-center text-sm text-[var(--text-muted)]">
-                Select a medication to view bedside nursing guidance.
+                Select a medication from the list to view bedside nursing guidance.
               </div>
             )}
           </div>

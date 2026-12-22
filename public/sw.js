@@ -1,4 +1,4 @@
-const CACHE_NAME = 'wardwise-au-v3'
+const CACHE_NAME = 'wardwise-au-v4'
 const CORE_ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg']
 
 self.addEventListener('install', (event) => {
@@ -21,19 +21,38 @@ self.addEventListener('fetch', (event) => {
   const { request } = event
   if (request.method !== 'GET') return
 
-  event.respondWith(
-    caches.match(request).then((cached) => {
-      const networkFetch = fetch(request)
+  const isNavigation =
+    request.mode === 'navigate' ||
+    request.destination === 'document' ||
+    request.url.endsWith('/index.html')
+
+  // Network-first for HTML so new deployments appear immediately on first load
+  if (isNavigation) {
+    event.respondWith(
+      fetch(request)
         .then((response) => {
-          if (response && response.status === 200 && request.url.startsWith(self.location.origin)) {
+          if (response && response.status === 200) {
             const copy = response.clone()
             caches.open(CACHE_NAME).then((cache) => cache.put(request, copy))
           }
           return response
         })
-        .catch(() => cached)
+        .catch(() => caches.match(request).then((c) => c || caches.match('./index.html'))),
+    )
+    return
+  }
 
-      return cached || networkFetch
+  // Cache-first for hashed static assets with network backfill
+  event.respondWith(
+    caches.match(request).then((cached) => {
+      if (cached) return cached
+      return fetch(request).then((response) => {
+        if (response && response.status === 200 && request.url.startsWith(self.location.origin)) {
+          const copy = response.clone()
+          caches.open(CACHE_NAME).then((cache) => cache.put(request, copy))
+        }
+        return response
+      })
     }),
   )
 })
