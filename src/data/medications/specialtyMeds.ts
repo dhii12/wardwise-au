@@ -1091,4 +1091,308 @@ export const SPECIALTY_MEDICATIONS: Medication[] = [
       administrationPearls: ['Can be taken with or without food; therapeutic mood effect takes 2–6 weeks.'],
     },
   },
+  {
+    id: 'amitriptyline',
+    genericName: 'Amitriptyline',
+    brandNamesAU: ['Endep', 'Entrip'],
+    drugClass: 'Tricyclic Antidepressant (TCA)',
+    laymanClass: 'Nerve-Pain Calmer, Sleep & Mood Medicine (Tricyclic)',
+    schedule: 'S4',
+    highAlert: false,
+    commonality: 'common',
+    settings: ['clinical-mh', 'neuro', 'spinal', 'med-surg'],
+    routes: ['PO'],
+    plainEnglishSummary:
+      'An older-generation antidepressant now very commonly used in Australia at low night-time doses to calm burning/shooting nerve pain, prevent migraines, and ease chronic spinal pain — and at higher doses for depression.',
+    indications: [
+      'Neuropathic pain (post-herpetic neuralgia, diabetic neuropathy, spinal/sciatic nerve pain)',
+      'Migraine and tension headache prophylaxis',
+      'Major depressive disorder (second-line due to side-effect burden & overdose toxicity)',
+    ],
+    preAdminChecks: [
+      'Check lying & standing BP and falls risk — strong alpha-1 blockade causes postural (orthostatic) hypotension and next-morning drowsiness, especially in older adults!',
+      'Assess anticholinergic burden & contraindications: urinary retention/prostatism, closed-angle glaucoma, severe constipation/ileus, or acute delirium.',
+      'Review ECG / cardiac history (recent MI, bundle branch block, prolonged QTc) and check concurrent serotonergic or QT-prolonging medicines.',
+      'Verify dose purpose: low night-time doses (illustrative study example: 10–50 mg nocte) are typical for nerve pain/migraine, whereas depression doses are much higher — confirm indication on chart.',
+    ],
+    nursingConsiderations: [
+      'Administer in the EVENING / NOCTE (1–2 hours before bed) to harness sedating effect and reduce daytime grogginess.',
+      'Monitor bowel chart and bladder emptying actively — anticholinergic constipation and acute urinary retention are classic ward complications.',
+      'Warn patients about dry mouth (suggest sugar-free lozenges/sips, regular dental care), blurred vision, and standing up slowly.',
+      'Do NOT stop abruptly after prolonged/higher-dose use — taper gradually to avoid cholinergic rebound (nausea, sweating, vivid dreams, agitation).',
+    ],
+    redFlagAdverseEffects: [
+      'LIFE-THREATENING OVERDOSE CARDIOTOXICITY: sodium-channel blockade causing QRS widening (> 100 ms), VT/VF arrhythmias, severe hypotension, coma & seizures!',
+      'Anticholinergic delirium (acute confusion, hot flushed dry skin, dilated pupils, tachycardia, urinary retention)',
+      'Serotonin Syndrome (when combined with SSRIs, SNRIs, tramadol, MAOIs, or linezolid)',
+      'SIADH hyponatraemia (older adults)',
+    ],
+    reversalAgent:
+      'IV Sodium Bicarbonate 8.4% (for TCA overdose with QRS widening/arrhythmias — alkalinises serum and overcomes cardiac sodium-channel blockade; follow Toxicology/local resuscitation protocol)',
+    linkedLabIds: ['sodium', 'potassium', 'alt'],
+    deepDive: {
+      mechanismOfAction:
+        'Inhibits presynaptic reuptake of both serotonin (5-HT) and noradrenaline (enhancing descending spinal pain-inhibition pathways), while also blocking H1 histamine (sedation), muscarinic M1 (anticholinergic effects), alpha-1 adrenergic (postural hypotension), and cardiac fast sodium channels (overdose toxicity).',
+      pharmacokinetics:
+        'Metabolised in the liver (CYP2C19/CYP2D6) to its active metabolite nortriptyline; long half-life (~10–28 h) allowing once-daily evening dosing. Analgesic effect for nerve pain often starts within 1–2 weeks (faster than full antidepressant effect).',
+      keyInteractions: [
+        'SSRIs, SNRIs, Tramadol, MAOIs, Linezolid: Serotonin Syndrome risk (and fluoxetine/paroxetine raise TCA levels via CYP2D6 inhibition).',
+        'Other anticholinergics (oxybutynin, benztropine, antipsychotics): additive urinary retention, ileus, and acute delirium.',
+        'Opioids, benzodiazepines, pregabalin, alcohol: additive CNS sedation and falls risk.',
+        'Amiodarone, sotalol, haloperidol, ondansetron: additive QTc prolongation.',
+      ],
+      administrationPearls: [
+        'Give at night with or without food; avoid cutting non-scored tablets unnecessarily.',
+        'In patients with depression and high suicide risk, prescribers limit dispensed quantities because TCA overdose has a narrow safety margin.',
+      ],
+    },
+  },
+  {
+    id: 'nortriptyline',
+    genericName: 'Nortriptyline',
+    brandNamesAU: ['Allegron'],
+    drugClass: 'Tricyclic Antidepressant (TCA — Secondary Amine)',
+    laymanClass: 'Gentler Nerve-Pain & Mood Medicine (Active Form of Amitriptyline)',
+    schedule: 'S4',
+    highAlert: false,
+    commonality: 'less-common',
+    settings: ['clinical-mh', 'neuro', 'spinal'],
+    routes: ['PO'],
+    plainEnglishSummary:
+      'The active metabolite of amitriptyline — often chosen in older adults or pain clinics because it treats nerve pain and depression with less drowsiness, less dizziness, and slightly lighter dry-mouth/anticholinergic side effects.',
+    indications: [
+      'Neuropathic pain when amitriptyline causes excessive daytime sedation or postural drops',
+      'Major depressive disorder (especially when an older adult needs a TCA)',
+      'Smoking cessation (off-label second-line in Australia)',
+    ],
+    preAdminChecks: [
+      'Check baseline lying & standing BP and falls risk — gentler than amitriptyline, yet still causes postural hypotension in older/frail patients.',
+      'Review ECG / cardiac history (conduction blocks, recent MI, prolonged QTc) and screen for urinary retention, constipation, or closed-angle glaucoma.',
+      'Check concurrent serotonergic medications (SSRIs, SNRIs, tramadol, MAOIs) for interaction risk.',
+    ],
+    nursingConsiderations: [
+      'Usually dosed at night (or divided doses if higher) — monitor next-day alertness and mobility.',
+      'Track bowel chart and bladder output, especially in spinal rehab or elderly wards.',
+      'Taper slowly when discontinuing rather than stopping abruptly.',
+    ],
+    redFlagAdverseEffects: [
+      'Lethal TCA overdose cardiotoxicity (QRS prolongation, ventricular arrhythmias, hypotension, seizures — same core toxicity risk as amitriptyline!)',
+      'Anticholinergic confusion/delirium and acute urinary retention',
+      'Serotonin Syndrome with interacting medicines',
+    ],
+    reversalAgent:
+      'IV Sodium Bicarbonate 8.4% (for TCA overdose QRS widening / ventricular arrhythmias per Toxicology & local emergency protocol)',
+    linkedLabIds: ['sodium', 'potassium'],
+    deepDive: {
+      mechanismOfAction:
+        'Secondary-amine TCA with stronger selectivity for noradrenaline reuptake inhibition than serotonin, and lower affinity for H1 histamine, M1 muscarinic, and alpha-1 receptors compared with amitriptyline.',
+      pharmacokinetics:
+        'Metabolised predominantly via CYP2D6; half-life ~18–44 hours. Exhibits a classic therapeutic window for depression.',
+      keyInteractions: [
+        'CYP2D6 inhibitors (fluoxetine, paroxetine, terbinafine, bupropion): markedly raise nortriptyline plasma levels.',
+        'MAOIs, SSRIs, tramadol: serotonin toxicity risk.',
+        'QT-prolonging antiarrhythmics/antipsychotics: additive arrhythmia risk.',
+      ],
+      administrationPearls: [
+        'Remember the study link: Amitriptyline breaks down into Nortriptyline in the liver — never co-prescribe both together.',
+      ],
+    },
+  },
+  {
+    id: 'duloxetine',
+    genericName: 'Duloxetine',
+    brandNamesAU: ['Cymbalta', 'Dytrex'],
+    drugClass: 'SNRI (Serotonin & Noradrenaline Reuptake Inhibitor)',
+    laymanClass: 'Mood, Anxiety & Nerve-Pain Medicine (SNRI)',
+    schedule: 'S4',
+    highAlert: false,
+    commonality: 'common',
+    settings: ['clinical-mh', 'neuro', 'spinal', 'med-surg'],
+    routes: ['PO'],
+    plainEnglishSummary:
+      'A modern dual-action antidepressant widely used as a first-line, less-sedating alternative to amitriptyline for diabetic nerve pain, chronic spinal/musculoskeletal pain, depression, and anxiety.',
+    indications: [
+      'Diabetic peripheral neuropathic pain & chronic neuropathic/musculoskeletal pain',
+      'Major depressive disorder & generalised anxiety disorder (GAD)',
+      'Fibromyalgia (off-label / specialist pain clinic use)',
+    ],
+    preAdminChecks: [
+      'Check LFTs (ALT/AST) and alcohol history — duloxetine carries hepatotoxicity risk and is generally avoided in significant liver disease or heavy alcohol use.',
+      'Check renal function (eGFR/CrCl) — avoid in severe renal impairment (illustrative cut-off CrCl < 30 mL/min).',
+      'Check Blood Pressure (noradrenaline boost can elevate BP) and Sodium (Na+) in older adults (SIADH hyponatraemia risk).',
+      'NEVER crush, chew, or open capsules to mix in alkaline fluids — contains enteric-coated pellets destroyed by stomach acid!',
+    ],
+    nursingConsiderations: [
+      'Give in the MORNING with food if nausea occurs (nausea is common in the first 1–2 weeks and usually settles).',
+      'Monitor BP trends, especially during dose increases or in hypertensive patients.',
+      'Never stop abruptly — taper gradually to avoid SNRI discontinuation syndrome (dizziness, "brain zaps", nausea, irritability, vivid dreams).',
+      'Watch for increased bruising/bleeding when combined with NSAIDs, aspirin, or anticoagulants.',
+    ],
+    redFlagAdverseEffects: [
+      'Serotonin Syndrome (agitation, clonus, hyperreflexia, diaphoresis, hyperthermia)',
+      'Drug-induced liver injury / hepatitis (jaundice, dark urine, right upper quadrant pain, rising ALT)',
+      'SIADH Hyponatraemia (confusion, lethargy, falls in elderly patients)',
+      'Hypertension / orthostatic dizziness or GI bleeding with NSAIDs',
+    ],
+    linkedLabIds: ['sodium', 'alt', 'egfr'],
+    deepDive: {
+      mechanismOfAction:
+        'Balanced potent inhibitor of both serotonin (5-HT) and noradrenaline (NA) reuptake transporters, strengthening descending spinal pain-modulating pathways without the heavy anticholinergic/histamine blockade of TCAs.',
+      pharmacokinetics:
+        'Acid-labile (formulated as enteric-coated pellets inside capsules); metabolised via CYP1A2 and CYP2D6; half-life ~12 hours. Smoking induces CYP1A2 and can cut duloxetine levels by ~30–50%!',
+      keyInteractions: [
+        'Ciprofloxacin & fluvoxamine (strong CYP1A2 inhibitors): markedly spike duloxetine concentrations — avoid combination!',
+        'Tramadol, tapentadol, linezolid, MAOIs, SSRIs, triptans: Serotonin Syndrome risk.',
+        'NSAIDs / Warfarin / DOACs: additive bleeding risk.',
+      ],
+      administrationPearls: [
+        'Swallow enteric-coated capsules whole — do NOT crush for PEG/NG tubes (discuss alternative agent with pharmacist/MO).',
+        'Heavy tobacco smoking lowers duloxetine levels; sudden smoking cessation in hospital can unexpectedly increase side effects!',
+      ],
+    },
+  },
+  {
+    id: 'venlafaxine',
+    genericName: 'Venlafaxine',
+    brandNamesAU: ['Efexor-XR', 'Enlafax-XR'],
+    drugClass: 'SNRI (Serotonin & Noradrenaline Reuptake Inhibitor)',
+    laymanClass: 'Mood & Anxiety Medicine (SNRI — Serotonin & Noradrenaline)',
+    schedule: 'S4',
+    highAlert: false,
+    commonality: 'common',
+    settings: ['clinical-mh', 'med-surg'],
+    routes: ['PO (Modified-Release XR)'],
+    plainEnglishSummary:
+      'One of Australia’s most prescribed antidepressants for depression and severe anxiety — acts like an SSRI at lower doses and adds a noradrenaline boost at higher doses, requiring close BP checks and strict dose continuity.',
+    indications: [
+      'Major depressive disorder',
+      'Generalised anxiety disorder, social anxiety disorder, panic disorder',
+      'Neuropathic pain & migraine prophylaxis (second-line / specialist use)',
+    ],
+    preAdminChecks: [
+      'Check Blood Pressure BEFORE giving — higher doses reliably increase systolic/diastolic BP via noradrenaline!',
+      'NEVER skip casually (e.g., if NBM) without alerting the doctor — venlafaxine has a very short half-life and even ONE missed dose can trigger unpleasant withdrawal symptoms.',
+      'NEVER crush or chew modified-release (XR) capsules/tablets!',
+      'Check Sodium (Na+) in older adults (SIADH hyponatraemia) and screen for serotonergic drug stacking.',
+    ],
+    nursingConsiderations: [
+      'Give WITH FOOD (usually morning) at roughly the same time daily to reduce nausea and prevent inter-dose withdrawal.',
+      'Monitor for excessive sweating (diaphoresis), insomnia, jitteriness, and rising blood pressure on routine observations.',
+      'Requires slow, supervised tapering when ceasing — abrupt cessation causes intense dizziness, electric-shock sensations ("brain zaps"), nausea, and rebound anxiety.',
+    ],
+    redFlagAdverseEffects: [
+      'Severe overdose toxicity compared to SSRIs: seizures, Serotonin Syndrome, QRS/QTc prolongation & ventricular arrhythmias',
+      'Sustained hypertension (especially at higher daily doses)',
+      'Serotonin Syndrome (when combined with tramadol, MAOIs, linezolid, SSRIs, lithium)',
+      'SIADH Hyponatraemia & GI bleeding risk with NSAIDs/anticoagulants',
+    ],
+    linkedLabIds: ['sodium', 'potassium'],
+    deepDive: {
+      mechanismOfAction:
+        'Dose-dependent dual reuptake inhibitor: primarily inhibits serotonin reuptake at lower doses, recruiting clinically significant noradrenaline reuptake inhibition at higher doses (e.g., ≥ 150 mg/day).',
+      pharmacokinetics:
+        'Short half-life (~5 h for parent drug, ~11 h for active metabolite desvenlafaxine) — explains why XR formulation is standard and missed doses trigger rapid withdrawal.',
+      keyInteractions: [
+        'MAOIs, linezolid, tramadol, fentanyl, St John’s wort, SSRIs: severe Serotonin Syndrome risk.',
+        'NSAIDs, aspirin, warfarin, DOACs: increased bleeding risk.',
+      ],
+      administrationPearls: [
+        'Take XR capsules whole with a meal; if a patient reports sudden dizziness or flu-like nausea on the ward, check the medication chart for a missed venlafaxine dose!',
+      ],
+    },
+  },
+  {
+    id: 'mirtazapine',
+    genericName: 'Mirtazapine',
+    brandNamesAU: ['Avanza', 'Avanza SolTab', 'Axit', 'Mirtazon'],
+    drugClass: 'Atypical Antidepressant (NaSSA — Noradrenergic & Specific Serotonergic)',
+    laymanClass: 'Sleep-Helping, Appetite-Boosting Mood Medicine',
+    schedule: 'S4',
+    highAlert: false,
+    commonality: 'common',
+    settings: ['clinical-mh', 'med-surg'],
+    routes: ['PO', 'Orally Disintegrating Tablet (SolTab)'],
+    plainEnglishSummary:
+      'A widely used evening antidepressant on Australian medical, aged-care, and mental health wards that helps sleep and boosts appetite with minimal nausea — famous for being MORE sedating at lower doses than higher doses.',
+    indications: [
+      'Major depressive disorder (especially with insomnia, poor appetite, or weight loss)',
+      'Depression in older adults or oncology/palliative patients where appetite stimulation and sleep aid are beneficial',
+    ],
+    preAdminChecks: [
+      'Assess falls risk and daytime sedation — particularly when starting or using lower night-time doses (illustrative study example: 15 mg nocte).',
+      'Verify formulation on chart: standard film-coated tablet vs Avanza SolTab (orally disintegrating tablet — handle gently with dry hands!).',
+      'Check FBC (WCC/Neutrophils) urgently if patient develops unexplained fever, sore throat, or mouth ulcers (rare agranulocytosis warning).',
+    ],
+    nursingConsiderations: [
+      'Administer at NIGHT (nocte) to align histamine-mediated drowsiness with bedtime.',
+      'Remember the classic paradoxical pharmacology pearl: lower doses (e.g., 15 mg) are typically MORE sedating than higher doses (30–45 mg), where rising noradrenaline offsets sedation.',
+      'Monitor weight, appetite, lipid/glucose trends over long-term therapy, and Sodium (Na+) in older adults.',
+    ],
+    redFlagAdverseEffects: [
+      'Rare agranulocytosis / severe neutropenia (fever, sore throat, stomatitis — check urgent FBC and alert MO!)',
+      'Falls & excessive next-morning sedation (especially when combined with opioids/benzos/alcohol)',
+      'Serotonin Syndrome (uncommon alone, higher risk when stacked with MAOIs/linezolid/other serotonergics)',
+    ],
+    linkedLabIds: ['wcc', 'neutrophils', 'sodium'],
+    deepDive: {
+      mechanismOfAction:
+        'Antagonises central presynaptic alpha-2 autoreceptors and heteroreceptors (increasing both noradrenaline and serotonin release), blocks 5-HT2/5-HT3 receptors (preventing nausea and sexual side effects), and potently blocks H1 histamine receptors (causing sedation and increased appetite).',
+      pharmacokinetics:
+        'Long half-life (~20–40 hours) permitting once-daily nocte dosing; metabolised hepatically (CYP2D6, CYP1A2, CYP3A4).',
+      keyInteractions: [
+        'Benzodiazepines, opioids, alcohol, TCAs: additive sedation and falls risk.',
+        'MAOIs / linezolid: avoid combination (serotonin toxicity risk).',
+      ],
+      administrationPearls: [
+        'Avanza SolTab disintegrates quickly on the tongue without water (handy for dysphagia) — peel foil backing gently instead of pushing through blister.',
+      ],
+    },
+  },
+  {
+    id: 'gabapentin',
+    genericName: 'Gabapentin',
+    brandNamesAU: ['Neurontin', 'Pendine'],
+    drugClass: 'Gabapentinoid (Neuropathic Pain & Seizure Modulator)',
+    laymanClass: 'Nerve-Pain & Seizure Calmer (Related to Pregabalin)',
+    schedule: 'S4',
+    highAlert: false,
+    commonality: 'common',
+    settings: ['neuro', 'spinal', 'med-surg'],
+    routes: ['PO'],
+    plainEnglishSummary:
+      'The older cousin of pregabalin that calms hyper-excitable nerves to treat burning/tingling neuropathic pain and focal seizures — relies 100% on the kidneys for clearance.',
+    indications: [
+      'Neuropathic pain (post-herpetic neuralgia, diabetic neuropathy, spinal cord injury pain)',
+      'Adjunctive therapy for focal (partial-onset) seizures',
+    ],
+    preAdminChecks: [
+      'Check renal function (eGFR / Creatinine) — gabapentin is excreted 100% unchanged by the kidneys and rapidly accumulates to toxicity in AKI or CKD!',
+      'Assess sedation score, balance, and concurrent opioids or benzodiazepines — TGA warns of additive CNS and respiratory depression!',
+      'Check timing against aluminium/magnesium antacids (e.g., Mylanta/Gaviscon) — separate by at least 2 hours or antacids block absorption.',
+    ],
+    nursingConsiderations: [
+      'Usually dosed THREE TIMES DAILY (TDS) due to saturable gut absorption (unlike pregabalin which is usually BD).',
+      'Watch closely for dizziness, ataxia (wobbly gait), peripheral oedema, and sudden myoclonic jerks (a classic sign of renal accumulation!).',
+      'NEVER stop abruptly — taper gradually over at least 1 week to prevent rebound seizures, anxiety, insomnia, and sweating.',
+    ],
+    redFlagAdverseEffects: [
+      'Severe CNS & respiratory depression (especially combined with opioids, benzodiazepines, or in acute kidney injury)',
+      'Renal toxicity accumulation (myoclonus, confusion, severe drowsiness, falls)',
+      'Abrupt withdrawal seizures or mood changes / suicidal ideation',
+    ],
+    linkedLabIds: ['egfr', 'creatinine'],
+    deepDive: {
+      mechanismOfAction:
+        'Binds the alpha-2-delta subunit of presynaptic voltage-gated calcium channels in the CNS, reducing release of excitatory neurotransmitters (glutamate, substance P) involved in neuropathic pain and seizure firing.',
+      pharmacokinetics:
+        'Zero hepatic metabolism — excreted 100% unchanged in urine. Bioavailability decreases as single doses rise (saturable active L-amino acid transport in the gut), requiring divided daily dosing.',
+      keyInteractions: [
+        'Opioids & benzodiazepines: dangerous additive sedation and respiratory arrest risk (TGA boxed-style warning).',
+        'Aluminium/magnesium-containing antacids: reduce gabapentin absorption by ~20% — space doses ≥ 2 hours apart.',
+      ],
+      administrationPearls: [
+        'If a patient with AKI suddenly develops twitching (myoclonus) and excessive drowsiness on gabapentin, check their eGFR immediately and notify the medical team for renal dose reduction!',
+      ],
+    },
+  },
 ]

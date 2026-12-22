@@ -7,6 +7,15 @@ const EXACT_LAYMAN_CLASS_MAP: Record<string, string> = {
   'Anticholinergic (Bladder Antispasmodic)': 'Overactive-Bladder Calmer (Reduces Spasms)',
   'Antidiabetic Hormone (Rapid & Long-Acting Insulins)': 'Blood-Sugar Lowering Hormone (Insulin)',
   'Antidote (Glutathione Precursor)': 'Paracetamol Overdose Liver-Rescue Antidote',
+  'Atypical Antidepressant (NaSSA — Noradrenergic & Specific Serotonergic)':
+    'Sleep-Helping, Appetite-Boosting Mood Medicine',
+  'Gabapentinoid (Neuropathic Pain & Seizure Modulator)':
+    'Nerve-Pain & Seizure Calmer (Related to Pregabalin)',
+  'SNRI (Serotonin & Noradrenaline Reuptake Inhibitor)':
+    'Mood, Anxiety & Nerve-Pain Medicine (SNRI)',
+  'Tricyclic Antidepressant (TCA)': 'Nerve-Pain Calmer, Sleep & Mood Medicine (Tricyclic)',
+  'Tricyclic Antidepressant (TCA — Secondary Amine)':
+    'Gentler Nerve-Pain & Mood Medicine (Active Form of Amitriptyline)',
   'Antiepileptic (Anticonvulsant)': 'Anti-Seizure Medicine',
   'Antiepileptic (Sodium Channel Blocker)': 'Anti-Seizure Medicine (Nerve Signal Calmer)',
   'Antifibrinolytic (Clot Stabiliser)': 'Bleeding Stopper (Helps Clots Hold Strong)',

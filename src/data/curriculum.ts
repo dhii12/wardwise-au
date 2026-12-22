@@ -303,7 +303,7 @@ export const CURRICULUM_LESSONS: CurriculumLesson[] = [
           'TGA Safety Warning: Combining opioids with Pregabalin/Gabapentin or Benzodiazepines multiplies the risk of fatal respiratory arrest — heighten sedation & RR monitoring!',
       },
     ],
-    linkedMedIds: ['paracetamol', 'ibuprofen', 'oxycodone', 'morphine', 'tapentadol', 'naloxone'],
+    linkedMedIds: ['paracetamol', 'ibuprofen', 'oxycodone', 'morphine', 'tapentadol', 'amitriptyline', 'duloxetine', 'gabapentin', 'naloxone'],
     linkedLabIds: ['alt', 'creatinine', 'egfr', 'paco2'],
     checkQuestions: [
       {
@@ -481,7 +481,7 @@ export const CURRICULUM_LESSONS: CurriculumLesson[] = [
         ],
       },
     ],
-    linkedMedIds: ['baclofen', 'pregabalin', 'oxybutynin', 'adrenaline', 'noradrenaline', 'haloperidol', 'olanzapine', 'lithium', 'clozapine'],
+    linkedMedIds: ['baclofen', 'pregabalin', 'amitriptyline', 'nortriptyline', 'venlafaxine', 'mirtazapine', 'oxybutynin', 'adrenaline', 'noradrenaline', 'haloperidol', 'olanzapine', 'lithium', 'clozapine'],
     linkedLabIds: ['neutrophils', 'troponin', 'sodium', 'creatinine'],
     checkQuestions: [
       {

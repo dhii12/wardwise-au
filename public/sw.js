@@ -1,4 +1,4 @@
-const CACHE_NAME = 'wardwise-au-v8'
+const CACHE_NAME = 'wardwise-au-v9'
 const CORE_ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg']
 
 self.addEventListener('install', (event) => {
