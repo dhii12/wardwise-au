@@ -1,7 +1,7 @@
 {
-  "name": "WardWise AU — Australian Nursing Reference & Lab Trainer",
+  "name": "WardWise AU — Australian Nursing Study Companion",
   "short_name": "WardWise AU",
-  "description": "Bedside-focused Australian nursing guide to common & specialty medications, SI blood test interpretation, clinical case quizzes, and hospital abbreviations.",
+  "description": "Educational Australian nursing study companion for medication concepts, illustrative SI blood test interpretation, practice quizzes, and hospital abbreviations.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -13,6 +13,12 @@
       "src": "./icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
       "purpose": "any maskable"
     }
   ]

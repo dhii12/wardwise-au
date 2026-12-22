@@ -807,7 +807,8 @@ export const SPECIALTY_MEDICATIONS: Medication[] = [
     redFlagAdverseEffects: [
       'Hypermagnesaemia toxicity: absent patellar reflexes, respiratory arrest, hypotension, complete heart block',
     ],
-    reversalAgent: 'IV Calcium Gluconate 10% (10 mL over 3–5 min) — immediately antagonises magnesium toxicity',
+    reversalAgent:
+      'IV Calcium Gluconate 10% (slow IV administration per local toxicity/cardiac protocol — verify exact rate & dilution in AIDH)',
     linkedLabIds: ['magnesium', 'potassium', 'calcium', 'creatinine', 'egfr'],
     deepDive: {
       mechanismOfAction:

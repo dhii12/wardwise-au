@@ -11,11 +11,18 @@ import {
   Plus,
   RefreshCw,
   Search,
+  Share2,
   Trash2,
   X,
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { BLOOD_TEST_BY_ID } from '../data/labs'
+import {
+  DOSING_STUDY_EXAMPLE_NOTE,
+  TRADEMARK_NOTICE,
+  USER_CONTENT_NOTICE,
+  getMedicationSources,
+} from '../data/legalAndSources'
 import type {
   ClinicalSetting,
   DrugSchedule,
@@ -23,6 +30,7 @@ import type {
   Medication,
 } from '../types/clinical'
 import { SETTING_LABELS } from '../types/clinical'
+import { hapticTap, shareStudyText } from '../utils/nativeBridge'
 import { SETTING_ACTIVE_TAB_CLASSES, SETTING_BADGE_CLASSES } from '../utils/themeTones'
 import {
   PixelBrain,
@@ -32,6 +40,7 @@ import {
   PixelSpine,
   PixelStethoscope,
 } from './PixelIcons'
+import { SourceCitationsBar } from './SourceCitationsBar'
 import { StudyControls } from './StudyControls'
 
 interface MedicationsViewProps {
@@ -47,6 +56,7 @@ interface MedicationsViewProps {
   onSetMastery: (key: string, status: MasteryStatus | null) => void
   personalNotes: Record<string, string>
   onSaveNote: (key: string, text: string) => void
+  onOpenLegal: () => void
 }
 
 const SETTINGS_FILTER: ('all' | ClinicalSetting)[] = [
@@ -71,6 +81,7 @@ export function MedicationsView({
   onSetMastery,
   personalNotes,
   onSaveNote,
+  onOpenLegal,
 }: MedicationsViewProps) {
   const [search, setSearch] = useState('')
   const [settingFilter, setSettingFilter] = useState<'all' | ClinicalSetting>('all')
@@ -173,10 +184,10 @@ export function MedicationsView({
       plainEnglishSummary: qaSummary.trim(),
       indications: [qaClass.trim() || 'Added by user'],
       preAdminChecks: splitLines(qaPreChecks, [
-        'Verify indication, dose, observations, and eMIMS/AMH guidance before administering.',
+        'Verify indication, observations, and official TGA PI / AMH / local hospital policy.',
       ]),
       nursingConsiderations: splitLines(qaConsiderations, [
-        'Monitor therapeutic response and local ward protocol.',
+        'Review therapeutic response and local hospital guidelines.',
       ]),
       redFlagAdverseEffects: splitLines(qaRedFlags, [
         'Escalate unexpected deterioration or adverse reactions promptly.',
@@ -185,9 +196,9 @@ export function MedicationsView({
       linkedLabIds: [],
       deepDive: {
         mechanismOfAction:
-          'Custom entry added by user. Add further pharmacology notes in the Ward Note box below.',
-        pharmacokinetics: 'Verify local eMIMS / AMH monograph for full pharmacokinetics.',
-        keyInteractions: ['Check eMIMS Interaction Checker for patient-specific drug interactions.'],
+          'Personal study entry added on this device (unverified). Add pharmacology notes below.',
+        pharmacokinetics: 'Verify official TGA Product Information or AMH monograph for full pharmacokinetics.',
+        keyInteractions: ['Check an official clinical interaction reference (AMH / TGA PI) for patient-specific interactions.'],
         administrationPearls: ['Verify AIDH / local hospital policy for parenteral dilution and rate.'],
       },
     })
@@ -223,8 +234,8 @@ export function MedicationsView({
               Medications Guide
             </h1>
             <p className="mt-1 text-[15px] text-[var(--text-muted)]">
-              {allMedications.length} Australian hospital drugs with eMIMS brands, pre-administration
-              checks, red flags, and deeper pharmacology.
+              {allMedications.length} Australian hospital medication study cards with generic names,
+              common brand tags, safety checks, red flags &amp; pharmacology.
             </p>
           </div>
         </div>
@@ -411,7 +422,7 @@ export function MedicationsView({
 
             <div className="sm:col-span-2">
               <label htmlFor="qa-med-checks" className="mb-1.5 block text-xs font-semibold text-[var(--text-muted)]">
-                Before You Give Checks (one per line)
+                Key Pre-Admin Study Checks (one per line)
               </label>
               <textarea
                 id="qa-med-checks"
@@ -439,7 +450,7 @@ export function MedicationsView({
 
             <div className="sm:col-span-2">
               <label htmlFor="qa-med-considerations" className="mb-1.5 block text-xs font-semibold text-[var(--text-muted)]">
-                Extra Bedside Pearls (optional)
+                Extra Study Pearls (optional)
               </label>
               <input
                 id="qa-med-considerations"
@@ -611,7 +622,10 @@ export function MedicationsView({
                 </p>
                 <button
                   type="button"
-                  onClick={() => setCardFlipped(true)}
+                  onClick={() => {
+                    void hapticTap('light')
+                    setCardFlipped(true)
+                  }}
                   className="w-full rounded-lg bg-[var(--primary)] px-4 py-3 text-sm font-semibold text-white hover:bg-[var(--primary-hover)] dark:text-slate-950"
                 >
                   Reveal Answer
@@ -626,7 +640,7 @@ export function MedicationsView({
 
                 <div className="clinical-callout-teal">
                   <div className="text-xs font-semibold uppercase tracking-wide text-[var(--primary)]">
-                    Before You Give
+                    Key Study Safety Checks
                   </div>
                   <ul className="mt-1.5 list-disc space-y-1.5 pl-4 text-sm text-[var(--text)]">
                     {currentCard.preAdminChecks.slice(0, 3).map((c, idx) => (
@@ -838,6 +852,11 @@ export function MedicationsView({
                             High-Alert{activeMed.apinch ? ` · ${activeMed.apinch}` : ''}
                           </span>
                         )}
+                        {activeMed.isCustom && (
+                          <span className="rounded-md border border-sky-200 bg-sky-50 px-2 py-0.5 font-semibold text-sky-800 dark:border-sky-800 dark:bg-sky-950/60 dark:text-sky-300">
+                            Personal Study Note (Unverified)
+                          </span>
+                        )}
                       </div>
 
                       <h2 className="mt-2 text-2xl font-semibold tracking-tight text-[var(--text)]">
@@ -848,25 +867,60 @@ export function MedicationsView({
                       </p>
                     </div>
 
-                    {activeMed.isCustom && (
+                    <div className="flex shrink-0 items-center gap-1.5">
                       <button
                         type="button"
-                        onClick={() => {
-                          onDeleteMedication(activeMed.id)
-                          onSelectMed(null)
-                          toast.info(`Deleted ${activeMed.genericName}`)
+                        onClick={async () => {
+                          void hapticTap('light')
+                          const result = await shareStudyText({
+                            title: `WardWise AU Study Card — ${activeMed.genericName}`,
+                            text: [
+                              `${activeMed.genericName} (${activeMed.drugClass})`,
+                              activeMed.brandNamesAU.length > 0
+                                ? `Common AU Brands: ${activeMed.brandNamesAU.join(', ')}`
+                                : '',
+                              `Summary: ${activeMed.plainEnglishSummary}`,
+                              `Key Safety Checks:\n- ${activeMed.preAdminChecks.slice(0, 3).join('\n- ')}`,
+                              'Educational study note only (WardWise AU) — verify TGA PI / AMH / AIDH & local protocol.',
+                            ]
+                              .filter(Boolean)
+                              .join('\n\n'),
+                          })
+                          if (result === 'copied') toast.success('Study card copied to clipboard')
                         }}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] px-3 py-1.5 text-xs font-medium text-[var(--accent)] hover:bg-[var(--accent-soft)]"
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-muted)] hover:border-[var(--primary)] hover:text-[var(--primary)]"
+                        title="Share study card"
                       >
-                        <Trash2 className="h-3.5 w-3.5" />
-                        <span>Delete</span>
+                        <Share2 className="h-3.5 w-3.5" />
+                        <span className="hidden sm:inline">Share</span>
                       </button>
-                    )}
+
+                      {activeMed.isCustom && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            onDeleteMedication(activeMed.id)
+                            onSelectMed(null)
+                            toast.info(`Deleted ${activeMed.genericName}`)
+                          }}
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] px-3 py-1.5 text-xs font-medium text-[var(--accent)] hover:bg-[var(--accent-soft)]"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                          <span>Delete</span>
+                        </button>
+                      )}
+                    </div>
                   </div>
+
+                  {activeMed.isCustom && (
+                    <p className="mt-3 rounded-lg border border-sky-200 bg-sky-50/70 px-3 py-2 text-xs text-sky-900 dark:border-sky-800 dark:bg-sky-950/40 dark:text-sky-200">
+                      {USER_CONTENT_NOTICE}
+                    </p>
+                  )}
 
                   <dl className="mt-4 grid grid-cols-1 gap-x-6 gap-y-3 rounded-lg bg-[var(--bg-subtle)] p-4 text-sm sm:grid-cols-3">
                     <div>
-                      <dt className="text-xs text-[var(--text-subtle)]">AU Brands (eMIMS)</dt>
+                      <dt className="text-xs text-[var(--text-subtle)]">Common AU Brand Names*</dt>
                       <dd className="mt-0.5 font-mono-data font-medium text-[var(--text)]">
                         {activeMed.brandNamesAU.length > 0 ? activeMed.brandNamesAU.join(', ') : '—'}
                       </dd>
@@ -896,14 +950,14 @@ export function MedicationsView({
                 {/* Sections */}
                 <div className="divide-y divide-[var(--border)]">
                   <section className="space-y-2.5 py-6">
-                    <h3 className="text-base font-semibold text-[var(--text)]">Bedside Summary</h3>
+                    <h3 className="text-base font-semibold text-[var(--text)]">Educational Summary</h3>
                     <p className="text-[15px] leading-relaxed text-[var(--text-muted)]">
                       {activeMed.plainEnglishSummary}
                     </p>
                     {activeMed.indications.length > 0 && (
                       <p className="text-sm text-[var(--text-subtle)]">
                         <strong className="font-semibold text-[var(--text-muted)]">
-                          Indications:{' '}
+                          Common Indications:{' '}
                         </strong>
                         {activeMed.indications.join('; ')}
                       </p>
@@ -912,9 +966,14 @@ export function MedicationsView({
 
                   <section className="py-6">
                     <div className="clinical-callout-teal">
-                      <h3 className="text-base font-semibold text-[var(--primary)]">
-                        Before You Give (Pre-Administration Checks)
-                      </h3>
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <h3 className="text-base font-semibold text-[var(--primary)]">
+                          Key Pre-Administration Study Checks
+                        </h3>
+                        <span className="rounded-md border border-amber-200 bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-800 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
+                          Study Examples Only · Verify Local Protocol
+                        </span>
+                      </div>
                       <ol className="mt-2.5 list-decimal space-y-2 pl-5 text-[15px] leading-relaxed text-[var(--text)]">
                         {activeMed.preAdminChecks.map((check, idx) => (
                           <li key={idx}>{check}</li>
@@ -1059,6 +1118,17 @@ export function MedicationsView({
                   onSaveNote={(text) => onSaveNote(`med:${activeMed.id}`, text)}
                 />
 
+                <div className="mt-5 space-y-2">
+                  <SourceCitationsBar
+                    sources={getMedicationSources(activeMed)}
+                    note={DOSING_STUDY_EXAMPLE_NOTE}
+                    onOpenLegal={onOpenLegal}
+                  />
+                  <p className="px-1 text-[11px] leading-relaxed text-[var(--text-subtle)]">
+                    *{TRADEMARK_NOTICE}
+                  </p>
+                </div>
+
                 {/* Smooth Prev / Next Entry Navigation */}
                 {(prevMed || nextMed) && (
                   <div className="mt-5 flex items-center justify-between gap-2 border-t border-[var(--border)] pt-4">
@@ -1089,7 +1159,8 @@ export function MedicationsView({
               </article>
             ) : (
               <div className="clinical-sheet p-8 text-center text-sm text-[var(--text-muted)]">
-                Select a medication from the list to view bedside nursing guidance.
+                Select a medication from the list to view educational pharmacology &amp; safety
+                study notes.
               </div>
             )}
           </div>

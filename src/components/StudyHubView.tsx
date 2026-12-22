@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import {
+  Bell,
   BookA,
   Bookmark,
   BookOpen,
@@ -10,6 +11,8 @@ import {
   Pill,
   Plus,
   RotateCcw,
+  Share2,
+  ShieldCheck,
   Trash2,
   Upload,
 } from 'lucide-react'
@@ -17,14 +20,24 @@ import { toast } from 'sonner'
 import { CURRICULUM_LESSONS } from '../data/curriculum'
 import { LAB_QUIZ_CASES } from '../data/labQuizCases'
 import { BLOOD_TEST_BY_ID } from '../data/labs'
+import { LEGAL_METADATA } from '../data/legalAndSources'
 import type {
   ClinicalSetting,
   CustomWardItem,
   MedicalAbbreviation,
   Medication,
+  StudyReminderSettings,
   UserStudyState,
 } from '../types/clinical'
 import { SETTING_LABELS } from '../types/clinical'
+import {
+  cancelDailyStudyReminder,
+  hapticSuccess,
+  hapticTap,
+  isNativePlatform,
+  scheduleDailyStudyReminder,
+  shareStudyText,
+} from '../utils/nativeBridge'
 import { PixelBookmarkStar } from './PixelIcons'
 
 interface StudyHubViewProps {
@@ -41,6 +54,8 @@ interface StudyHubViewProps {
   onExportBackup: () => string
   onImportBackup: (raw: string) => { ok: boolean; error?: string }
   onResetProgress: () => void
+  onUpdateStudyReminder: (settings: StudyReminderSettings) => void
+  onOpenLegal: () => void
 }
 
 export function StudyHubView({
@@ -57,11 +72,15 @@ export function StudyHubView({
   onExportBackup,
   onImportBackup,
   onResetProgress,
+  onUpdateStudyReminder,
+  onOpenLegal,
 }: StudyHubViewProps) {
   const [title, setTitle] = useState('')
   const [content, setContent] = useState('')
   const [setting, setSetting] = useState<ClinicalSetting>('med-surg')
   const [confirmReset, setConfirmReset] = useState(false)
+  const reminder = state.studyReminder ?? { enabled: false, hour: 19, minute: 30 }
+  const reminderTimeValue = `${String(reminder.hour).padStart(2, '0')}:${String(reminder.minute).padStart(2, '0')}`
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   const medById = Object.fromEntries(allMedications.map((m) => [m.id, m]))
@@ -113,6 +132,7 @@ export function StudyHubView({
   }
 
   const handleDownloadBackup = () => {
+    void hapticTap('light')
     const json = onExportBackup()
     const blob = new Blob([json], { type: 'application/json' })
     const url = URL.createObjectURL(blob)
@@ -122,6 +142,55 @@ export function StudyHubView({
     a.click()
     URL.revokeObjectURL(url)
     toast.success('Downloaded JSON backup')
+  }
+
+  const handleShareBackup = async () => {
+    void hapticTap('light')
+    const json = onExportBackup()
+    const res = await shareStudyText({
+      title: `WardWise AU Study Backup (${new Date().toISOString().slice(0, 10)})`,
+      text: json,
+      dialogTitle: 'Share or Save WardWise AU Backup',
+    })
+    if (res === 'copied') {
+      toast.success('JSON backup copied to clipboard')
+    } else if (res === 'shared') {
+      toast.success('Opened share sheet')
+    }
+  }
+
+  const handleToggleReminder = async () => {
+    void hapticTap('medium')
+    if (reminder.enabled) {
+      await cancelDailyStudyReminder()
+      onUpdateStudyReminder({ ...reminder, enabled: false })
+      toast.info('Daily study reminder turned off')
+      return
+    }
+    if (!isNativePlatform()) {
+      onUpdateStudyReminder({ ...reminder, enabled: true })
+      toast.info('Preference saved — native reminders trigger automatically in the iOS/Android app')
+      return
+    }
+    const result = await scheduleDailyStudyReminder(reminder.hour, reminder.minute)
+    if (result.ok) {
+      void hapticSuccess()
+      onUpdateStudyReminder({ ...reminder, enabled: true })
+      toast.success(result.message)
+    } else {
+      toast.error(result.message)
+    }
+  }
+
+  const handleChangeReminderTime = async (value: string) => {
+    const [hh, mm] = value.split(':').map(Number)
+    if (Number.isNaN(hh) || Number.isNaN(mm)) return
+    const next = { ...reminder, hour: hh, minute: mm }
+    onUpdateStudyReminder(next)
+    if (next.enabled && isNativePlatform()) {
+      const result = await scheduleDailyStudyReminder(hh, mm)
+      if (result.ok) toast.success(result.message)
+    }
   }
 
   const handleImportFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -461,7 +530,16 @@ export function StudyHubView({
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => void handleShareBackup()}
+            className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border)] px-3 py-1.5 text-xs font-medium text-[var(--text)] hover:border-[var(--primary)]"
+          >
+            <Share2 className="h-3.5 w-3.5" />
+            <span>Share Backup</span>
+          </button>
+
           <button
             type="button"
             onClick={handleDownloadBackup}
@@ -511,6 +589,74 @@ export function StudyHubView({
           )}
         </div>
       </section>
+
+      {/* Native Daily Study Reminder + Legal & Sources Row */}
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <section className="clinical-sheet flex flex-col justify-between gap-3 p-5">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <h2 className="flex items-center gap-2 text-sm font-semibold text-[var(--text)]">
+                <Bell className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+                <span>Daily Study Reminder (On-Device)</span>
+              </h2>
+              <p className="mt-1 text-xs leading-relaxed text-[var(--text-muted)]">
+                Schedule a gentle local reminder on iOS &amp; Android to keep your pharmacology and
+                SI lab review streak active — zero push servers used.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] pt-3">
+            <label className="inline-flex items-center gap-2 text-xs font-medium text-[var(--text-muted)]">
+              <span>Reminder Time:</span>
+              <input
+                type="time"
+                value={reminderTimeValue}
+                onChange={(e) => void handleChangeReminderTime(e.target.value)}
+                className="rounded-md border border-[var(--border)] bg-[var(--surface)] px-2 py-1 font-mono-data text-xs text-[var(--text)]"
+              />
+            </label>
+
+            <button
+              type="button"
+              onClick={() => void handleToggleReminder()}
+              className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                reminder.enabled
+                  ? 'border border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300'
+                  : 'bg-[var(--primary)] text-white hover:bg-[var(--primary-hover)] dark:text-slate-950'
+              }`}
+            >
+              {reminder.enabled ? 'Reminder On — Turn Off' : 'Enable Daily Reminder'}
+            </button>
+          </div>
+        </section>
+
+        <section className="clinical-sheet flex flex-col justify-between gap-3 p-5">
+          <div>
+            <h2 className="flex items-center gap-2 text-sm font-semibold text-[var(--text)]">
+              <ShieldCheck className="h-4 w-4 text-teal-700 dark:text-teal-400" />
+              <span>Sources, Legal Disclaimer &amp; Privacy</span>
+            </h2>
+            <p className="mt-1 text-xs leading-relaxed text-[var(--text-muted)]">
+              View official Australian citations (TGA PI, ACSQHC, RCPA Manual, Australian
+              Prescriber), trademark notice, privacy policy, or flag content for review.
+            </p>
+          </div>
+
+          <div className="flex items-center justify-between gap-2 border-t border-[var(--border)] pt-3">
+            <span className="font-mono-data text-[11px] text-[var(--text-subtle)]">
+              {LEGAL_METADATA.contentEdition} · {LEGAL_METADATA.lastReviewedLabel}
+            </span>
+            <button
+              type="button"
+              onClick={onOpenLegal}
+              className="rounded-lg border border-teal-200 bg-teal-50 px-3 py-1.5 text-xs font-semibold text-teal-800 hover:bg-teal-100 dark:border-teal-800 dark:bg-teal-950/50 dark:text-teal-300"
+            >
+              Open Legal &amp; Sources
+            </button>
+          </div>
+        </section>
+      </div>
     </div>
   )
 }

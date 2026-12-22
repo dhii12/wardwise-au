@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react'
-import { ArrowRight, Plus, Search, X } from 'lucide-react'
+import { ArrowRight, Plus, Search, ShieldCheck, X } from 'lucide-react'
 import { CURRICULUM_LESSONS } from '../data/curriculum'
 import { LAB_QUIZ_CASES } from '../data/labQuizCases'
 import { BLOOD_TESTS } from '../data/labs'
+import { LEGAL_METADATA } from '../data/legalAndSources'
 import type {
   AppSection,
   MedicalAbbreviation,
@@ -34,6 +35,7 @@ interface HomeHubViewProps {
   onSelectCase: (id: string) => void
   onSelectAbbreviation: (id: string) => void
   onStartHardAbbrQuiz: () => void
+  onOpenLegal: () => void
 }
 
 export function HomeHubView({
@@ -47,6 +49,7 @@ export function HomeHubView({
   onSelectCase,
   onSelectAbbreviation,
   onStartHardAbbrQuiz,
+  onOpenLegal,
 }: HomeHubViewProps) {
   const [query, setQuery] = useState('')
 
@@ -310,8 +313,8 @@ export function HomeHubView({
               Medications Guide
             </h2>
             <p className="mt-1 text-sm leading-relaxed text-[var(--text-muted)]">
-              Common &amp; specialty ward meds with eMIMS brands, pre-admin checks, red flags,
-              antidotes &amp; Quick Add.
+              Common &amp; specialty ward meds with Australian brand tags, study safety checks, red
+              flags, antidotes &amp; Quick Add.
             </p>
           </div>
           <div className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-teal-700 dark:text-teal-400">
@@ -339,8 +342,8 @@ export function HomeHubView({
               Blood Tests &amp; SI Ranges
             </h2>
             <p className="mt-1 text-sm leading-relaxed text-[var(--text-muted)]">
-              UEC, FBC, LFTs, Coags, Sepsis, CMP &amp; ABG/VBG — what High vs Low actually means for
-              patient care.
+              UEC, FBC, LFTs, Coags, Sepsis, CMP &amp; ABG/VBG — illustrative SI ranges and key
+              nursing concepts when levels are high or low.
             </p>
           </div>
           <div className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-rose-700 dark:text-rose-400">
@@ -368,8 +371,8 @@ export function HomeHubView({
               Blood Test Case Quizzes
             </h2>
             <p className="mt-1 text-sm leading-relaxed text-[var(--text-muted)]">
-              Play through 15 realistic hospital pathology panels, catch unsafe meds, and pick the
-              best bedside move.
+              Practise 15 study pathology panels, spot medication risks, and test your priority
+              clinical reasoning.
             </p>
           </div>
           <div className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-amber-700 dark:text-amber-400">
@@ -484,6 +487,29 @@ export function HomeHubView({
             <ArrowRight className="h-3.5 w-3.5" />
           </div>
         </button>
+      </section>
+
+      {/* Always-Visible Educational Disclaimer & Authoritative Sources Strip (Mobile + Desktop) */}
+      <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3.5 text-xs text-[var(--text-muted)]">
+        <div className="flex flex-col justify-between gap-2.5 sm:flex-row sm:items-center">
+          <div className="flex items-start gap-2">
+            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-teal-700 dark:text-teal-400" />
+            <span>
+              <strong className="font-semibold text-[var(--text)]">
+                Educational study companion only
+              </strong>{' '}
+              — not for clinical dosing or patient care. Always verify against TGA PI, AMH, AIDH
+              &amp; local hospital policy. ({LEGAL_METADATA.lastReviewedLabel})
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={onOpenLegal}
+            className="shrink-0 self-start rounded-lg border border-teal-200 bg-teal-50 px-3 py-1.5 text-xs font-semibold text-teal-800 hover:bg-teal-100 dark:border-teal-800 dark:bg-teal-950/60 dark:text-teal-300 sm:self-center"
+          >
+            Sources &amp; Disclaimer
+          </button>
+        </div>
       </section>
     </div>
   )

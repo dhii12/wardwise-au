@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Bookmark, CheckCircle2, RotateCcw, StickyNote } from 'lucide-react'
 import { toast } from 'sonner'
 import type { MasteryStatus } from '../types/clinical'
+import { hapticSelection, hapticTap } from '../utils/nativeBridge'
 
 interface StudyControlsProps {
   itemKey: string
@@ -35,11 +36,13 @@ export function StudyControls({
   }
 
   const handleBookmark = () => {
+    void hapticTap('light')
     const added = onToggleBookmark()
     toast.success(added ? `Saved ${itemLabel}` : `Removed ${itemLabel} from saved`)
   }
 
   const handleMastery = (target: MasteryStatus) => {
+    void hapticSelection()
     const next = mastery === target ? null : target
     onSetMastery(next)
     if (next === 'confident') toast.success(`Marked ${itemLabel} as Confident`)
@@ -47,8 +50,9 @@ export function StudyControls({
   }
 
   const handleSave = () => {
+    void hapticTap('light')
     onSaveNote(draft)
-    toast.success(draft.trim() ? 'Ward note saved locally' : 'Ward note cleared')
+    toast.success(draft.trim() ? 'Study note saved locally' : 'Study note cleared')
   }
 
   return (
@@ -113,14 +117,14 @@ export function StudyControls({
             htmlFor={`note-${itemKey}`}
             className="mb-1.5 block text-xs font-medium text-[var(--text-muted)]"
           >
-            Personal ward note (stored locally)
+            Personal study note (stored locally — do not enter patient details)
           </label>
           <textarea
             id={`note-${itemKey}`}
             rows={2}
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
-            placeholder="Local dilution policy, smart-pump note, or study tip..."
+            placeholder="Exam tip, class summary, or personal study reminder..."
             className="w-full rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-sm text-[var(--text)] placeholder:text-[var(--text-subtle)]"
           />
           <div className="mt-2 flex justify-end gap-2">

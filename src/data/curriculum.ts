@@ -7,19 +7,19 @@ export const CURRICULUM_LESSONS: CurriculumLesson[] = [
     moduleNumber: 1,
     moduleTitle: 'Medication Safety Foundations',
     lessonNumber: '1.1',
-    title: 'Australian Medication Charts, eMIMS Brands & APINCH High-Alerts',
+    title: 'Australian Medication Charts, Brand Names & APINCH High-Alerts',
     estimatedMinutes: 5,
     summary:
-      'Learn how Australian hospital charts (NIMC/eMM) pair generic names with eMIMS brands, what S2–S8 schedules mean on shift, and which 6 APINCH drug groups cause the most hospital harm.',
+      'Learn how Australian hospital charts (NIMC/eMM) pair generic Australian Approved Names with common commercial brands, what S2–S8 schedules mean, and which 6 APINCH drug groups carry the highest risk.',
     objectives: [
-      'Distinguish Australian generic names from eMIMS brand names and US terminology',
+      'Distinguish Australian Approved Names (generics) from common Australian brand names and US terminology',
       'Recognise S4 vs S8 Controlled Drug checking obligations',
       'Recall the 6 ACSQHC APINCH High-Risk Medicine categories',
     ],
     sections: [
       {
-        heading: 'Generic vs eMIMS Brand Names (Australian Standards)',
-        body: 'In Australian hospitals, medications must always be prescribed by their Australian Approved Name (generic), yet patients, handovers, and ward stock routinely refer to familiar eMIMS brand names. Knowing both prevents double-dosing (for example, giving Panadol alongside Panadeine Forte or Endone alongside Targin).',
+        heading: 'Generic vs Common Australian Brand Names',
+        body: 'In Australian hospitals, medications must always be prescribed by their Australian Approved Name (generic), yet patients, handovers, and ward stock routinely refer to familiar commercial brand names. Knowing both helps prevent accidental double-dosing (for example, recognising Panadol and Panadeine Forte both contain paracetamol, or Endone and Targin both contain oxycodone).',
         comparisonHeaders: ['Australian Generic', 'Common AU Brand(s)', 'Why It Matters on Shift'],
         comparisonRows: [
           { col1: 'Paracetamol', col2: 'Panadol, Panamax, Perfalgan', col3: 'Not "acetaminophen" (US); tally ALL sources to stay ≤ 4 g/24 h' },
@@ -73,12 +73,12 @@ export const CURRICULUM_LESSONS: CurriculumLesson[] = [
     moduleNumber: 1,
     moduleTitle: 'Medication Safety Foundations',
     lessonNumber: '1.2',
-    title: 'The 5-Point Bedside Pre-Administration Check & Reversal Agents',
+    title: 'The 5-Point Pre-Administration Study Check & Reversal Agents',
     estimatedMinutes: 5,
     summary:
-      'Go beyond the "Rights of Medication Administration": learn the exact vital signs, blood results, formulation traps, and emergency antidotes nurses check before giving a single dose.',
+      'Go beyond the "Rights of Medication Administration": learn the key vital signs, blood results, formulation traps, and emergency antidotes nurses review before giving a medication.',
     objectives: [
-      'Apply a fast 5-point bedside safety scan before every medication round',
+      'Apply a fast 5-point safety scan before medication rounds',
       'Spot modified-release / enteric-coated crush traps immediately',
       'Match high-risk hospital drugs with their exact emergency reversal agents',
     ],
@@ -97,7 +97,7 @@ export const CURRICULUM_LESSONS: CurriculumLesson[] = [
       {
         heading: 'Must-Know Hospital Antidotes & Reversal Agents',
         body: 'Knowing the antidote before an emergency happens cuts response time dramatically:',
-        comparisonHeaders: ['High-Risk Drug / Toxicity', 'Emergency Reversal Agent', 'Critical Bedside Caveat'],
+        comparisonHeaders: ['High-Risk Drug / Toxicity', 'Emergency Reversal Agent', 'Critical Safety Caveat'],
         comparisonRows: [
           { col1: 'Opioids (Morphine, Oxycodone)', col2: 'Naloxone (IV/IM/IN)', col3: 'Shorter half-life (30–60 min) than opioids — watch for re-sedation!' },
           { col1: 'Warfarin (Major Bleed)', col2: 'IV Vitamin K + Prothrombinex-VF', col3: 'INR 4.5–10 with NO bleed = hold + low-dose PO Vitamin K only' },
@@ -189,7 +189,7 @@ export const CURRICULUM_LESSONS: CurriculumLesson[] = [
       {
         heading: 'The 5 Everyday Ward Cardiac Drugs Compared',
         body: 'Nurses frequently administer 3–4 cardiac medications in a single morning round. Knowing WHICH parameter each drug affects keeps you from holding the wrong one (or giving a dangerous one):',
-        comparisonHeaders: ['Medication (Brand)', 'Primary Bedside Effect', 'Must-Check Before Giving'],
+        comparisonHeaders: ['Medication (Common Brand)', 'Primary Clinical Effect', 'Key Safety Checks'],
         comparisonRows: [
           { col1: 'Furosemide (Lasix)', col2: 'Rapidly excretes salt & water (relieves fluid overload)', col3: 'BP, UEC (wastes K+ & Na+!), Cr/eGFR, daily weight' },
           { col1: 'Metoprolol (Betaloc)', col2: 'Slows HR & lowers cardiac workload (AF/IHD/HF)', col3: 'HR (< 50–60 hold), BP, IR tartrate vs CR succinate, masks hypo tremor' },
@@ -344,7 +344,7 @@ export const CURRICULUM_LESSONS: CurriculumLesson[] = [
         ],
       },
       {
-        heading: 'Hospital IV Antibiotics: Bedside Pearls',
+        heading: 'Hospital IV Antibiotics: Key Safety Pearls',
         body: 'Always check allergies and collect blood cultures BEFORE the first IV dose (without delaying sepsis treatment > 60 min):',
         comparisonHeaders: ['Antibiotic', 'Signature Ward Hazard', 'Essential Nursing Action'],
         comparisonRows: [
@@ -505,7 +505,7 @@ export const CURRICULUM_LESSONS: CurriculumLesson[] = [
     title: 'UEC & Renal Panel: How Electrolytes & Kidney Numbers Change Care',
     estimatedMinutes: 7,
     summary:
-      'Translate K+, Na+, Creatinine, eGFR, Urea, and HCO3- straight into concrete bedside nursing actions and medication holds.',
+      'Translate K+, Na+, Creatinine, eGFR, Urea, and HCO3- concepts into priority nursing assessments and medication safety checks.',
     objectives: [
       'Execute the 3-step Hyperkalaemia response and spot haemolysed vs true K+ emergencies',
       'Prevent Osmotic Demyelination Syndrome (ODS) when correcting severe Hyponatraemia',
@@ -513,7 +513,7 @@ export const CURRICULUM_LESSONS: CurriculumLesson[] = [
     ],
     sections: [
       {
-        heading: 'UEC Cheat Sheet (Australian SI Ranges → Bedside Action)',
+        heading: 'UEC Study Summary (Illustrative AU SI Ranges → Nursing Priorities)',
         body: 'Memorise normal ranges AND the immediate care shift when a result crosses the line:',
         comparisonHeaders: ['Analyte (Normal SI)', 'If HIGH — How Care Changes', 'If LOW — How Care Changes'],
         comparisonRows: [
@@ -559,7 +559,7 @@ export const CURRICULUM_LESSONS: CurriculumLesson[] = [
     sections: [
       {
         heading: 'FBC & Coagulation Emergencies',
-        body: 'Four bedside triggers every ward nurse must spot immediately:',
+        body: 'Four critical safety triggers every nursing student and ward nurse should recognise:',
         bullets: [
           'Haemoglobin (115–180 g/L): In acute bleeding, tachycardia & hypotension warn you HOURS before Hb drops! Acute drop ≥ 20 g/L or Hb < 70 g/L → lie flat, HOLD anticoagulants, verify Group & Hold, escalate for PRBCs.',
           'Neutrophils (2.0–7.5 ×10⁹/L): ANC < 0.5 + Temp ≥ 38.0°C = FEBRILE NEUTROPENIA! 2× blood cultures → IV Tazocin/cefepime within 30–60 min, and strictly NO PR temps/meds!',
@@ -569,7 +569,7 @@ export const CURRICULUM_LESSONS: CurriculumLesson[] = [
       },
       {
         heading: 'LFTs, Cardiac/Sepsis, CMP/BGL & Blood Gases',
-        body: 'Pattern recognition turns raw numbers into rapid bedside saves:',
+        body: 'Pattern recognition connects raw pathology numbers to priority nursing escalation:',
         bullets: [
           'LFTs + INR: ALT/AST show liver cell injury (Paracetamol, shock liver); RISING INR + low BGL + confusion show true Acute Liver Failure!',
           'hs-Troponin & Lactate: Dynamic rising Troponin = ACS (urgent 12-lead ECG < 10 min, telemetry, O2 only if SpO2 < 92–94%). Lactate ≥ 2.0 = sepsis red flag; ≥ 4.0 = shock (Sepsis Six + repeat lactate in 2–4 h!).',
@@ -605,7 +605,7 @@ export const CURRICULUM_LESSONS: CurriculumLesson[] = [
       'Decode a realistic Australian hospital ISBAR handover packed with everyday abbreviations, observations, bloods, and medication flags — then test yourself in the interactive Case Quizzes and Hard Abbreviation Drill.',
     objectives: [
       'Translate dense Australian nursing handovers (BIBA, #NOF, Q-ADDS, GCS, NBM, TWOC, PVR, ARP, AD) effortlessly',
-      'Connect medications, blood results, and bedside observations into one unified clinical picture',
+      'Connect medications, blood results, and patient observations into one unified clinical picture',
       'Transition smoothly into active recall with the 15 Lab Cases and Acronym-Matched Abbreviation Quiz',
     ],
     sections: [

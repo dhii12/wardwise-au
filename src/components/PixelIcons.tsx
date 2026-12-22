@@ -17,13 +17,13 @@ const baseProps = (size: number, className?: string) => ({
 export function PixelNurseHeart({ size = 28, className }: PixelIconProps) {
   return (
     <svg {...baseProps(size, className)}>
-      {/* Nurse cap */}
+      {/* Nurse cap (teal emblem — avoids protected Red Cross emblem) */}
       <rect x="4" y="1" width="8" height="1" fill="#1e293b" />
       <rect x="3" y="2" width="1" height="3" fill="#1e293b" />
       <rect x="12" y="2" width="1" height="3" fill="#1e293b" />
       <rect x="4" y="2" width="8" height="3" fill="#ffffff" />
-      <rect x="7" y="2" width="2" height="3" fill="#e11d48" />
-      <rect x="6" y="3" width="4" height="1" fill="#e11d48" />
+      <rect x="7" y="2" width="2" height="3" fill="#0d9488" />
+      <rect x="6" y="3" width="4" height="1" fill="#0d9488" />
       {/* Heart outline */}
       <rect x="3" y="5" width="3" height="1" fill="#1e293b" />
       <rect x="10" y="5" width="3" height="1" fill="#1e293b" />

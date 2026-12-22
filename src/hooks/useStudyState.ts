@@ -1,11 +1,14 @@
 import { useCallback, useEffect, useState } from 'react'
+import { LEGAL_METADATA } from '../data/legalAndSources'
 import type {
   CustomWardItem,
   MasteryStatus,
   MedicalAbbreviation,
   Medication,
+  StudyReminderSettings,
   UserStudyState,
 } from '../types/clinical'
+import { syncNativeChrome } from '../utils/nativeBridge'
 
 const STORAGE_KEY = 'wardwise-au-study-state-v2'
 const LEGACY_STORAGE_KEY = 'wardwise-au-study-state-v1'
@@ -82,7 +85,20 @@ export function useStudyState() {
     } else {
       root.classList.remove('dark')
     }
+    void syncNativeChrome(state.theme)
   }, [state.theme])
+
+  const acceptDisclaimer = useCallback(() => {
+    setState((prev) => ({
+      ...prev,
+      disclaimerAcceptedVersion: LEGAL_METADATA.disclaimerVersion,
+      disclaimerAcceptedAt: new Date().toISOString(),
+    }))
+  }, [])
+
+  const updateStudyReminder = useCallback((studyReminder: StudyReminderSettings) => {
+    setState((prev) => ({ ...prev, studyReminder }))
+  }, [])
 
   const toggleTheme = useCallback(() => {
     setState((prev) => ({ ...prev, theme: prev.theme === 'light' ? 'dark' : 'light' }))
@@ -288,12 +304,17 @@ export function useStudyState() {
     setState((prev) => ({
       ...createDefaultState(),
       theme: prev.theme,
+      disclaimerAcceptedVersion: prev.disclaimerAcceptedVersion,
+      disclaimerAcceptedAt: prev.disclaimerAcceptedAt,
+      studyReminder: prev.studyReminder,
     }))
   }, [])
 
   return {
     state,
     toggleTheme,
+    acceptDisclaimer,
+    updateStudyReminder,
     toggleBookmark,
     setMasteryStatus,
     savePersonalNote,

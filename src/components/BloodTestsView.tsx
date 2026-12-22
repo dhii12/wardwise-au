@@ -15,10 +15,12 @@ import {
 } from 'lucide-react'
 import { LAB_QUIZ_CASES } from '../data/labQuizCases'
 import { BLOOD_TESTS } from '../data/labs'
+import { LAB_RANGE_STUDY_NOTE, getBloodTestSources } from '../data/legalAndSources'
 import type { BloodTest, LabPanelCategory, MasteryStatus, Medication } from '../types/clinical'
 import { LAB_PANEL_LABELS } from '../types/clinical'
 import { PANEL_ACTIVE_TAB_CLASSES, PANEL_BADGE_CLASSES } from '../utils/themeTones'
 import { PixelTestTube, PixelWarning } from './PixelIcons'
+import { SourceCitationsBar } from './SourceCitationsBar'
 import { StudyControls } from './StudyControls'
 
 interface BloodTestsViewProps {
@@ -33,6 +35,7 @@ interface BloodTestsViewProps {
   onSetMastery: (key: string, status: MasteryStatus | null) => void
   personalNotes: Record<string, string>
   onSaveNote: (key: string, text: string) => void
+  onOpenLegal: () => void
 }
 
 const PANELS: ('all' | LabPanelCategory)[] = [
@@ -60,7 +63,7 @@ function ReferenceRangeBar({ test }: { test: BloodTest }) {
     <div className="mt-4 space-y-2.5 rounded-lg bg-[var(--bg-subtle)] p-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <span className="text-xs font-medium text-[var(--text-subtle)]">
-          Australian SI Normal Range
+          Illustrative Australian Adult SI Study Range
         </span>
         <span className="font-mono-data text-[15px] font-semibold text-[var(--primary)]">
           {test.normalRangeText}
@@ -109,9 +112,13 @@ function ReferenceRangeBar({ test }: { test: BloodTest }) {
       {test.criticalNote && (
         <div className="clinical-callout-red mt-2 flex items-start gap-2 text-sm font-medium text-[var(--accent)]">
           <PixelWarning size={18} className="mt-0.5" />
-          <span>Critical threshold: {test.criticalNote}</span>
+          <span>Illustrative critical study alert: {test.criticalNote}</span>
         </div>
       )}
+      <p className="text-[11px] leading-relaxed text-[var(--text-subtle)]">
+        Reference intervals vary by laboratory, assay, age, and sex — always interpret real results
+        against the reporting lab’s reference range.
+      </p>
     </div>
   )
 }
@@ -128,6 +135,7 @@ export function BloodTestsView({
   onSetMastery,
   personalNotes,
   onSaveNote,
+  onOpenLegal,
 }: BloodTestsViewProps) {
   const [search, setSearch] = useState('')
   const [panelFilter, setPanelFilter] = useState<'all' | LabPanelCategory>('all')
@@ -185,11 +193,11 @@ export function BloodTestsView({
         </span>
         <div>
           <h1 className="text-2xl font-extrabold tracking-tight text-[var(--text)]">
-            Blood Tests &amp; Bedside Interpretation
+            Blood Tests &amp; SI Study Guide
           </h1>
           <p className="mt-1 text-[15px] text-[var(--text-muted)]">
-            {BLOOD_TESTS.length} Australian SI blood tests — what each result means and exactly how
-            patient care changes when levels are high or low.
+            {BLOOD_TESTS.length} illustrative Australian SI pathology profiles — what each analyte
+            measures and key nursing concepts when values are high or low.
           </p>
         </div>
       </div>
@@ -411,7 +419,7 @@ export function BloodTestsView({
                             : 'text-sky-800 dark:text-sky-300'
                         }`}
                       >
-                        How Management of Care Changes (Priority Nursing Actions)
+                        Key Nursing Care Concepts (Study Summary)
                       </h4>
                       <ol className="mt-2.5 list-decimal space-y-2 pl-5 text-[15px] leading-relaxed text-[var(--text)]">
                         {abnormalProfile.careChanges.map((step, idx) => (
@@ -440,7 +448,7 @@ export function BloodTestsView({
                       </div>
                       <div>
                         <h4 className="text-xs font-semibold uppercase tracking-wide text-[var(--text-subtle)]">
-                          Bedside Signs to Assess For
+                          Clinical Signs to Recognise
                         </h4>
                         <ul className="mt-2 list-disc space-y-2 pl-5 text-[15px] leading-relaxed text-[var(--text-muted)]">
                           {abnormalProfile.clinicalSigns.map((s, i) => (
@@ -506,6 +514,14 @@ export function BloodTestsView({
                 note={personalNotes[`lab:${activeLab.id}`]}
                 onSaveNote={(text) => onSaveNote(`lab:${activeLab.id}`, text)}
               />
+
+              <div className="mt-5">
+                <SourceCitationsBar
+                  sources={getBloodTestSources(activeLab)}
+                  note={LAB_RANGE_STUDY_NOTE}
+                  onOpenLegal={onOpenLegal}
+                />
+              </div>
 
               {/* Smooth Prev / Next Lab Navigation */}
               {(prevLab || nextLab) && (

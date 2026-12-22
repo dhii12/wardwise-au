@@ -10,10 +10,13 @@ import {
   XCircle,
 } from 'lucide-react'
 import { toast } from 'sonner'
+import { getAbbreviationSources } from '../data/legalAndSources'
 import type { AbbreviationCategory, MedicalAbbreviation } from '../types/clinical'
 import { ABBR_CATEGORY_LABELS } from '../types/clinical'
+import { hapticSuccess, hapticTap, hapticWarning } from '../utils/nativeBridge'
 import { ABBR_CAT_ACTIVE_CLASSES, ABBR_CAT_BADGE_CLASSES } from '../utils/themeTones'
 import { PixelSpeechBubble, PixelTrophy, PixelWarning } from './PixelIcons'
+import { SourceCitationsBar } from './SourceCitationsBar'
 
 interface AbbreviationsViewProps {
   allAbbreviations: MedicalAbbreviation[]
@@ -25,6 +28,7 @@ interface AbbreviationsViewProps {
   onToggleBookmark: (id: string) => boolean
   abbrQuizBest: { correct: number; total: number }
   onRecordQuizScore: (correct: number, total: number) => void
+  onOpenLegal: () => void
 }
 
 const CATEGORIES: ('all' | AbbreviationCategory)[] = [
@@ -125,6 +129,7 @@ export function AbbreviationsView({
   onToggleBookmark,
   abbrQuizBest,
   onRecordQuizScore,
+  onOpenLegal,
 }: AbbreviationsViewProps) {
   const [viewMode, setViewMode] = useState<'glossary' | 'quiz'>(
     initialQuizOpen ? 'quiz' : 'glossary',
@@ -211,7 +216,10 @@ export function AbbreviationsView({
     if (picked !== null || !currentQ) return
     setPicked(optId)
     if (optId === currentQ.correctId) {
+      void hapticSuccess()
       setScore((s) => s + 1)
+    } else {
+      void hapticWarning()
     }
   }
 
@@ -347,7 +355,7 @@ export function AbbreviationsView({
 
             <div className="sm:col-span-3">
               <label htmlFor="qa-abbr-note" className="mb-1.5 block text-xs font-semibold text-[var(--text-muted)]">
-                Bedside Nursing Note (optional)
+                Personal Study Note (optional)
               </label>
               <input
                 id="qa-abbr-note"
@@ -647,7 +655,7 @@ export function AbbreviationsView({
                         {item.isErrorProne
                           ? 'Do Not Use (ACSQHC)'
                           : item.isCustom
-                            ? 'Added by you'
+                            ? 'Personal Note (Unverified)'
                             : ABBR_CATEGORY_LABELS[item.category]}
                       </span>
                     </div>
@@ -692,6 +700,7 @@ export function AbbreviationsView({
                       <button
                         type="button"
                         onClick={() => {
+                          void hapticTap('light')
                           const added = onToggleBookmark(item.id)
                           toast.success(
                             added ? `Saved ${item.abbr}` : `Removed ${item.abbr} from saved`,
@@ -712,6 +721,13 @@ export function AbbreviationsView({
               })
             )}
           </div>
+
+          <SourceCitationsBar
+            sources={getAbbreviationSources()}
+            note="ACSQHC prohibits error-prone abbreviations in Australian medicines documentation. Local shorthand conventions vary across Australian states and hospitals."
+            onOpenLegal={onOpenLegal}
+            compact
+          />
         </>
       )}
     </div>

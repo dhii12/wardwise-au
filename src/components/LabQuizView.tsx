@@ -14,11 +14,14 @@ import {
 import { toast } from 'sonner'
 import { LAB_QUIZ_CASES } from '../data/labQuizCases'
 import { BLOOD_TESTS, BLOOD_TEST_BY_ID } from '../data/labs'
+import { DOSING_STUDY_EXAMPLE_NOTE, getCaseSources } from '../data/legalAndSources'
 import { MEDICATION_BY_ID } from '../data/medications'
 import type { CaseAttemptRecord, ClinicalSetting, LabQuizCase } from '../types/clinical'
 import { SETTING_LABELS } from '../types/clinical'
+import { hapticSuccess, hapticWarning } from '../utils/nativeBridge'
 import { SETTING_ACTIVE_TAB_CLASSES, SETTING_BADGE_CLASSES } from '../utils/themeTones'
 import { PixelClipboard, PixelTrophy } from './PixelIcons'
+import { SourceCitationsBar } from './SourceCitationsBar'
 
 interface LabQuizViewProps {
   selectedCaseId: string | null
@@ -27,6 +30,7 @@ interface LabQuizViewProps {
   onCompleteCase: (caseId: string, score: number, total: number) => void
   onNavigateToLab: (labId: string) => void
   onNavigateToMedication: (medId: string) => void
+  onOpenLegal: () => void
 }
 
 const SETTINGS: ('all' | ClinicalSetting)[] = [
@@ -97,6 +101,7 @@ export function LabQuizView({
   onCompleteCase,
   onNavigateToLab,
   onNavigateToMedication,
+  onOpenLegal,
 }: LabQuizViewProps) {
   const [mode, setMode] = useState<'cases' | 'rapid'>('cases')
   const [settingFilter, setSettingFilter] = useState<'all' | ClinicalSetting>('all')
@@ -135,6 +140,8 @@ export function LabQuizView({
   const handleAnswerCaseQuestion = (optionId: string) => {
     if (!activeCase || selectedOptionId !== null) return
     const q = activeCase.questions[questionIdx]
+    if (optionId === q.correctOptionId) void hapticSuccess()
+    else void hapticWarning()
     setSelectedOptionId(optionId)
     setAnswersByQ((prev) => ({ ...prev, [q.id]: optionId }))
   }
@@ -520,6 +527,15 @@ export function LabQuizView({
                 )}
               </div>
             )}
+
+            <div className="mt-5">
+              <SourceCitationsBar
+                sources={getCaseSources(activeCase)}
+                note={DOSING_STUDY_EXAMPLE_NOTE}
+                onOpenLegal={onOpenLegal}
+                compact
+              />
+            </div>
           </div>
         </div>
       </div>
@@ -540,8 +556,8 @@ export function LabQuizView({
               Blood Test Case Quizzes
             </h1>
             <p className="mt-1 text-[15px] text-[var(--text-muted)]">
-              Read real Australian SI pathology panels, catch unsafe medications, and practise
-              bedside actions ({completedCount}/{LAB_QUIZ_CASES.length} completed).
+              Interpret illustrative Australian SI pathology panels, spot medication risks, and
+              practise clinical reasoning ({completedCount}/{LAB_QUIZ_CASES.length} completed).
             </p>
           </div>
         </div>
@@ -575,7 +591,7 @@ export function LabQuizView({
       {mode === 'rapid' ? (
         <div className="mx-auto max-w-2xl space-y-4">
           <div className="flex items-center justify-between text-sm text-[var(--text-muted)]">
-            <span>Single-result bedside action drill</span>
+            <span>Single-result nursing priority drill (illustrative SI study values)</span>
             <span className="font-mono-data font-semibold text-[var(--primary)]">
               Session: {rapidStreak.correct}/{rapidStreak.answered}
             </span>
@@ -614,6 +630,8 @@ export function LabQuizView({
                     type="button"
                     disabled={revealed}
                     onClick={() => {
+                      if (isCorrect) void hapticSuccess()
+                      else void hapticWarning()
                       setRapidSelected(opt.id)
                       setRapidStreak((s) => ({
                         correct: s.correct + (isCorrect ? 1 : 0),

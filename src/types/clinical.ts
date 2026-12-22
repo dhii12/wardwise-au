@@ -198,8 +198,17 @@ export interface CaseAttemptRecord {
   lastAttemptAt: string
 }
 
+export interface StudyReminderSettings {
+  enabled: boolean
+  hour: number
+  minute: number
+}
+
 export interface UserStudyState {
   theme: 'light' | 'dark'
+  disclaimerAcceptedVersion?: string
+  disclaimerAcceptedAt?: string
+  studyReminder?: StudyReminderSettings
   bookmarkedMeds: string[]
   bookmarkedLabs: string[]
   bookmarkedAbbrs: string[]

@@ -15,9 +15,12 @@ import { toast } from 'sonner'
 import { CURRICULUM_LESSONS } from '../data/curriculum'
 import { LAB_QUIZ_CASES } from '../data/labQuizCases'
 import { BLOOD_TEST_BY_ID } from '../data/labs'
+import { DOSING_STUDY_EXAMPLE_NOTE, getLessonSources } from '../data/legalAndSources'
 import { MEDICATION_BY_ID } from '../data/medications'
 import type { CurriculumLesson } from '../types/clinical'
+import { hapticSuccess, hapticWarning } from '../utils/nativeBridge'
 import { PixelBook, PixelSparkle, PixelTrophy } from './PixelIcons'
+import { SourceCitationsBar } from './SourceCitationsBar'
 
 interface LearnViewProps {
   selectedLessonId: string | null
@@ -28,6 +31,7 @@ interface LearnViewProps {
   onNavigateToLab: (labId: string) => void
   onNavigateToCase: (caseId: string) => void
   onStartAbbrQuiz: () => void
+  onOpenLegal: () => void
 }
 
 export function LearnView({
@@ -39,6 +43,7 @@ export function LearnView({
   onNavigateToLab,
   onNavigateToCase,
   onStartAbbrQuiz,
+  onOpenLegal,
 }: LearnViewProps) {
   const [mobileShowReader, setMobileShowReader] = useState(Boolean(selectedLessonId))
   const [checkAnswers, setCheckAnswers] = useState<Record<string, string>>({})
@@ -86,6 +91,7 @@ export function LearnView({
   }
 
   const handleCompleteAndNext = () => {
+    void hapticSuccess()
     onToggleLessonComplete(activeLesson.id, true)
     toast.success(`Completed Lesson ${activeLesson.lessonNumber}`)
     if (nextLesson) {
@@ -311,7 +317,7 @@ export function LearnView({
                       <PixelSparkle size={18} className="mt-1" />
                       <div>
                         <span className="font-semibold text-indigo-700 dark:text-indigo-300">
-                          Bedside Rule:{' '}
+                          Key Safety Principle:{' '}
                         </span>
                         {sec.clinicalRule}
                       </div>
@@ -420,9 +426,11 @@ export function LearnView({
                               key={opt.id}
                               type="button"
                               disabled={revealed}
-                              onClick={() =>
+                              onClick={() => {
+                                if (isCorrect) void hapticSuccess()
+                                else void hapticWarning()
                                 setCheckAnswers((prev) => ({ ...prev, [q.id]: opt.id }))
-                              }
+                              }}
                               className={`w-full rounded-lg border px-4 py-3 text-left transition-colors ${borderCls}`}
                             >
                               <div className="flex items-start justify-between gap-3 text-[15px] text-[var(--text)]">
@@ -447,6 +455,14 @@ export function LearnView({
                   )
                 })}
               </section>
+            </div>
+
+            <div className="mb-5">
+              <SourceCitationsBar
+                sources={getLessonSources(activeLesson)}
+                note={DOSING_STUDY_EXAMPLE_NOTE}
+                onOpenLegal={onOpenLegal}
+              />
             </div>
 
             {/* Bottom Lesson Pagination */}

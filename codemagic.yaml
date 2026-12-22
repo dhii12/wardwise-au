@@ -1,0 +1,68 @@
+# Codemagic Cloud macOS CI/CD for WardWise AU (iOS App Store & Android Play Store)
+# Connect this GitHub repository in https://codemagic.io to sign and upload directly
+# to Apple App Store Connect / TestFlight without needing a local Mac.
+workflows:
+  ios-app-store:
+    name: WardWise AU — iOS App Store Release
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    integrations:
+      app_store_connect: WardWiseAppStoreConnect
+    environment:
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: au.wardwise.study
+      node: 22
+      xcode: latest
+    scripts:
+      - name: Install npm dependencies
+        script: npm ci
+      - name: Build offline mobile web bundle
+        script: npm run build:mobile
+      - name: Sync Capacitor iOS project
+        script: npx cap sync ios
+      - name: Install CocoaPods (if present)
+        script: |
+          cd ios/App
+          if [ -f "Podfile" ]; then
+            pod install
+          fi
+      - name: Set up Xcode code signing
+        script: xcode-project use-profiles
+      - name: Build signed IPA for App Store Connect
+        script: |
+          cd ios/App
+          if [ -d "App.xcworkspace" ]; then
+            xcode-project build-ipa --workspace "App.xcworkspace" --scheme "App"
+          else
+            xcode-project build-ipa --project "App.xcodeproj" --scheme "App"
+          fi
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
+        submit_to_app_store: false
+
+  android-play-release:
+    name: WardWise AU — Android App Bundle (AAB)
+    max_build_duration: 60
+    instance_type: linux_x2
+    environment:
+      node: 22
+      java: 21
+    scripts:
+      - name: Install npm dependencies
+        script: npm ci
+      - name: Build offline mobile web bundle
+        script: npm run build:mobile
+      - name: Sync Capacitor Android project
+        script: npx cap sync android
+      - name: Build Android App Bundle
+        script: |
+          cd android
+          ./gradlew bundleRelease
+    artifacts:
+      - android/app/build/outputs/**/*.aab

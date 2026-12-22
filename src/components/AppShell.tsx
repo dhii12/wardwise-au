@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
-import { ArrowLeft, Search } from 'lucide-react'
+import { ArrowLeft, Search, ShieldCheck } from 'lucide-react'
 import type { AppSection } from '../types/clinical'
+import { hapticSelection } from '../utils/nativeBridge'
 import { SECTION_TONES } from '../utils/themeTones'
 import {
   PixelBook,
@@ -19,6 +20,7 @@ interface AppShellProps {
   activeSection: AppSection
   onChangeSection: (section: AppSection) => void
   onOpenSearch: () => void
+  onOpenLegal: () => void
   theme: 'light' | 'dark'
   onToggleTheme: () => void
   children: ReactNode
@@ -72,23 +74,29 @@ export function AppShell({
   activeSection,
   onChangeSection,
   onOpenSearch,
+  onOpenLegal,
   theme,
   onToggleTheme,
   children,
 }: AppShellProps) {
   const activeTone = SECTION_TONES[activeSection]
 
+  const handleNav = (next: AppSection) => {
+    void hapticSelection()
+    onChangeSection(next)
+  }
+
   return (
     <div className="flex min-h-screen flex-col text-[var(--text)]">
-      {/* Warm Cozy Top Bar */}
-      <header className="sticky top-0 z-30 border-b-[1.5px] border-[var(--border)] bg-[var(--surface)]/95 backdrop-blur-sm">
+      {/* Warm Cozy Top Bar with iOS Safe Area */}
+      <header className="safe-pt sticky top-0 z-30 border-b-[1.5px] border-[var(--border)] bg-[var(--surface)]/95 backdrop-blur-sm">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
           {/* Left: Mascot Brand / Mobile Back */}
           <div className="flex shrink-0 items-center gap-2.5">
             {activeSection !== 'home' && (
               <button
                 type="button"
-                onClick={() => onChangeSection('home')}
+                onClick={() => handleNav('home')}
                 className="inline-flex items-center gap-1 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1.5 text-xs font-semibold text-[var(--text)] hover:bg-[var(--bg-subtle)] lg:hidden"
               >
                 <ArrowLeft className="h-3.5 w-3.5" />
@@ -98,11 +106,11 @@ export function AppShell({
 
             <button
               type="button"
-              onClick={() => onChangeSection('home')}
+              onClick={() => handleNav('home')}
               className="flex items-center gap-2.5 text-left"
               aria-label="Go to WardWise AU Home"
             >
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-rose-200 bg-rose-50 dark:border-rose-800/60 dark:bg-rose-950/50">
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-teal-200 bg-teal-50/70 dark:border-teal-800/60 dark:bg-teal-950/50">
                 <PixelNurseHeart size={28} />
               </span>
               <span className="leading-tight">
@@ -110,7 +118,7 @@ export function AppShell({
                   WardWise AU
                 </span>
                 <span className={`hidden text-[11px] font-semibold sm:block ${activeTone.text}`}>
-                  Cozy Nursing Study Hub
+                  Nursing Study Companion
                 </span>
               </span>
             </button>
@@ -125,7 +133,7 @@ export function AppShell({
                 <button
                   key={item.id}
                   type="button"
-                  onClick={() => onChangeSection(item.id)}
+                  onClick={() => handleNav(item.id)}
                   aria-current={isActive ? 'page' : undefined}
                   className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-[13.5px] font-semibold transition-colors ${
                     isActive
@@ -140,11 +148,11 @@ export function AppShell({
             })}
           </nav>
 
-          {/* Right: Search & Day/Night Pixel Toggle */}
-          <div className="flex items-center gap-2">
+          {/* Right: Abbr, Search, Sources/Legal & Day/Night Toggle */}
+          <div className="flex items-center gap-1.5 sm:gap-2">
             <button
               type="button"
-              onClick={() => onChangeSection('abbreviations')}
+              onClick={() => handleNav('abbreviations')}
               className={`inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs font-semibold lg:hidden ${
                 activeSection === 'abbreviations'
                   ? SECTION_TONES.abbreviations.badge
@@ -158,7 +166,7 @@ export function AppShell({
             <button
               type="button"
               onClick={onOpenSearch}
-              className="inline-flex items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--bg-subtle)] px-3 py-2 text-xs font-semibold text-[var(--text-muted)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text)]"
+              className="inline-flex items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--bg-subtle)] px-2.5 py-2 text-xs font-semibold text-[var(--text-muted)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text)] sm:px-3"
               aria-label="Open quick search"
             >
               <Search className="h-3.5 w-3.5" />
@@ -167,7 +175,21 @@ export function AppShell({
 
             <button
               type="button"
-              onClick={onToggleTheme}
+              onClick={onOpenLegal}
+              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-2.5 text-xs font-semibold text-[var(--text-muted)] transition-colors hover:border-teal-400 hover:text-[var(--primary)]"
+              title="Authoritative Sources, Educational Disclaimer & Privacy"
+              aria-label="Open authoritative sources and legal disclaimer"
+            >
+              <ShieldCheck className="h-4 w-4 text-teal-700 dark:text-teal-400" />
+              <span className="hidden xl:inline">Sources</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                void hapticSelection()
+                onToggleTheme()
+              }}
               className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface)] transition-colors hover:bg-[var(--bg-subtle)]"
               title={theme === 'dark' ? 'Switch to cozy day mode' : 'Switch to night shift mode'}
               aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
@@ -188,11 +210,17 @@ export function AppShell({
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4">
           <span>
             <strong className="font-semibold text-[var(--text-muted)]">
-              Educational study companion only.
+              Educational study only — not for clinical use.
             </strong>{' '}
-            Always verify doses and protocols against eMIMS, AMH, AIDH, and local hospital policy.
+            Verify doses and care against TGA PI, AMH, AIDH, and local hospital policy.
           </span>
-          <span className="shrink-0 font-mono-data">Australian SI Units · ACSQHC Standards</span>
+          <button
+            type="button"
+            onClick={onOpenLegal}
+            className="shrink-0 font-semibold text-[var(--primary)] hover:underline"
+          >
+            Sources, Trademarks &amp; Disclaimer
+          </button>
         </div>
       </footer>
 
