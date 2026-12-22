@@ -17,6 +17,7 @@ import { LAB_QUIZ_CASES } from '../data/labQuizCases'
 import { BLOOD_TEST_BY_ID } from '../data/labs'
 import { MEDICATION_BY_ID } from '../data/medications'
 import type { CurriculumLesson } from '../types/clinical'
+import { PixelBook, PixelSparkle, PixelTrophy } from './PixelIcons'
 
 interface LearnViewProps {
   selectedLessonId: string | null
@@ -96,14 +97,19 @@ export function LearnView({
     <div className="space-y-6">
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-[var(--text)]">
-            Guided Nursing Course
-          </h1>
-          <p className="mt-1 text-[15px] text-[var(--text-muted)]">
-            Read lesson by lesson from Australian medication safety through SI blood tests and
-            ward handovers.
-          </p>
+        <div className="flex items-start gap-3.5">
+          <span className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-2xl border-2 border-indigo-200 bg-indigo-50 dark:border-indigo-800 dark:bg-indigo-950/60 sm:inline-flex">
+            <PixelBook size={30} />
+          </span>
+          <div>
+            <h1 className="text-2xl font-extrabold tracking-tight text-[var(--text)]">
+              Guided Nursing Course
+            </h1>
+            <p className="mt-1 text-[15px] text-[var(--text-muted)]">
+              Read lesson by lesson from Australian medication safety through SI blood tests and
+              ward handovers.
+            </p>
+          </div>
         </div>
 
         <div className="clinical-sheet w-full border-t-[3px] border-t-indigo-600 px-4 py-3 dark:border-t-indigo-400 sm:w-64">
@@ -301,11 +307,14 @@ export function LearnView({
                   )}
 
                   {sec.clinicalRule && (
-                    <div className="clinical-callout-indigo text-[15px] leading-relaxed text-[var(--text)]">
-                      <span className="font-semibold text-indigo-700 dark:text-indigo-300">
-                        Bedside Rule:{' '}
-                      </span>
-                      {sec.clinicalRule}
+                    <div className="clinical-callout-indigo flex items-start gap-2.5 text-[15px] leading-relaxed text-[var(--text)]">
+                      <PixelSparkle size={18} className="mt-1" />
+                      <div>
+                        <span className="font-semibold text-indigo-700 dark:text-indigo-300">
+                          Bedside Rule:{' '}
+                        </span>
+                        {sec.clinicalRule}
+                      </div>
                     </div>
                   )}
                 </section>
@@ -469,13 +478,14 @@ export function LearnView({
                 <button
                   type="button"
                   onClick={handleCompleteAndNext}
-                  className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-indigo-700 dark:bg-indigo-400 dark:text-slate-950 dark:hover:bg-indigo-300"
+                  className="inline-flex items-center gap-2 rounded-xl border-b-[3px] border-indigo-800 bg-indigo-600 px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-indigo-700 dark:border-indigo-600 dark:bg-indigo-400 dark:text-slate-950 dark:hover:bg-indigo-300"
                 >
+                  {!nextLesson && <PixelTrophy size={18} />}
                   <span>
                     {nextLesson
                       ? `Complete & Continue (${nextLesson.lessonNumber})`
                       : isDone
-                        ? 'Course Completed'
+                        ? 'Course Completed!'
                         : 'Finish Course'}
                   </span>
                   {nextLesson && <ArrowRight className="h-4 w-4" />}

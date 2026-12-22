@@ -4,45 +4,47 @@
 
 :root {
   color-scheme: light;
-  --bg: #eef2f6;
-  --bg-subtle: #f6f8fb;
+  --bg: #fbf8f3;
+  --bg-dot: #e7dfd2;
+  --bg-subtle: #f5f1e9;
   --surface: #ffffff;
-  --surface-subtle: #f7f9fc;
-  --border: #d8e1ec;
-  --border-strong: #b7c5d6;
+  --surface-subtle: #faf7f2;
+  --border: #e5ddd0;
+  --border-strong: #cfc4b3;
   --primary: #0f766e;
   --primary-hover: #0d5f59;
-  --primary-soft: #eefbf8;
-  --primary-border: #99e2d8;
-  --accent: #be123c;
+  --primary-soft: #ecfdf5;
+  --primary-border: #a7f3d0;
+  --accent: #e11d48;
   --accent-soft: #fff1f2;
   --accent-border: #fecdd3;
   --warn: #b45309;
   --warn-soft: #fffbeb;
   --warn-border: #fde68a;
-  --text: #0f172a;
-  --text-muted: #334155;
+  --text: #1e293b;
+  --text-muted: #475569;
   --text-subtle: #64748b;
   --ring: #0f766e;
 }
 
 .dark {
   color-scheme: dark;
-  --bg: #0f172a;
-  --bg-subtle: #111c30;
-  --surface: #1e293b;
-  --surface-subtle: #162032;
-  --border: #334155;
-  --border-strong: #475569;
+  --bg: #131826;
+  --bg-dot: #232b40;
+  --bg-subtle: #1a2133;
+  --surface: #1e2639;
+  --surface-subtle: #192031;
+  --border: #313c54;
+  --border-strong: #475676;
   --primary: #2dd4bf;
   --primary-hover: #14b8a6;
   --primary-soft: rgba(20, 184, 166, 0.14);
   --primary-border: rgba(45, 212, 191, 0.35);
   --accent: #fb7185;
-  --accent-soft: rgba(225, 29, 72, 0.14);
+  --accent-soft: rgba(225, 29, 72, 0.16);
   --accent-border: rgba(251, 113, 133, 0.35);
   --warn: #fbbf24;
-  --warn-soft: rgba(245, 158, 11, 0.14);
+  --warn-soft: rgba(245, 158, 11, 0.16);
   --warn-border: rgba(251, 191, 36, 0.35);
   --text: #f8fafc;
   --text-muted: #cbd5e1;
@@ -59,12 +61,21 @@ body {
   margin: 0;
   padding: 0;
   background-color: var(--bg);
+  background-image: radial-gradient(var(--bg-dot) 1.25px, transparent 1.25px);
+  background-size: 22px 22px;
   color: var(--text);
   font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 16px;
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+h1,
+h2,
+h3,
+.font-display {
+  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
 }
 
 .font-mono-data {
@@ -100,59 +111,85 @@ body {
   background: rgba(100, 116, 139, 0.62);
 }
 
+/* Warm cozy tactile card with playful crisp bottom shelf */
 .clinical-sheet {
   background-color: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+  border: 1.5px solid var(--border);
+  border-radius: 16px;
+  box-shadow: 0 3px 0 rgba(30, 41, 59, 0.055);
+}
+
+.cozy-tile {
+  background-color: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 18px;
+  box-shadow: 0 4px 0 rgba(30, 41, 59, 0.065);
+  transition: border-color 140ms ease, box-shadow 140ms ease, background-color 140ms ease;
+}
+
+.cozy-tile:hover {
+  box-shadow: 0 5px 0 rgba(30, 41, 59, 0.1);
 }
 
 .clinical-callout-teal {
-  border-left: 3px solid var(--primary);
+  border: 1.5px solid var(--primary-border);
+  border-left-width: 4px;
+  border-left-color: var(--primary);
   background-color: var(--primary-soft);
   padding: 1rem 1.125rem;
-  border-radius: 0 8px 8px 0;
+  border-radius: 12px;
 }
 
 .clinical-callout-indigo {
-  border-left: 3px solid #4f46e5;
+  border: 1.5px solid #c7d2fe;
+  border-left-width: 4px;
+  border-left-color: #4f46e5;
   background-color: #eef2ff;
   padding: 1rem 1.125rem;
-  border-radius: 0 8px 8px 0;
+  border-radius: 12px;
 }
 
 .dark .clinical-callout-indigo {
+  border-color: rgba(129, 140, 248, 0.35);
   border-left-color: #818cf8;
   background-color: rgba(79, 70, 229, 0.16);
 }
 
 .clinical-callout-sky {
-  border-left: 3px solid #0284c7;
+  border: 1.5px solid #bae6fd;
+  border-left-width: 4px;
+  border-left-color: #0284c7;
   background-color: #f0f9ff;
   padding: 1rem 1.125rem;
-  border-radius: 0 8px 8px 0;
+  border-radius: 12px;
 }
 
 .dark .clinical-callout-sky {
+  border-color: rgba(56, 189, 248, 0.35);
   border-left-color: #38bdf8;
   background-color: rgba(2, 132, 199, 0.16);
 }
 
 .clinical-callout-amber {
-  border-left: 3px solid #d97706;
+  border: 1.5px solid #fde68a;
+  border-left-width: 4px;
+  border-left-color: #d97706;
   background-color: #fffbeb;
   padding: 1rem 1.125rem;
-  border-radius: 0 8px 8px 0;
+  border-radius: 12px;
 }
 
 .dark .clinical-callout-amber {
+  border-color: rgba(251, 191, 36, 0.35);
   border-left-color: #fbbf24;
   background-color: rgba(217, 119, 6, 0.16);
 }
 
 .clinical-callout-red {
-  border-left: 3px solid var(--accent);
+  border: 1.5px solid var(--accent-border);
+  border-left-width: 4px;
+  border-left-color: var(--accent);
   background-color: var(--accent-soft);
   padding: 1rem 1.125rem;
-  border-radius: 0 8px 8px 0;
+  border-radius: 12px;
 }

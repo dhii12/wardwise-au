@@ -24,6 +24,14 @@ import type {
 } from '../types/clinical'
 import { SETTING_LABELS } from '../types/clinical'
 import { SETTING_ACTIVE_TAB_CLASSES, SETTING_BADGE_CLASSES } from '../utils/themeTones'
+import {
+  PixelBrain,
+  PixelPill,
+  PixelSiren,
+  PixelSparkle,
+  PixelSpine,
+  PixelStethoscope,
+} from './PixelIcons'
 import { StudyControls } from './StudyControls'
 
 interface MedicationsViewProps {
@@ -206,14 +214,19 @@ export function MedicationsView({
     <div className="space-y-6">
       {/* Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-[var(--text)]">
-            Medications Guide
-          </h1>
-          <p className="mt-1 text-[15px] text-[var(--text-muted)]">
-            {allMedications.length} Australian hospital drugs with eMIMS brands, pre-administration
-            checks, red flags, and deeper pharmacology.
-          </p>
+        <div className="flex items-start gap-3.5">
+          <span className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-2xl border-2 border-teal-200 bg-teal-50 dark:border-teal-800 dark:bg-teal-950/60 sm:inline-flex">
+            <PixelPill size={30} />
+          </span>
+          <div>
+            <h1 className="text-2xl font-extrabold tracking-tight text-[var(--text)]">
+              Medications Guide
+            </h1>
+            <p className="mt-1 text-[15px] text-[var(--text-muted)]">
+              {allMedications.length} Australian hospital drugs with eMIMS brands, pre-administration
+              checks, red flags, and deeper pharmacology.
+            </p>
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -542,11 +555,16 @@ export function MedicationsView({
                 key={setting}
                 type="button"
                 onClick={() => setSettingFilter(setting)}
-                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+                className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition-colors ${
                   active ? activeCls : idleCls
                 }`}
               >
-                {setting === 'all' ? 'All Settings' : SETTING_LABELS[setting]}
+                {setting === 'med-surg' && <PixelStethoscope size={15} />}
+                {setting === 'neuro' && <PixelBrain size={15} />}
+                {setting === 'spinal' && <PixelSpine size={15} />}
+                {setting === 'acute-icu' && <PixelSiren size={15} />}
+                {setting === 'clinical-mh' && <PixelSparkle size={14} />}
+                <span>{setting === 'all' ? 'All Settings' : SETTING_LABELS[setting]}</span>
               </button>
             )
           })}
@@ -918,8 +936,9 @@ export function MedicationsView({
 
                   <section className="py-6">
                     <div className="clinical-callout-red">
-                      <h3 className="text-base font-semibold text-[var(--accent)]">
-                        Red-Flag Adverse Effects (Hold / Escalate)
+                      <h3 className="flex items-center gap-2 text-base font-bold text-[var(--accent)]">
+                        <PixelSiren size={18} />
+                        <span>Red-Flag Adverse Effects (Hold / Escalate)</span>
                       </h3>
                       <ul className="mt-2.5 list-disc space-y-2 pl-5 text-[15px] leading-relaxed text-[var(--text)]">
                         {activeMed.redFlagAdverseEffects.map((rf, idx) => (

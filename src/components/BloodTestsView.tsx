@@ -18,6 +18,7 @@ import { BLOOD_TESTS } from '../data/labs'
 import type { BloodTest, LabPanelCategory, MasteryStatus, Medication } from '../types/clinical'
 import { LAB_PANEL_LABELS } from '../types/clinical'
 import { PANEL_ACTIVE_TAB_CLASSES, PANEL_BADGE_CLASSES } from '../utils/themeTones'
+import { PixelTestTube, PixelWarning } from './PixelIcons'
 import { StudyControls } from './StudyControls'
 
 interface BloodTestsViewProps {
@@ -106,8 +107,9 @@ function ReferenceRangeBar({ test }: { test: BloodTest }) {
       </div>
 
       {test.criticalNote && (
-        <div className="clinical-callout-red mt-2 text-sm font-medium text-[var(--accent)]">
-          Critical threshold: {test.criticalNote}
+        <div className="clinical-callout-red mt-2 flex items-start gap-2 text-sm font-medium text-[var(--accent)]">
+          <PixelWarning size={18} className="mt-0.5" />
+          <span>Critical threshold: {test.criticalNote}</span>
         </div>
       )}
     </div>
@@ -177,14 +179,19 @@ export function BloodTestsView({
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-[var(--text)]">
-          Blood Tests &amp; Bedside Interpretation
-        </h1>
-        <p className="mt-1 text-[15px] text-[var(--text-muted)]">
-          {BLOOD_TESTS.length} Australian SI blood tests — what each result means and exactly how
-          patient care changes when levels are high or low.
-        </p>
+      <div className="flex items-start gap-3.5">
+        <span className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-2xl border-2 border-rose-200 bg-rose-50 dark:border-rose-800 dark:bg-rose-950/60 sm:inline-flex">
+          <PixelTestTube size={30} />
+        </span>
+        <div>
+          <h1 className="text-2xl font-extrabold tracking-tight text-[var(--text)]">
+            Blood Tests &amp; Bedside Interpretation
+          </h1>
+          <p className="mt-1 text-[15px] text-[var(--text-muted)]">
+            {BLOOD_TESTS.length} Australian SI blood tests — what each result means and exactly how
+            patient care changes when levels are high or low.
+          </p>
+        </div>
       </div>
 
       {/* Search & Panel Filter Sheet */}

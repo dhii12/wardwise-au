@@ -1,19 +1,19 @@
 import type { ReactNode } from 'react'
-import {
-  ArrowLeft,
-  BookA,
-  Bookmark,
-  BookOpen,
-  ClipboardCheck,
-  FlaskConical,
-  Home,
-  Moon,
-  Pill,
-  Search,
-  Sun,
-} from 'lucide-react'
+import { ArrowLeft, Search } from 'lucide-react'
 import type { AppSection } from '../types/clinical'
 import { SECTION_TONES } from '../utils/themeTones'
+import {
+  PixelBook,
+  PixelBookmarkStar,
+  PixelClipboard,
+  PixelHome,
+  PixelMoon,
+  PixelNurseHeart,
+  PixelPill,
+  PixelSpeechBubble,
+  PixelSun,
+  PixelTestTube,
+} from './PixelIcons'
 
 interface AppShellProps {
   activeSection: AppSection
@@ -28,26 +28,45 @@ interface NavItem {
   id: AppSection
   label: string
   shortLabel: string
-  icon: typeof Home
+  renderIcon: (size: number) => ReactNode
 }
 
 const DESKTOP_NAV: NavItem[] = [
-  { id: 'home', label: 'Home', shortLabel: 'Home', icon: Home },
-  { id: 'learn', label: 'Learn', shortLabel: 'Learn', icon: BookOpen },
-  { id: 'medications', label: 'Medications', shortLabel: 'Meds', icon: Pill },
-  { id: 'labs', label: 'Blood Tests', shortLabel: 'Labs', icon: FlaskConical },
-  { id: 'quiz', label: 'Lab Quiz', shortLabel: 'Quiz', icon: ClipboardCheck },
-  { id: 'abbreviations', label: 'Abbreviations', shortLabel: 'Abbr', icon: BookA },
-  { id: 'study-hub', label: 'Saved', shortLabel: 'Saved', icon: Bookmark },
+  { id: 'home', label: 'Home', shortLabel: 'Home', renderIcon: (s) => <PixelHome size={s} /> },
+  { id: 'learn', label: 'Learn', shortLabel: 'Learn', renderIcon: (s) => <PixelBook size={s} /> },
+  {
+    id: 'medications',
+    label: 'Meds',
+    shortLabel: 'Meds',
+    renderIcon: (s) => <PixelPill size={s} />,
+  },
+  {
+    id: 'labs',
+    label: 'Blood Tests',
+    shortLabel: 'Labs',
+    renderIcon: (s) => <PixelTestTube size={s} />,
+  },
+  {
+    id: 'quiz',
+    label: 'Lab Quiz',
+    shortLabel: 'Quiz',
+    renderIcon: (s) => <PixelClipboard size={s} />,
+  },
+  {
+    id: 'abbreviations',
+    label: 'Abbr',
+    shortLabel: 'Abbr',
+    renderIcon: (s) => <PixelSpeechBubble size={s} />,
+  },
+  {
+    id: 'study-hub',
+    label: 'Saved',
+    shortLabel: 'Saved',
+    renderIcon: (s) => <PixelBookmarkStar size={s} />,
+  },
 ]
 
-const MOBILE_NAV: NavItem[] = [
-  { id: 'home', label: 'Home', shortLabel: 'Home', icon: Home },
-  { id: 'learn', label: 'Learn', shortLabel: 'Learn', icon: BookOpen },
-  { id: 'medications', label: 'Medications', shortLabel: 'Meds', icon: Pill },
-  { id: 'labs', label: 'Blood Tests', shortLabel: 'Labs', icon: FlaskConical },
-  { id: 'quiz', label: 'Lab Quiz', shortLabel: 'Quiz', icon: ClipboardCheck },
-]
+const MOBILE_NAV: NavItem[] = DESKTOP_NAV.slice(0, 5)
 
 export function AppShell({
   activeSection,
@@ -60,17 +79,17 @@ export function AppShell({
   const activeTone = SECTION_TONES[activeSection]
 
   return (
-    <div className="flex min-h-screen flex-col bg-[var(--bg)] text-[var(--text)]">
-      {/* Crisp White Top Bar with subtle active section accent strip */}
-      <header className="sticky top-0 z-30 border-b border-[var(--border)] bg-[var(--surface)] shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
-        <div className="mx-auto flex h-15 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
-          {/* Left: Brand / Home Link */}
+    <div className="flex min-h-screen flex-col text-[var(--text)]">
+      {/* Warm Cozy Top Bar */}
+      <header className="sticky top-0 z-30 border-b-[1.5px] border-[var(--border)] bg-[var(--surface)]/95 backdrop-blur-sm">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
+          {/* Left: Mascot Brand / Mobile Back */}
           <div className="flex shrink-0 items-center gap-2.5">
             {activeSection !== 'home' && (
               <button
                 type="button"
                 onClick={() => onChangeSection('home')}
-                className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1.5 text-xs font-medium text-[var(--text)] transition-colors hover:bg-[var(--bg-subtle)] lg:hidden"
+                className="inline-flex items-center gap-1 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1.5 text-xs font-semibold text-[var(--text)] hover:bg-[var(--bg-subtle)] lg:hidden"
               >
                 <ArrowLeft className="h-3.5 w-3.5" />
                 <span>Home</span>
@@ -83,24 +102,23 @@ export function AppShell({
               className="flex items-center gap-2.5 text-left"
               aria-label="Go to WardWise AU Home"
             >
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-900 font-mono-data text-base font-bold text-teal-300 dark:bg-teal-500 dark:text-slate-950">
-                +
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-rose-200 bg-rose-50 dark:border-rose-800/60 dark:bg-rose-950/50">
+                <PixelNurseHeart size={28} />
               </span>
               <span className="leading-tight">
-                <span className="block text-[15px] font-semibold tracking-tight text-[var(--text)]">
+                <span className="font-display block text-[16px] font-bold tracking-tight text-[var(--text)]">
                   WardWise AU
                 </span>
                 <span className={`hidden text-[11px] font-semibold sm:block ${activeTone.text}`}>
-                  Australian Nursing Guide
+                  Cozy Nursing Study Hub
                 </span>
               </span>
             </button>
           </div>
 
-          {/* Center: Section-Toned Desktop Navigation */}
+          {/* Center: Pixel-Icon Desktop Nav */}
           <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary navigation">
             {DESKTOP_NAV.map((item) => {
-              const Icon = item.icon
               const isActive = activeSection === item.id
               const tone = SECTION_TONES[item.id]
               return (
@@ -109,38 +127,38 @@ export function AppShell({
                   type="button"
                   onClick={() => onChangeSection(item.id)}
                   aria-current={isActive ? 'page' : undefined}
-                  className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-[13.5px] font-medium transition-colors ${
+                  className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-[13.5px] font-semibold transition-colors ${
                     isActive
-                      ? `${tone.navActive} font-semibold`
+                      ? `${tone.navActive}`
                       : 'text-[var(--text-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text)]'
                   }`}
                 >
-                  <Icon className="h-4 w-4 shrink-0" />
+                  {item.renderIcon(18)}
                   <span>{item.label}</span>
                 </button>
               )
             })}
           </nav>
 
-          {/* Right: Quick Search & Night Shift Toggle */}
+          {/* Right: Search & Day/Night Pixel Toggle */}
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={() => onChangeSection('abbreviations')}
-              className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-medium lg:hidden ${
+              className={`inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs font-semibold lg:hidden ${
                 activeSection === 'abbreviations'
                   ? SECTION_TONES.abbreviations.badge
                   : 'border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)]'
               }`}
             >
-              <BookA className="h-3.5 w-3.5" />
+              <PixelSpeechBubble size={16} />
               <span>Abbr</span>
             </button>
 
             <button
               type="button"
               onClick={onOpenSearch}
-              className="inline-flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--bg-subtle)] px-3 py-1.5 text-xs font-medium text-[var(--text-muted)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text)]"
+              className="inline-flex items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--bg-subtle)] px-3 py-2 text-xs font-semibold text-[var(--text-muted)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text)]"
               aria-label="Open quick search"
             >
               <Search className="h-3.5 w-3.5" />
@@ -150,11 +168,11 @@ export function AppShell({
             <button
               type="button"
               onClick={onToggleTheme}
-              className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-2 text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--text)]"
-              title={theme === 'dark' ? 'Switch to light theme' : 'Switch to night shift dark theme'}
+              className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface)] transition-colors hover:bg-[var(--bg-subtle)]"
+              title={theme === 'dark' ? 'Switch to cozy day mode' : 'Switch to night shift mode'}
               aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
             >
-              {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+              {theme === 'dark' ? <PixelSun size={20} /> : <PixelMoon size={20} />}
             </button>
           </div>
         </div>
@@ -165,12 +183,12 @@ export function AppShell({
         {children}
       </main>
 
-      {/* Slim Footer */}
-      <footer className="hidden border-t border-[var(--border)] bg-[var(--surface)] px-6 py-2.5 text-xs text-[var(--text-subtle)] lg:block">
+      {/* Slim Friendly Footer */}
+      <footer className="hidden border-t border-[var(--border)] bg-[var(--surface)]/90 px-6 py-2.5 text-xs text-[var(--text-subtle)] lg:block">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4">
           <span>
             <strong className="font-semibold text-[var(--text-muted)]">
-              Educational reference only.
+              Educational study companion only.
             </strong>{' '}
             Always verify doses and protocols against eMIMS, AMH, AIDH, and local hospital policy.
           </span>
@@ -178,14 +196,13 @@ export function AppShell({
         </div>
       </footer>
 
-      {/* Mobile Bottom Tab Bar with Section Tones */}
+      {/* Mobile Bottom Tab Bar with Pixel Art Icons */}
       <nav
-        className="safe-pb fixed inset-x-0 bottom-0 z-30 border-t border-[var(--border)] bg-[var(--surface)] lg:hidden"
+        className="safe-pb fixed inset-x-0 bottom-0 z-30 border-t-[1.5px] border-[var(--border)] bg-[var(--surface)] lg:hidden"
         aria-label="Mobile navigation"
       >
         <div className="grid grid-cols-5">
           {MOBILE_NAV.map((item) => {
-            const Icon = item.icon
             const isActive = activeSection === item.id
             const tone = SECTION_TONES[item.id]
             return (
@@ -193,12 +210,12 @@ export function AppShell({
                 key={item.id}
                 type="button"
                 onClick={() => onChangeSection(item.id)}
-                className={`flex flex-col items-center justify-center gap-1 py-2.5 text-[11px] font-medium transition-colors ${
-                  isActive ? `${tone.mobileActive} font-semibold` : 'text-[var(--text-subtle)]'
+                className={`flex flex-col items-center justify-center gap-1 py-2 text-[11px] font-semibold transition-colors ${
+                  isActive ? tone.mobileActive : 'text-[var(--text-subtle)]'
                 }`}
                 aria-current={isActive ? 'page' : undefined}
               >
-                <Icon className="h-4 w-4" />
+                {item.renderIcon(20)}
                 <span>{item.shortLabel}</span>
               </button>
             )

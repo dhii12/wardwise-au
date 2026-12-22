@@ -25,6 +25,7 @@ import type {
   UserStudyState,
 } from '../types/clinical'
 import { SETTING_LABELS } from '../types/clinical'
+import { PixelBookmarkStar } from './PixelIcons'
 
 interface StudyHubViewProps {
   state: UserStudyState
@@ -135,14 +136,19 @@ export function StudyHubView({
 
   return (
     <div className="space-y-6">
-      <div className="border-b border-[var(--border)] pb-4">
-        <h1 className="text-xl font-semibold tracking-tight text-[var(--text)] sm:text-2xl">
-          Notes, Saved Items &amp; Offline Backup
-        </h1>
-        <p className="mt-1 text-sm text-[var(--text-muted)]">
-          Stored privately on this device. Export a JSON backup anytime to transfer bookmarks,
-          custom medications, and abbreviations between devices.
-        </p>
+      <div className="flex items-start gap-3.5 border-b border-[var(--border)] pb-4">
+        <span className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-2xl border-2 border-sky-200 bg-sky-50 dark:border-sky-800 dark:bg-sky-950/60 sm:inline-flex">
+          <PixelBookmarkStar size={30} />
+        </span>
+        <div>
+          <h1 className="text-2xl font-extrabold tracking-tight text-[var(--text)]">
+            My Saved Notes &amp; Offline Backup
+          </h1>
+          <p className="mt-1 text-[15px] text-[var(--text-muted)]">
+            Stored privately on this device. Export a JSON backup anytime to transfer bookmarks,
+            custom medications, and abbreviations between devices.
+          </p>
+        </div>
       </div>
 
       {/* Progress & Review Two-Column */}

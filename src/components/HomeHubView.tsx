@@ -1,17 +1,5 @@
 import { useMemo, useState } from 'react'
-import {
-  AlertTriangle,
-  ArrowRight,
-  BookA,
-  Bookmark,
-  BookOpen,
-  ClipboardCheck,
-  FlaskConical,
-  Pill,
-  Plus,
-  Search,
-  X,
-} from 'lucide-react'
+import { ArrowRight, Plus, Search, X } from 'lucide-react'
 import { CURRICULUM_LESSONS } from '../data/curriculum'
 import { LAB_QUIZ_CASES } from '../data/labQuizCases'
 import { BLOOD_TESTS } from '../data/labs'
@@ -22,6 +10,18 @@ import type {
   UserStudyState,
 } from '../types/clinical'
 import { SECTION_TONES } from '../utils/themeTones'
+import {
+  PixelBook,
+  PixelBookmarkStar,
+  PixelClipboard,
+  PixelNurseHeart,
+  PixelPill,
+  PixelSparkle,
+  PixelSpeechBubble,
+  PixelTestTube,
+  PixelTrophy,
+  PixelWarning,
+} from './PixelIcons'
 
 interface HomeHubViewProps {
   state: UserStudyState
@@ -137,16 +137,36 @@ export function HomeHubView({
 
   return (
     <div className="mx-auto max-w-5xl space-y-7">
-      {/* Toned Welcome & Search Header Sheet */}
-      <section className="rounded-xl border border-slate-200/90 bg-slate-50/90 p-5 shadow-xs dark:border-slate-700/80 dark:bg-slate-800/70 sm:p-7">
-        <div className="max-w-2xl">
-          <h1 className="text-2xl font-semibold tracking-tight text-[var(--text)] sm:text-3xl">
-            What would you like to study or look up?
-          </h1>
-          <p className="mt-1.5 text-[15px] text-[var(--text-muted)]">
-            Australian nursing clinical reference for hospital medications, SI blood tests,
-            bedside cases, and ward abbreviations.
-          </p>
+      {/* Cozy Mascot Greeting & Instant Search */}
+      <section className="cozy-tile border-amber-200/80 bg-amber-50/45 p-5 dark:border-slate-700 dark:bg-slate-800/75 sm:p-7">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-3.5">
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border-2 border-rose-200 bg-white shadow-xs dark:border-rose-800/70 dark:bg-slate-900">
+              <PixelNurseHeart size={40} />
+            </div>
+            <div>
+              <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-amber-700 dark:text-amber-300">
+                <PixelSparkle size={14} />
+                <span>Welcome back to WardWise AU</span>
+              </div>
+              <h1 className="mt-0.5 text-2xl font-extrabold tracking-tight text-[var(--text)] sm:text-3xl">
+                What would you like to explore today?
+              </h1>
+              <p className="mt-1 text-[15px] text-[var(--text-muted)]">
+                Your cozy Australian nursing handbook for ward meds, SI blood tests, lab cases &amp;
+                shorthand.
+              </p>
+            </div>
+          </div>
+
+          {(lessonsDone > 0 || casesDone > 0) && (
+            <div className="inline-flex shrink-0 items-center gap-2 self-start rounded-xl border border-amber-200 bg-white px-3.5 py-2 text-xs font-semibold text-amber-800 dark:border-amber-800/60 dark:bg-slate-900 dark:text-amber-300 sm:self-center">
+              <PixelTrophy size={20} />
+              <span>
+                {lessonsDone} lessons · {casesDone} cases done
+              </span>
+            </div>
+          )}
         </div>
 
         {/* Instant Search */}
@@ -156,14 +176,14 @@ export function HomeHubView({
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search any drug or eMIMS brand (Lasix, Clexane, Keppra), blood test (K+, INR), or abbreviation..."
-            className="w-full rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] py-3.5 pl-12 pr-10 text-[15px] text-[var(--text)] shadow-xs placeholder:text-[var(--text-subtle)] focus:border-[var(--primary)] focus:outline-none"
+            placeholder="Quick lookup: try Lasix, Clexane, Keppra, Potassium, INR, NBM, #NOF..."
+            className="w-full rounded-xl border-2 border-[var(--border)] bg-[var(--surface)] py-3.5 pl-12 pr-10 text-[15px] text-[var(--text)] placeholder:text-[var(--text-subtle)] focus:border-teal-600 focus:outline-none"
           />
           {query && (
             <button
               type="button"
               onClick={() => setQuery('')}
-              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1 text-[var(--text-subtle)] hover:text-[var(--text)]"
+              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1 text-[var(--text-subtle)] hover:text-[var(--text)]"
               aria-label="Clear search"
             >
               <X className="h-4 w-4" />
@@ -171,10 +191,10 @@ export function HomeHubView({
           )}
 
           {query.trim().length > 0 && (
-            <div className="absolute inset-x-0 top-full z-20 mt-2 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-lg">
+            <div className="absolute inset-x-0 top-full z-20 mt-2 overflow-hidden rounded-2xl border-2 border-[var(--border)] bg-[var(--surface)] shadow-lg">
               {instantHits.length === 0 ? (
                 <div className="px-4 py-5 text-sm text-[var(--text-muted)]">
-                  No direct matches for "{query}". You can add custom drugs or terms with Quick Add.
+                  No direct matches for "{query}". You can add custom drugs or terms with Quick Add!
                 </div>
               ) : (
                 <div className="divide-y divide-[var(--border)]">
@@ -192,14 +212,20 @@ export function HomeHubView({
                       }}
                       className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-[var(--bg-subtle)]"
                     >
-                      <div className="min-w-0">
-                        <div className="truncate text-sm font-semibold text-[var(--text)]">
-                          {hit.title}
+                      <div className="flex min-w-0 items-center gap-3">
+                        {hit.type === 'med' && <PixelPill size={20} />}
+                        {hit.type === 'lab' && <PixelTestTube size={20} />}
+                        {hit.type === 'abbr' && <PixelSpeechBubble size={20} />}
+                        {hit.type === 'case' && <PixelClipboard size={20} />}
+                        <div className="min-w-0">
+                          <div className="truncate text-sm font-semibold text-[var(--text)]">
+                            {hit.title}
+                          </div>
+                          <div className="truncate text-xs text-[var(--text-muted)]">{hit.meta}</div>
                         </div>
-                        <div className="truncate text-xs text-[var(--text-muted)]">{hit.meta}</div>
                       </div>
                       <span
-                        className={`shrink-0 rounded-md border px-2 py-0.5 text-[11px] font-semibold ${hit.badgeClass}`}
+                        className={`shrink-0 rounded-lg border px-2 py-0.5 text-[11px] font-semibold ${hit.badgeClass}`}
                       >
                         {hit.badge}
                       </span>
@@ -212,46 +238,50 @@ export function HomeHubView({
         </div>
       </section>
 
-      {/* Guided Start-to-Finish Course — Deep Indigo Identity */}
+      {/* Guided Start-to-Finish Course — Cozy Indigo Banner */}
       <section aria-label="Guided course">
-        <div className="clinical-sheet overflow-hidden border-t-[3px] border-t-indigo-600 dark:border-t-indigo-400">
+        <div className="cozy-tile overflow-hidden border-indigo-200 dark:border-indigo-800/70">
           <div className="flex flex-col justify-between gap-5 p-6 sm:flex-row sm:items-center">
-            <div className="space-y-2">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-md border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 text-xs font-semibold text-indigo-800 dark:border-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300">
-                  <BookOpen className="h-3.5 w-3.5" />
-                  <span>Guided Nursing Course</span>
-                </span>
-                <span className="font-mono-data text-xs font-medium text-[var(--text-subtle)]">
-                  {lessonsDone}/{CURRICULUM_LESSONS.length} lessons completed ({lessonsPct}%)
-                </span>
+            <div className="flex items-start gap-4">
+              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border-2 border-indigo-200 bg-indigo-50 dark:border-indigo-800 dark:bg-indigo-950/60">
+                <PixelBook size={36} />
               </div>
-              <h2 className="text-lg font-semibold text-[var(--text)]">
-                {lessonsDone === 0
-                  ? 'Learn Everything Step by Step (12 Lessons)'
-                  : lessonsDone === CURRICULUM_LESSONS.length
-                    ? 'Course Complete — Revisit Any Module'
-                    : `Continue Lesson ${nextLesson.lessonNumber}: ${nextLesson.title}`}
-              </h2>
-              <p className="max-w-2xl text-sm leading-relaxed text-[var(--text-muted)]">
-                Structured teaching from Australian medication charts &amp; APINCH rules through
-                Med-Surg, Neuro, Spinal, SI blood tests, and ward handover fluency.
-              </p>
+              <div className="space-y-1.5">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 text-xs font-bold text-indigo-700 dark:border-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300">
+                    Start-to-Finish Learning Path
+                  </span>
+                  <span className="font-mono-data text-xs font-semibold text-[var(--text-subtle)]">
+                    {lessonsDone}/{CURRICULUM_LESSONS.length} lessons ({lessonsPct}%)
+                  </span>
+                </div>
+                <h2 className="text-lg font-bold text-[var(--text)]">
+                  {lessonsDone === 0
+                    ? 'Learn Everything Step by Step'
+                    : lessonsDone === CURRICULUM_LESSONS.length
+                      ? 'Course Complete — Revisit Any Lesson!'
+                      : `Continue Lesson ${nextLesson.lessonNumber}: ${nextLesson.title}`}
+                </h2>
+                <p className="max-w-xl text-sm leading-relaxed text-[var(--text-muted)]">
+                  Bite-sized guided lessons covering AU med charts, APINCH safety, specialty drugs,
+                  SI blood tests, and real ward handovers.
+                </p>
+              </div>
             </div>
 
             <button
               type="button"
               onClick={() => onSelectLesson(nextLesson.id)}
-              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-indigo-600 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-indigo-700 dark:bg-indigo-400 dark:text-slate-950 dark:hover:bg-indigo-300"
+              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border-b-[3px] border-indigo-800 bg-indigo-600 px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-indigo-700 dark:border-indigo-600 dark:bg-indigo-400 dark:text-slate-950"
             >
               <span>{lessonsDone === 0 ? 'Start Lesson 1.1' : 'Open Course'}</span>
               <ArrowRight className="h-4 w-4" />
             </button>
           </div>
           {lessonsDone > 0 && (
-            <div className="h-1.5 w-full bg-indigo-100 dark:bg-indigo-950">
+            <div className="h-2 w-full bg-indigo-100 dark:bg-indigo-950">
               <div
-                className="h-full bg-indigo-600 dark:bg-indigo-400"
+                className="h-full bg-indigo-500 transition-all dark:bg-indigo-400"
                 style={{ width: `${lessonsPct}%` }}
               />
             </div>
@@ -259,163 +289,166 @@ export function HomeHubView({
         </div>
       </section>
 
-      {/* Four Distinct Colour-Coded Core Destinations */}
+      {/* Four Playful Pixel-Icon Destination Tiles */}
       <section aria-label="Core sections" className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        {/* Medications — Clinical Teal */}
+        {/* Medications — Mint Teal */}
         <button
           type="button"
           onClick={() => onNavigateSection('medications')}
-          className="clinical-sheet group flex flex-col justify-between border-t-[3px] border-t-teal-600 p-5 text-left transition-colors hover:border-teal-500 dark:border-t-teal-400"
+          className="cozy-tile group flex flex-col justify-between border-teal-200/90 p-5 text-left hover:border-teal-400 dark:border-teal-800/70"
         >
           <div>
             <div className="flex items-center justify-between">
-              <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-teal-50 text-teal-700 dark:bg-teal-950/60 dark:text-teal-300">
-                <Pill className="h-5 w-5" />
+              <span className="inline-flex h-13 w-13 items-center justify-center rounded-2xl border-2 border-teal-200 bg-teal-50 dark:border-teal-800 dark:bg-teal-950/60">
+                <PixelPill size={34} />
               </span>
-              <span className="rounded-md border border-teal-200 bg-teal-50 px-2 py-0.5 font-mono-data text-xs font-semibold text-teal-800 dark:border-teal-800 dark:bg-teal-950/60 dark:text-teal-300">
+              <span className="rounded-lg border border-teal-200 bg-teal-50 px-2.5 py-1 font-mono-data text-xs font-bold text-teal-800 dark:border-teal-800 dark:bg-teal-950/60 dark:text-teal-300">
                 {allMedications.length} drugs
               </span>
             </div>
-            <h2 className="mt-4 text-base font-semibold text-[var(--text)] group-hover:text-teal-700 dark:group-hover:text-teal-400">
+            <h2 className="mt-4 text-lg font-bold text-[var(--text)] group-hover:text-teal-700 dark:group-hover:text-teal-400">
               Medications Guide
             </h2>
             <p className="mt-1 text-sm leading-relaxed text-[var(--text-muted)]">
-              Common &amp; specialty ward drugs with eMIMS brands, pre-administration checks, red
-              flags, antidotes, and Quick Add.
+              Common &amp; specialty ward meds with eMIMS brands, pre-admin checks, red flags,
+              antidotes &amp; Quick Add.
             </p>
           </div>
-          <div className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-teal-700 dark:text-teal-400">
+          <div className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-teal-700 dark:text-teal-400">
             <span>Browse Medications</span>
             <ArrowRight className="h-4 w-4" />
           </div>
         </button>
 
-        {/* Blood Tests — Deep Rose / Crimson */}
+        {/* Blood Tests — Berry Rose */}
         <button
           type="button"
           onClick={() => onNavigateSection('labs')}
-          className="clinical-sheet group flex flex-col justify-between border-t-[3px] border-t-rose-600 p-5 text-left transition-colors hover:border-rose-500 dark:border-t-rose-400"
+          className="cozy-tile group flex flex-col justify-between border-rose-200/90 p-5 text-left hover:border-rose-400 dark:border-rose-800/70"
         >
           <div>
             <div className="flex items-center justify-between">
-              <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300">
-                <FlaskConical className="h-5 w-5" />
+              <span className="inline-flex h-13 w-13 items-center justify-center rounded-2xl border-2 border-rose-200 bg-rose-50 dark:border-rose-800 dark:bg-rose-950/60">
+                <PixelTestTube size={34} />
               </span>
-              <span className="rounded-md border border-rose-200 bg-rose-50 px-2 py-0.5 font-mono-data text-xs font-semibold text-rose-800 dark:border-rose-800 dark:bg-rose-950/60 dark:text-rose-300">
+              <span className="rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1 font-mono-data text-xs font-bold text-rose-800 dark:border-rose-800 dark:bg-rose-950/60 dark:text-rose-300">
                 {BLOOD_TESTS.length} SI tests
               </span>
             </div>
-            <h2 className="mt-4 text-base font-semibold text-[var(--text)] group-hover:text-rose-700 dark:group-hover:text-rose-400">
+            <h2 className="mt-4 text-lg font-bold text-[var(--text)] group-hover:text-rose-700 dark:group-hover:text-rose-400">
               Blood Tests &amp; SI Ranges
             </h2>
             <p className="mt-1 text-sm leading-relaxed text-[var(--text-muted)]">
-              UEC, FBC, LFTs, Coags, Sepsis, CMP &amp; ABG/VBG — what High vs Low means and how
-              patient management changes.
+              UEC, FBC, LFTs, Coags, Sepsis, CMP &amp; ABG/VBG — what High vs Low actually means for
+              patient care.
             </p>
           </div>
-          <div className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-rose-700 dark:text-rose-400">
+          <div className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-rose-700 dark:text-rose-400">
             <span>Explore Blood Tests</span>
             <ArrowRight className="h-4 w-4" />
           </div>
         </button>
 
-        {/* Lab Case Quizzes — Warm Amber */}
+        {/* Lab Case Quizzes — Honey Amber */}
         <button
           type="button"
           onClick={() => onNavigateSection('quiz')}
-          className="clinical-sheet group flex flex-col justify-between border-t-[3px] border-t-amber-500 p-5 text-left transition-colors hover:border-amber-500 dark:border-t-amber-400"
+          className="cozy-tile group flex flex-col justify-between border-amber-200/90 p-5 text-left hover:border-amber-400 dark:border-amber-800/70"
         >
           <div>
             <div className="flex items-center justify-between">
-              <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300">
-                <ClipboardCheck className="h-5 w-5" />
+              <span className="inline-flex h-13 w-13 items-center justify-center rounded-2xl border-2 border-amber-200 bg-amber-50 dark:border-amber-800 dark:bg-amber-950/60">
+                <PixelClipboard size={34} />
               </span>
-              <span className="rounded-md border border-amber-200 bg-amber-50 px-2 py-0.5 font-mono-data text-xs font-semibold text-amber-800 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
+              <span className="rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1 font-mono-data text-xs font-bold text-amber-800 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
                 {casesDone}/{LAB_QUIZ_CASES.length} done
               </span>
             </div>
-            <h2 className="mt-4 text-base font-semibold text-[var(--text)] group-hover:text-amber-700 dark:group-hover:text-amber-400">
+            <h2 className="mt-4 text-lg font-bold text-[var(--text)] group-hover:text-amber-700 dark:group-hover:text-amber-400">
               Blood Test Case Quizzes
             </h2>
             <p className="mt-1 text-sm leading-relaxed text-[var(--text-muted)]">
-              Practise on 15 realistic hospital pathology panels, spot medications to withhold, and
-              decide urgent escalation steps.
+              Play through 15 realistic hospital pathology panels, catch unsafe meds, and pick the
+              best bedside move.
             </p>
           </div>
-          <div className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-amber-700 dark:text-amber-400">
-            <span>Practice Clinical Cases</span>
+          <div className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-amber-700 dark:text-amber-400">
+            <span>Play Lab Cases</span>
             <ArrowRight className="h-4 w-4" />
           </div>
         </button>
 
-        {/* Abbreviations — Rich Violet */}
+        {/* Abbreviations — Cozy Violet */}
         <button
           type="button"
           onClick={() => onNavigateSection('abbreviations')}
-          className="clinical-sheet group flex flex-col justify-between border-t-[3px] border-t-violet-600 p-5 text-left transition-colors hover:border-violet-500 dark:border-t-violet-400"
+          className="cozy-tile group flex flex-col justify-between border-violet-200/90 p-5 text-left hover:border-violet-400 dark:border-violet-800/70"
         >
           <div>
             <div className="flex items-center justify-between">
-              <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-violet-50 text-violet-700 dark:bg-violet-950/60 dark:text-violet-300">
-                <BookA className="h-5 w-5" />
+              <span className="inline-flex h-13 w-13 items-center justify-center rounded-2xl border-2 border-violet-200 bg-violet-50 dark:border-violet-800 dark:bg-violet-950/60">
+                <PixelSpeechBubble size={34} />
               </span>
-              <span className="rounded-md border border-violet-200 bg-violet-50 px-2 py-0.5 font-mono-data text-xs font-semibold text-violet-800 dark:border-violet-800 dark:bg-violet-950/60 dark:text-violet-300">
-                {allAbbreviations.length} terms · {errorProneCount} unsafe
+              <span className="rounded-lg border border-violet-200 bg-violet-50 px-2.5 py-1 font-mono-data text-xs font-bold text-violet-800 dark:border-violet-800 dark:bg-violet-950/60 dark:text-violet-300">
+                {allAbbreviations.length} terms · {errorProneCount} traps
               </span>
             </div>
-            <h2 className="mt-4 text-base font-semibold text-[var(--text)] group-hover:text-violet-700 dark:group-hover:text-violet-400">
+            <h2 className="mt-4 text-lg font-bold text-[var(--text)] group-hover:text-violet-700 dark:group-hover:text-violet-400">
               Hospital Abbreviations
             </h2>
             <p className="mt-1 text-sm leading-relaxed text-[var(--text-muted)]">
-              Ward shorthand glossary, ACSQHC error-prone "Do Not Use" traps, Quick Add, and the
-              hard acronym-matched quiz.
+              Decode ward shorthand, learn ACSQHC "Do Not Use" traps, Quick Add terms &amp; beat the
+              hard acronym quiz.
             </p>
           </div>
-          <div className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-violet-700 dark:text-violet-400">
+          <div className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-violet-700 dark:text-violet-400">
             <span>Open Abbreviations</span>
             <ArrowRight className="h-4 w-4" />
           </div>
         </button>
       </section>
 
-      {/* Bottom Row: Multi-Tone Quick Shortcuts + Sky-Blue Saved Hub */}
+      {/* Bottom Row: Cozy Quick Jumps + Sky-Blue Saved Notebook */}
       <section className="grid grid-cols-1 gap-4 md:grid-cols-12">
-        <div className="clinical-sheet flex flex-col justify-between gap-4 p-5 md:col-span-7">
+        <div className="cozy-tile flex flex-col justify-between gap-4 p-5 md:col-span-7">
           <div>
-            <h2 className="text-sm font-semibold text-[var(--text)]">Quick Study Shortcuts</h2>
+            <h2 className="flex items-center gap-1.5 text-sm font-bold text-[var(--text)]">
+              <PixelSparkle size={16} />
+              <span>Quick Study Shortcuts</span>
+            </h2>
             <p className="mt-0.5 text-xs text-[var(--text-muted)]">
-              Jump directly to high-yield hospital safety protocols or active drills.
+              Jump straight into a 2-minute drill or a classic ward safety check.
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
               onClick={onStartHardAbbrQuiz}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-violet-200 bg-violet-50 px-3 py-2 text-xs font-semibold text-violet-800 hover:bg-violet-100 dark:border-violet-800 dark:bg-violet-950/60 dark:text-violet-300"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-violet-200 bg-violet-50 px-3 py-2 text-xs font-bold text-violet-800 hover:bg-violet-100 dark:border-violet-800 dark:bg-violet-950/60 dark:text-violet-300"
             >
-              <BookA className="h-3.5 w-3.5" />
+              <PixelSpeechBubble size={16} />
               <span>Hard Acronym Quiz</span>
             </button>
             <button
               type="button"
               onClick={() => onSelectLab('potassium')}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-xs font-semibold text-sky-800 hover:bg-sky-100 dark:border-sky-800 dark:bg-sky-950/60 dark:text-sky-300"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-sky-200 bg-sky-50 px-3 py-2 text-xs font-bold text-sky-800 hover:bg-sky-100 dark:border-sky-800 dark:bg-sky-950/60 dark:text-sky-300"
             >
-              <FlaskConical className="h-3.5 w-3.5" />
+              <PixelTestTube size={16} />
               <span>Potassium (K+) Care</span>
             </button>
             <button
               type="button"
               onClick={() => onSelectAbbreviation('err-u-iu')}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-800 hover:bg-rose-100 dark:border-rose-800 dark:bg-rose-950/60 dark:text-rose-300"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-800 hover:bg-rose-100 dark:border-rose-800 dark:bg-rose-950/60 dark:text-rose-300"
             >
-              <AlertTriangle className="h-3.5 w-3.5" />
+              <PixelWarning size={16} />
               <span>ACSQHC Do-Not-Use</span>
             </button>
             <button
               type="button"
               onClick={() => onNavigateSection('medications')}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-teal-200 bg-teal-50 px-3 py-2 text-xs font-semibold text-teal-800 hover:bg-teal-100 dark:border-teal-800 dark:bg-teal-950/60 dark:text-teal-300"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-teal-200 bg-teal-50 px-3 py-2 text-xs font-bold text-teal-800 hover:bg-teal-100 dark:border-teal-800 dark:bg-teal-950/60 dark:text-teal-300"
             >
               <Plus className="h-3.5 w-3.5" />
               <span>Quick Add Drug</span>
@@ -423,30 +456,31 @@ export function HomeHubView({
           </div>
         </div>
 
-        {/* Saved & Notes — Ocean Sky */}
+        {/* Saved & Notes — Sky Blue Notebook */}
         <button
           type="button"
           onClick={() => onNavigateSection('study-hub')}
-          className="clinical-sheet group flex flex-col justify-between border-t-[3px] border-t-sky-600 p-5 text-left transition-colors hover:border-sky-500 dark:border-t-sky-400 md:col-span-5"
+          className="cozy-tile group flex flex-col justify-between border-sky-200/90 p-5 text-left hover:border-sky-400 dark:border-sky-800/70 md:col-span-5"
         >
           <div>
             <div className="flex items-center justify-between">
-              <span className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--text)] group-hover:text-sky-700 dark:group-hover:text-sky-400">
-                <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-sky-50 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300">
-                  <Bookmark className="h-4 w-4" />
+              <span className="inline-flex items-center gap-2.5 text-sm font-bold text-[var(--text)] group-hover:text-sky-700 dark:group-hover:text-sky-400">
+                <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border-2 border-sky-200 bg-sky-50 dark:border-sky-800 dark:bg-sky-950/60">
+                  <PixelBookmarkStar size={24} />
                 </span>
-                <span>Saved, Notes &amp; Backup</span>
+                <span>My Saved &amp; Notes</span>
               </span>
-              <span className="rounded-md border border-sky-200 bg-sky-50 px-2 py-0.5 font-mono-data text-xs font-semibold text-sky-800 dark:border-sky-800 dark:bg-sky-950/60 dark:text-sky-300">
+              <span className="rounded-lg border border-sky-200 bg-sky-50 px-2 py-0.5 font-mono-data text-xs font-bold text-sky-800 dark:border-sky-800 dark:bg-sky-950/60 dark:text-sky-300">
                 {savedTotal} saved
               </span>
             </div>
             <p className="mt-2.5 text-xs leading-relaxed text-[var(--text-muted)]">
-              Bookmarks, Needs Review queue, personal ward notes, and JSON backup export/import.
+              Bookmarked drugs &amp; labs, Needs Review queue, personal ward pearls &amp; JSON
+              backup.
             </p>
           </div>
-          <div className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-sky-700 dark:text-sky-400">
-            <span>Open Saved Hub</span>
+          <div className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-sky-700 dark:text-sky-400">
+            <span>Open My Notebook</span>
             <ArrowRight className="h-3.5 w-3.5" />
           </div>
         </button>

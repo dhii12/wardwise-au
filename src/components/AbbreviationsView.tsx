@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react'
 import {
-  AlertTriangle,
   Bookmark,
   CheckCircle2,
   Plus,
@@ -14,6 +13,7 @@ import { toast } from 'sonner'
 import type { AbbreviationCategory, MedicalAbbreviation } from '../types/clinical'
 import { ABBR_CATEGORY_LABELS } from '../types/clinical'
 import { ABBR_CAT_ACTIVE_CLASSES, ABBR_CAT_BADGE_CLASSES } from '../utils/themeTones'
+import { PixelSpeechBubble, PixelTrophy, PixelWarning } from './PixelIcons'
 
 interface AbbreviationsViewProps {
   allAbbreviations: MedicalAbbreviation[]
@@ -230,14 +230,19 @@ export function AbbreviationsView({
     <div className="space-y-6">
       {/* Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-[var(--text)]">
-            Hospital Abbreviations
-          </h1>
-          <p className="mt-1 text-[15px] text-[var(--text-muted)]">
-            {allAbbreviations.length} ward abbreviations, ACSQHC error-prone safety rules, Quick
-            Add, and an acronym-matched quiz.
-          </p>
+        <div className="flex items-start gap-3.5">
+          <span className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-2xl border-2 border-violet-200 bg-violet-50 dark:border-violet-800 dark:bg-violet-950/60 sm:inline-flex">
+            <PixelSpeechBubble size={30} />
+          </span>
+          <div>
+            <h1 className="text-2xl font-extrabold tracking-tight text-[var(--text)]">
+              Hospital Abbreviations
+            </h1>
+            <p className="mt-1 text-[15px] text-[var(--text-muted)]">
+              {allAbbreviations.length} ward abbreviations, ACSQHC error-prone safety rules, Quick
+              Add, and an acronym-matched quiz.
+            </p>
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -423,8 +428,11 @@ export function AbbreviationsView({
 
           {finished ? (
             <div className="clinical-sheet space-y-4 p-8 text-center">
-              <div className="text-xs font-semibold uppercase tracking-wide text-[var(--primary)]">
-                Hard Acronym Drill Complete
+              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border-2 border-amber-200 bg-amber-50 dark:border-amber-800 dark:bg-amber-950/60">
+                <PixelTrophy size={36} />
+              </div>
+              <div className="text-xs font-bold uppercase tracking-wide text-violet-700 dark:text-violet-300">
+                Hard Acronym Drill Complete!
               </div>
               <div className="font-mono-data text-4xl font-bold text-[var(--text)]">
                 {score} / {questions.length}
@@ -586,7 +594,7 @@ export function AbbreviationsView({
                       active ? activeCls : idleCls
                     }`}
                   >
-                    {isDanger && <AlertTriangle className="h-3.5 w-3.5" />}
+                    {isDanger && <PixelWarning size={14} />}
                     <span>{cat === 'all' ? 'All Categories' : ABBR_CATEGORY_LABELS[cat]}</span>
                   </button>
                 )

@@ -18,6 +18,7 @@ import { MEDICATION_BY_ID } from '../data/medications'
 import type { CaseAttemptRecord, ClinicalSetting, LabQuizCase } from '../types/clinical'
 import { SETTING_LABELS } from '../types/clinical'
 import { SETTING_ACTIVE_TAB_CLASSES, SETTING_BADGE_CLASSES } from '../utils/themeTones'
+import { PixelClipboard, PixelTrophy } from './PixelIcons'
 
 interface LabQuizViewProps {
   selectedCaseId: string | null
@@ -332,16 +333,21 @@ export function LabQuizView({
           <div className="lg:col-span-6">
             {caseFinished ? (
               <div className="clinical-sheet space-y-5 p-6 sm:p-8">
-                <div className="flex items-baseline justify-between border-b border-[var(--border)] pb-4">
-                  <div>
-                    <div className="text-xs font-semibold uppercase tracking-wide text-[var(--primary)]">
-                      Case Summary
+                <div className="flex items-center justify-between border-b border-[var(--border)] pb-4">
+                  <div className="flex items-center gap-3">
+                    <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl border-2 border-amber-200 bg-amber-50 dark:border-amber-800 dark:bg-amber-950/60">
+                      <PixelTrophy size={30} />
+                    </span>
+                    <div>
+                      <div className="text-xs font-bold uppercase tracking-wide text-amber-700 dark:text-amber-300">
+                        Case Complete!
+                      </div>
+                      <h2 className="mt-0.5 text-2xl font-extrabold text-[var(--text)]">
+                        {finalScore} / {activeCase.questions.length} Correct
+                      </h2>
                     </div>
-                    <h2 className="mt-1 text-2xl font-semibold text-[var(--text)]">
-                      {finalScore} / {activeCase.questions.length} Correct
-                    </h2>
                   </div>
-                  <span className="font-mono-data text-xl font-bold text-[var(--primary)]">
+                  <span className="font-mono-data text-xl font-bold text-amber-700 dark:text-amber-400">
                     {Math.round((finalScore / activeCase.questions.length) * 100)}%
                   </span>
                 </div>
@@ -525,14 +531,19 @@ export function LabQuizView({
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-[var(--text)]">
-            Blood Test Case Quizzes
-          </h1>
-          <p className="mt-1 text-[15px] text-[var(--text-muted)]">
-            Read real Australian SI pathology panels, catch unsafe medications, and practise
-            bedside actions ({completedCount}/{LAB_QUIZ_CASES.length} completed).
-          </p>
+        <div className="flex items-start gap-3.5">
+          <span className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-2xl border-2 border-amber-200 bg-amber-50 dark:border-amber-800 dark:bg-amber-950/60 sm:inline-flex">
+            <PixelClipboard size={30} />
+          </span>
+          <div>
+            <h1 className="text-2xl font-extrabold tracking-tight text-[var(--text)]">
+              Blood Test Case Quizzes
+            </h1>
+            <p className="mt-1 text-[15px] text-[var(--text-muted)]">
+              Read real Australian SI pathology panels, catch unsafe medications, and practise
+              bedside actions ({completedCount}/{LAB_QUIZ_CASES.length} completed).
+            </p>
+          </div>
         </div>
 
         <div className="flex gap-2">
