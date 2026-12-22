@@ -3,19 +3,23 @@ import {
   AlertTriangle,
   Bookmark,
   CheckCircle2,
+  Plus,
   RefreshCw,
   Search,
-  ShieldAlert,
-  Sparkles,
+  Trash2,
+  X,
   XCircle,
 } from 'lucide-react'
 import { toast } from 'sonner'
-import { MEDICAL_ABBREVIATIONS } from '../data/abbreviations'
 import type { AbbreviationCategory, MedicalAbbreviation } from '../types/clinical'
 import { ABBR_CATEGORY_LABELS } from '../types/clinical'
 
 interface AbbreviationsViewProps {
+  allAbbreviations: MedicalAbbreviation[]
+  onAddAbbreviation: (abbr: Omit<MedicalAbbreviation, 'id' | 'isCustom'>) => MedicalAbbreviation
+  onDeleteAbbreviation: (id: string) => void
   highlightedAbbrId: string | null
+  initialQuizOpen?: boolean
   bookmarkedAbbrs: string[]
   onToggleBookmark: (id: string) => boolean
   abbrQuizBest: { correct: number; total: number }
@@ -37,47 +41,110 @@ interface AbbrQuizQuestion {
   correctId: string
 }
 
-function generateAbbrQuiz(pool: MedicalAbbreviation[], count = 10): AbbrQuizQuestion[] {
-  const shuffled = [...pool].sort(() => Math.random() - 0.5).slice(0, Math.min(count, pool.length))
-  return shuffled.map((target) => {
-    const others = pool
-      .filter((x) => x.id !== target.id)
-      .sort(() => Math.random() - 0.5)
-      .slice(0, 3)
+function buildFallbackAcronymDistractors(abbr: string): [string, string, string] {
+  const letters = abbr.replace(/[^A-Za-z]/g, '').toUpperCase().split('')
+  const wordBank: Record<string, string[]> = {
+    A: ['Acute', 'Arterial', 'Assessment', 'Airway'],
+    B: ['Baseline', 'Bedside', 'Bilateral', 'Blood'],
+    C: ['Clinical', 'Cardiac', 'Central', 'Catheter'],
+    D: ['Daily', 'Drainage', 'Dose', 'Disorder'],
+    E: ['Emergency', 'Electrolyte', 'Endoscopic', 'Evaluation'],
+    F: ['Fluid', 'Function', 'Fraction', 'Follow-up'],
+    G: ['General', 'Gastric', 'Glucose', 'Gradient'],
+    H: ['Hospital', 'Hepatic', 'Haemodynamic', 'Hourly'],
+    I: ['Inpatient', 'Intravenous', 'Intensive', 'Index'],
+    J: ['Jugular', 'Joint', 'Jejunal', 'Junction'],
+    K: ['Kidney', 'Kinetic', 'Ketone', 'Kalium'],
+    L: ['Level', 'Lumbar', 'Line', 'Laboratory'],
+    M: ['Medical', 'Monitoring', 'Metabolic', 'Management'],
+    N: ['Nursing', 'Neurological', 'Normal', 'Nocturnal'],
+    O: ['Observation', 'Oral', 'Output', 'Oxygen'],
+    P: ['Patient', 'Pressure', 'Protocol', 'Peripheral'],
+    Q: ['Quarterly', 'Quick', 'Quantitative', 'Quality'],
+    R: ['Renal', 'Respiratory', 'Rate', 'Review'],
+    S: ['Systemic', 'Standard', 'Score', 'Support'],
+    T: ['Therapy', 'Timing', 'Tube', 'Test'],
+    U: ['Urinary', 'Urgent', 'Unit', 'Ultrasound'],
+    V: ['Venous', 'Volume', 'Vital', 'Ventilation'],
+    W: ['Ward', 'Wound', 'Weight', 'Workup'],
+    X: ['X-Ray', 'Crossmatch', 'External', 'Excretion'],
+    Y: ['Yearly', 'Yield', 'Y-Site', 'Yellow'],
+    Z: ['Zone', 'Zeroed', 'Zinc', 'Z-Track'],
+  }
 
-    const labelFor = (item: MedicalAbbreviation) =>
-      item.isErrorProne && item.safeAlternative
-        ? `UNSAFE — ${item.safeAlternative}`
-        : item.meaning
+  if (letters.length === 0) {
+    return [
+      'Routine Ward Observation Protocol',
+      'Standard Inpatient Clinical Check',
+      'Scheduled Nursing Assessment Code',
+    ]
+  }
+
+  return [0, 1, 2].map((variant) =>
+    letters
+      .map((ch, idx) => {
+        const list = wordBank[ch] ?? ['Clinical', 'Ward', 'Patient']
+        return list[(variant + idx) % list.length]
+      })
+      .join(' '),
+  ) as [string, string, string]
+}
+
+function generateHardAbbrQuiz(pool: MedicalAbbreviation[], count = 10): AbbrQuizQuestion[] {
+  const shuffled = [...pool].sort(() => Math.random() - 0.5).slice(0, Math.min(count, pool.length))
+
+  return shuffled.map((target) => {
+    const correctLabel =
+      target.isErrorProne && target.safeAlternative
+        ? `UNSAFE — ${target.safeAlternative}`
+        : target.meaning
+
+    const distractors = target.plausibleDistractors ?? buildFallbackAcronymDistractors(target.abbr)
 
     const options = [
-      { id: target.id, label: labelFor(target) },
-      ...others.map((o) => ({ id: o.id, label: labelFor(o) })),
+      { id: 'correct', label: correctLabel },
+      ...distractors.map((label, i) => ({ id: `d-${i}`, label })),
     ].sort(() => Math.random() - 0.5)
 
     return {
       target,
       options,
-      correctId: target.id,
+      correctId: 'correct',
     }
   })
 }
 
 export function AbbreviationsView({
+  allAbbreviations,
+  onAddAbbreviation,
+  onDeleteAbbreviation,
   highlightedAbbrId,
+  initialQuizOpen,
   bookmarkedAbbrs,
   onToggleBookmark,
   abbrQuizBest,
   onRecordQuizScore,
 }: AbbreviationsViewProps) {
-  const [viewMode, setViewMode] = useState<'glossary' | 'quiz'>('glossary')
+  const [viewMode, setViewMode] = useState<'glossary' | 'quiz'>(
+    initialQuizOpen ? 'quiz' : 'glossary',
+  )
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState<'all' | AbbreviationCategory>('all')
 
+  // Quick Add state
+  const [quickAddOpen, setQuickAddOpen] = useState(false)
+  const [qaAbbr, setQaAbbr] = useState('')
+  const [qaMeaning, setQaMeaning] = useState('')
+  const [qaCategory, setQaCategory] = useState<AbbreviationCategory>('charting-obs')
+  const [qaExample, setQaExample] = useState('')
+  const [qaNote, setQaNote] = useState('')
+  const [qaErrorProne, setQaErrorProne] = useState(false)
+  const [qaSafeAlt, setQaSafeAlt] = useState('')
+
   // Quiz state
-  const [quizScope, setQuizScope] = useState<'all' | 'error-prone'>('all')
+  const [quizScope, setQuizScope] = useState<'all' | AbbreviationCategory>('all')
   const [questions, setQuestions] = useState<AbbrQuizQuestion[]>(() =>
-    generateAbbrQuiz(MEDICAL_ABBREVIATIONS, 10),
+    generateHardAbbrQuiz(allAbbreviations, 10),
   )
   const [qIdx, setQIdx] = useState(0)
   const [picked, setPicked] = useState<string | null>(null)
@@ -86,26 +153,55 @@ export function AbbreviationsView({
 
   const filteredAbbrs = useMemo(() => {
     const q = search.trim().toLowerCase()
-    return MEDICAL_ABBREVIATIONS.filter((a) => {
+    return allAbbreviations.filter((a) => {
       if (category !== 'all' && a.category !== category) return false
       if (!q) return true
       const hay = `${a.abbr} ${a.meaning} ${a.nursingNote} ${a.contextExample} ${a.safeAlternative ?? ''}`.toLowerCase()
       return hay.includes(q)
     })
-  }, [search, category])
+  }, [allAbbreviations, search, category])
 
-  const startQuiz = (scope: 'all' | 'error-prone') => {
+  const startQuiz = (scope: 'all' | AbbreviationCategory) => {
     setQuizScope(scope)
     const pool =
-      scope === 'error-prone'
-        ? MEDICAL_ABBREVIATIONS.filter((a) => a.isErrorProne)
-        : MEDICAL_ABBREVIATIONS
-    setQuestions(generateAbbrQuiz(pool, Math.min(10, pool.length)))
+      scope === 'all'
+        ? allAbbreviations
+        : allAbbreviations.filter((a) => a.category === scope)
+    setQuestions(generateHardAbbrQuiz(pool, Math.min(10, pool.length)))
     setQIdx(0)
     setPicked(null)
     setScore(0)
     setFinished(false)
     setViewMode('quiz')
+    setQuickAddOpen(false)
+  }
+
+  const handleQuickAddSubmit = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!qaAbbr.trim() || !qaMeaning.trim()) {
+      toast.error('Please enter both the abbreviation and its full meaning.')
+      return
+    }
+    const created = onAddAbbreviation({
+      abbr: qaAbbr.trim(),
+      meaning: qaMeaning.trim(),
+      category: qaErrorProne ? 'error-prone' : qaCategory,
+      settings: ['med-surg'],
+      contextExample: qaExample.trim() || `"${qaAbbr.trim()} noted on ward handover."`,
+      nursingNote: qaNote.trim() || 'Custom hospital abbreviation added by user.',
+      isErrorProne: qaErrorProne,
+      errorProneReason: qaErrorProne ? 'Flagged as error-prone by user.' : undefined,
+      safeAlternative: qaErrorProne ? qaSafeAlt.trim() || 'Write in full' : undefined,
+    })
+    setQaAbbr('')
+    setQaMeaning('')
+    setQaExample('')
+    setQaNote('')
+    setQaErrorProne(false)
+    setQaSafeAlt('')
+    setQuickAddOpen(false)
+    setSearch(created.abbr)
+    toast.success(`Added ${created.abbr} to Abbreviations`)
   }
 
   const currentQ = questions[qIdx]
@@ -125,79 +221,202 @@ export function AbbreviationsView({
     } else {
       setFinished(true)
       onRecordQuizScore(score, questions.length)
-      toast.success(`Abbreviation drill finished: ${score}/${questions.length}`)
+      toast.success(`Hard abbreviation drill finished: ${score}/${questions.length}`)
     }
   }
 
-  const errorProneCount = MEDICAL_ABBREVIATIONS.filter((a) => a.isErrorProne).length
-
   return (
     <div className="space-y-5">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      {/* Header */}
+      <div className="flex flex-col gap-3 border-b border-[var(--border)] pb-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="text-xl font-semibold tracking-tight text-[var(--text)] sm:text-2xl">
-            Hospital Medical Abbreviations
+            Hospital Abbreviations
           </h1>
           <p className="mt-1 text-sm text-[var(--text-muted)]">
-            {MEDICAL_ABBREVIATIONS.length} Australian ward abbreviations across charting, meds,
-            pathology, and {errorProneCount} ACSQHC error-prone "Do Not Use" traps.
+            {allAbbreviations.length} Australian ward abbreviations, ACSQHC error-prone rules, and
+            an acronym-matched quiz where every choice shares the exact same initials.
           </p>
         </div>
 
-        <div className="inline-flex rounded-lg border border-[var(--border)] bg-[var(--surface)] p-1">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
-            onClick={() => setViewMode('glossary')}
-            className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
-              viewMode === 'glossary'
-                ? 'bg-[var(--primary)] text-white dark:text-slate-950'
-                : 'text-[var(--text-muted)] hover:text-[var(--text)]'
-            }`}
+            onClick={() => {
+              setQuickAddOpen((v) => !v)
+              setViewMode('glossary')
+            }}
+            className="inline-flex items-center gap-1.5 rounded-md bg-[var(--primary)] px-3 py-1.5 text-xs font-medium text-white hover:bg-[var(--primary-hover)] dark:text-slate-950"
           >
-            Glossary
+            {quickAddOpen ? <X className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}
+            <span>{quickAddOpen ? 'Close Form' : 'Quick Add Term'}</span>
           </button>
+
           <button
             type="button"
-            onClick={() => startQuiz(quizScope)}
-            className={`inline-flex items-center gap-1 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
+            onClick={() => (viewMode === 'quiz' ? setViewMode('glossary') : startQuiz(quizScope))}
+            className={`rounded-md border px-3 py-1.5 text-xs font-medium transition-colors ${
               viewMode === 'quiz'
-                ? 'bg-[var(--primary)] text-white dark:text-slate-950'
-                : 'text-[var(--text-muted)] hover:text-[var(--text)]'
+                ? 'border-[var(--primary)] bg-[var(--primary-soft)] text-[var(--primary)]'
+                : 'border-[var(--border)] bg-[var(--surface)] text-[var(--text)] hover:border-[var(--border-strong)]'
             }`}
           >
-            <Sparkles className="h-3.5 w-3.5" />
-            <span>Quiz Drill</span>
+            {viewMode === 'quiz' ? 'Back to Glossary' : 'Hard Acronym Quiz'}
           </button>
         </div>
       </div>
 
+      {/* Quick Add Abbreviation Panel */}
+      {quickAddOpen && (
+        <form
+          onSubmit={handleQuickAddSubmit}
+          className="clinical-sheet space-y-3 bg-[var(--bg-subtle)] p-4 sm:p-5"
+        >
+          <div className="flex items-center justify-between">
+            <h2 className="text-sm font-semibold text-[var(--text)]">
+              Quick Add Hospital Abbreviation
+            </h2>
+            <span className="text-xs text-[var(--text-subtle)]">
+              Immediately searchable &amp; saved on this device
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div>
+              <label htmlFor="qa-abbr-code" className="mb-1 block text-xs font-medium text-[var(--text-muted)]">
+                Abbreviation *
+              </label>
+              <input
+                id="qa-abbr-code"
+                type="text"
+                required
+                value={qaAbbr}
+                onChange={(e) => setQaAbbr(e.target.value)}
+                placeholder="e.g., NDR, ROE, WOB"
+                className="w-full rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 font-mono-data text-sm text-[var(--text)]"
+              />
+            </div>
+
+            <div className="sm:col-span-2">
+              <label htmlFor="qa-abbr-meaning" className="mb-1 block text-xs font-medium text-[var(--text-muted)]">
+                Full Clinical Meaning *
+              </label>
+              <input
+                id="qa-abbr-meaning"
+                type="text"
+                required
+                value={qaMeaning}
+                onChange={(e) => setQaMeaning(e.target.value)}
+                placeholder="e.g., Work of Breathing / Return of Elimination"
+                className="w-full rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-sm text-[var(--text)]"
+              />
+            </div>
+
+            <div>
+              <label htmlFor="qa-abbr-cat" className="mb-1 block text-xs font-medium text-[var(--text-muted)]">
+                Category
+              </label>
+              <select
+                id="qa-abbr-cat"
+                value={qaCategory}
+                onChange={(e) => setQaCategory(e.target.value as AbbreviationCategory)}
+                className="w-full rounded-md border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1.5 text-sm text-[var(--text)]"
+              >
+                <option value="charting-obs">Charting &amp; Obs</option>
+                <option value="med-orders">Med Orders &amp; Routes</option>
+                <option value="diagnoses">Diagnoses &amp; Ward Shorthand</option>
+                <option value="pathology-imaging">Pathology &amp; Imaging</option>
+                <option value="error-prone">ACSQHC Error-Prone</option>
+              </select>
+            </div>
+
+            <div className="sm:col-span-2">
+              <label htmlFor="qa-abbr-example" className="mb-1 block text-xs font-medium text-[var(--text-muted)]">
+                Handover / Chart Example (optional)
+              </label>
+              <input
+                id="qa-abbr-example"
+                type="text"
+                value={qaExample}
+                onChange={(e) => setQaExample(e.target.value)}
+                placeholder='e.g., "Increased WOB with accessory muscle use — escalated to MO."'
+                className="w-full rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-sm text-[var(--text)]"
+              />
+            </div>
+
+            <div className="sm:col-span-3">
+              <label htmlFor="qa-abbr-note" className="mb-1 block text-xs font-medium text-[var(--text-muted)]">
+                Bedside Nursing Note (optional)
+              </label>
+              <input
+                id="qa-abbr-note"
+                type="text"
+                value={qaNote}
+                onChange={(e) => setQaNote(e.target.value)}
+                placeholder="What should you remember or check when you see this term?"
+                className="w-full rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-sm text-[var(--text)]"
+              />
+            </div>
+
+            <div className="sm:col-span-3 flex flex-wrap items-center gap-4">
+              <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-[var(--text)]">
+                <input
+                  type="checkbox"
+                  checked={qaErrorProne}
+                  onChange={(e) => setQaErrorProne(e.target.checked)}
+                  className="h-4 w-4 accent-[var(--accent)]"
+                />
+                <span>Mark as Error-Prone / Do Not Use</span>
+              </label>
+
+              {qaErrorProne && (
+                <input
+                  type="text"
+                  value={qaSafeAlt}
+                  onChange={(e) => setQaSafeAlt(e.target.value)}
+                  placeholder="Write safe alternative instead..."
+                  className="flex-1 rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 py-1 text-xs text-[var(--text)]"
+                />
+              )}
+            </div>
+          </div>
+
+          <div className="flex justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setQuickAddOpen(false)}
+              className="rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-xs font-medium text-[var(--text-muted)]"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              className="rounded-md bg-[var(--primary)] px-4 py-1.5 text-xs font-medium text-white hover:bg-[var(--primary-hover)] dark:text-slate-950"
+            >
+              Save Abbreviation
+            </button>
+          </div>
+        </form>
+      )}
+
       {viewMode === 'quiz' ? (
         <div className="mx-auto max-w-2xl space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex gap-2">
-              <button
-                type="button"
-                onClick={() => startQuiz('all')}
-                className={`rounded-md border px-3 py-1.5 text-xs font-medium ${
-                  quizScope === 'all'
-                    ? 'border-[var(--primary)] bg-[var(--primary-soft)] text-[var(--primary)]'
-                    : 'border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)]'
-                }`}
-              >
-                All Hospital Abbreviations
-              </button>
-              <button
-                type="button"
-                onClick={() => startQuiz('error-prone')}
-                className={`inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium ${
-                  quizScope === 'error-prone'
-                    ? 'border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent)]'
-                    : 'border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)]'
-                }`}
-              >
-                <ShieldAlert className="h-3.5 w-3.5" />
-                <span>ACSQHC Unsafe Abbreviations</span>
-              </button>
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-3">
+            <div className="flex flex-wrap gap-1.5">
+              {CATEGORIES.map((cat) => (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => startQuiz(cat)}
+                  className={`rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
+                    quizScope === cat
+                      ? 'border-[var(--primary)] bg-[var(--primary-soft)] text-[var(--primary)]'
+                      : 'border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)]'
+                  }`}
+                >
+                  {cat === 'all' ? 'All Terms' : ABBR_CATEGORY_LABELS[cat].split(' (')[0]}
+                </button>
+              ))}
             </div>
             {abbrQuizBest.total > 0 && (
               <span className="font-mono-data text-xs text-[var(--text-subtle)]">
@@ -207,38 +426,36 @@ export function AbbreviationsView({
           </div>
 
           {finished ? (
-            <div className="surface-card-elevated space-y-4 p-6 text-center">
+            <div className="clinical-sheet space-y-4 p-6 text-center">
               <div className="text-xs font-semibold uppercase tracking-wide text-[var(--primary)]">
-                Drill Complete
+                Hard Acronym Drill Complete
               </div>
-              <div className="text-3xl font-bold text-[var(--text)]">
+              <div className="font-mono-data text-3xl font-bold text-[var(--text)]">
                 {score} / {questions.length}
               </div>
               <p className="text-sm text-[var(--text-muted)]">
-                {score === questions.length
-                  ? 'Spotless accuracy across every hospital abbreviation.'
-                  : 'Review any missed safety traps in the glossary and run another fresh set.'}
+                Every choice shared matching initials — strong recall under real clinical phrasing.
               </p>
               <div className="flex justify-center gap-2 pt-2">
                 <button
                   type="button"
                   onClick={() => setViewMode('glossary')}
-                  className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 py-2 text-sm font-medium text-[var(--text)]"
+                  className="rounded-md border border-[var(--border)] bg-[var(--surface)] px-4 py-2 text-xs font-medium text-[var(--text)]"
                 >
                   Open Glossary
                 </button>
                 <button
                   type="button"
                   onClick={() => startQuiz(quizScope)}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--primary)] px-4 py-2 text-sm font-medium text-white dark:text-slate-950"
+                  className="inline-flex items-center gap-1.5 rounded-md bg-[var(--primary)] px-4 py-2 text-xs font-medium text-white dark:text-slate-950"
                 >
-                  <RefreshCw className="h-4 w-4" />
-                  <span>New 10-Question Drill</span>
+                  <RefreshCw className="h-3.5 w-3.5" />
+                  <span>New 10-Term Set</span>
                 </button>
               </div>
             </div>
           ) : currentQ ? (
-            <div className="surface-card-elevated space-y-4 p-5 sm:p-6">
+            <div className="clinical-sheet space-y-4 p-5 sm:p-6">
               <div className="flex items-center justify-between text-xs text-[var(--text-subtle)]">
                 <span>
                   Question {qIdx + 1} of {questions.length}
@@ -249,13 +466,13 @@ export function AbbreviationsView({
               </div>
 
               <div>
-                <div className="inline-block rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] px-3.5 py-2 font-mono-data text-2xl font-bold text-[var(--text)]">
+                <div className="font-mono-data text-2xl font-bold tracking-tight text-[var(--text)]">
                   {currentQ.target.abbr}
                 </div>
-                <p className="mt-2.5 text-sm text-[var(--text-muted)]">
+                <p className="mt-1 text-xs text-[var(--text-muted)]">
                   {currentQ.target.isErrorProne
-                    ? 'You spot this on a medication order. What is the ACSQHC safe standard?'
-                    : 'What does this hospital abbreviation mean on shift?'}
+                    ? 'You see this on a hospital medication order. Which ACSQHC rule is correct?'
+                    : 'All four options match this abbreviation. Select the genuine hospital meaning:'}
                 </p>
               </div>
 
@@ -264,16 +481,16 @@ export function AbbreviationsView({
                   const revealed = picked !== null
                   const isCorrect = opt.id === currentQ.correctId
                   const isPicked = picked === opt.id
-                  let style =
-                    'border-[var(--border)] bg-[var(--surface-subtle)] hover:border-[var(--primary)]'
+                  let cls =
+                    'border-[var(--border)] bg-[var(--surface)] hover:border-[var(--border-strong)]'
                   if (revealed) {
                     if (isCorrect) {
-                      style =
-                        'border-emerald-500 bg-emerald-50 dark:border-emerald-500/70 dark:bg-emerald-950/40'
+                      cls =
+                        'border-emerald-600 bg-emerald-50/70 dark:border-emerald-500 dark:bg-emerald-950/40'
                     } else if (isPicked) {
-                      style = 'border-[var(--accent)] bg-[var(--accent-soft)]'
+                      cls = 'border-[var(--accent)] bg-[var(--accent-soft)]'
                     } else {
-                      style = 'border-[var(--border)] bg-[var(--surface-subtle)] opacity-70'
+                      cls = 'border-[var(--border)] opacity-65'
                     }
                   }
                   return (
@@ -282,7 +499,7 @@ export function AbbreviationsView({
                       type="button"
                       disabled={revealed}
                       onClick={() => handleAnswer(opt.id)}
-                      className={`flex w-full items-center justify-between gap-2 rounded-lg border px-3.5 py-3 text-left text-sm font-medium text-[var(--text)] transition-colors ${style}`}
+                      className={`flex w-full items-center justify-between gap-2 rounded-md border px-3.5 py-3 text-left text-sm font-medium text-[var(--text)] transition-colors ${cls}`}
                     >
                       <span>{opt.label}</span>
                       {revealed && isCorrect && (
@@ -299,16 +516,16 @@ export function AbbreviationsView({
               {picked !== null && (
                 <div className="space-y-3 border-t border-[var(--border)] pt-3">
                   <div
-                    className={`rounded-lg border p-3 text-xs leading-relaxed ${
+                    className={
                       currentQ.target.isErrorProne
-                        ? 'border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--text)]'
-                        : 'border-[var(--border)] bg-[var(--surface-subtle)] text-[var(--text-muted)]'
-                    }`}
+                        ? 'clinical-callout-red text-xs leading-relaxed text-[var(--text)]'
+                        : 'clinical-callout-teal text-xs leading-relaxed text-[var(--text)]'
+                    }
                   >
                     {currentQ.target.isErrorProne ? (
                       <>
                         <div className="font-semibold text-[var(--accent)]">
-                          Why it causes harm: {currentQ.target.errorProneReason}
+                          Risk: {currentQ.target.errorProneReason}
                         </div>
                         <div className="mt-1">
                           <strong>Write instead:</strong> {currentQ.target.safeAlternative}
@@ -316,14 +533,10 @@ export function AbbreviationsView({
                       </>
                     ) : (
                       <>
-                        <div>
-                          <strong className="text-[var(--text)]">Ward Example: </strong>
+                        <div className="font-mono-data text-[var(--text-muted)]">
                           {currentQ.target.contextExample}
                         </div>
-                        <div className="mt-1">
-                          <strong className="text-[var(--text)]">Nursing Note: </strong>
-                          {currentQ.target.nursingNote}
-                        </div>
+                        <div className="mt-1">{currentQ.target.nursingNote}</div>
                       </>
                     )}
                   </div>
@@ -331,9 +544,9 @@ export function AbbreviationsView({
                   <button
                     type="button"
                     onClick={handleNext}
-                    className="w-full rounded-lg bg-[var(--primary)] px-4 py-2.5 text-sm font-medium text-white hover:bg-[var(--primary-hover)] dark:text-slate-950"
+                    className="w-full rounded-md bg-[var(--primary)] px-4 py-2 text-sm font-medium text-white hover:bg-[var(--primary-hover)] dark:text-slate-950"
                   >
-                    {qIdx + 1 < questions.length ? 'Next Question' : 'See Final Score'}
+                    {qIdx + 1 < questions.length ? 'Next Abbreviation' : 'See Final Score'}
                   </button>
                 </div>
               )}
@@ -342,20 +555,20 @@ export function AbbreviationsView({
         </div>
       ) : (
         <>
-          {/* Glossary Filter Bar */}
-          <div className="surface-card space-y-3 p-3.5 sm:p-4">
+          {/* Flat Search + Category Tabs */}
+          <div className="space-y-3">
             <div className="relative">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-subtle)]" />
               <input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search abbreviation or meaning (e.g., NOF, BD, NBM, TWOC, GCS, AD, U, Q-ADDS)..."
-                className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] py-2 pl-9 pr-3 text-sm text-[var(--text)] placeholder:text-[var(--text-subtle)]"
+                placeholder="Search abbreviation or meaning (e.g., #NOF, BD, NBM, TWOC, GCS, AD, U, Q-ADDS)..."
+                className="w-full rounded-md border border-[var(--border)] bg-[var(--surface)] py-2 pl-9 pr-3 text-sm text-[var(--text)] placeholder:text-[var(--text-subtle)]"
               />
             </div>
 
-            <div className="flex flex-wrap gap-1.5 border-t border-[var(--border)] pt-3">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-[var(--border)]">
               {CATEGORIES.map((cat) => {
                 const active = category === cat
                 const isDanger = cat === 'error-prone'
@@ -364,14 +577,14 @@ export function AbbreviationsView({
                     key={cat}
                     type="button"
                     onClick={() => setCategory(cat)}
-                    className={`inline-flex items-center gap-1 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
+                    className={`inline-flex items-center gap-1 border-b-2 pb-2 text-xs font-medium transition-colors ${
                       active
                         ? isDanger
-                          ? 'border-[var(--accent)] bg-[var(--accent)] text-white'
-                          : 'border-[var(--primary)] bg-[var(--primary)] text-white dark:text-slate-950'
+                          ? 'border-[var(--accent)] text-[var(--accent)]'
+                          : 'border-[var(--primary)] text-[var(--primary)]'
                         : isDanger
-                          ? 'border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent)]'
-                          : 'border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] hover:text-[var(--text)]'
+                          ? 'border-transparent text-[var(--accent)]/80 hover:text-[var(--accent)]'
+                          : 'border-transparent text-[var(--text-muted)] hover:text-[var(--text)]'
                     }`}
                   >
                     {isDanger && <AlertTriangle className="h-3 w-3" />}
@@ -379,94 +592,111 @@ export function AbbreviationsView({
                   </button>
                 )
               })}
-              <span className="ml-auto self-center font-mono-data text-xs text-[var(--text-subtle)]">
-                {filteredAbbrs.length} entries
+              <span className="ml-auto pb-2 font-mono-data text-xs text-[var(--text-subtle)]">
+                {filteredAbbrs.length} shown
               </span>
             </div>
           </div>
 
-          {/* Abbreviations Grid */}
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-            {filteredAbbrs.map((item) => {
-              const isSaved = bookmarkedAbbrs.includes(item.id)
-              const isHighlighted = highlightedAbbrId === item.id
-              return (
-                <article
-                  key={item.id}
-                  className={`rounded-xl border p-4 transition-colors ${
-                    item.isErrorProne
-                      ? 'border-[var(--accent-border)] bg-[var(--surface)]'
-                      : isHighlighted
-                        ? 'border-[var(--primary)] bg-[var(--primary-soft)]'
-                        : 'border-[var(--border)] bg-[var(--surface)]'
-                  }`}
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="flex flex-wrap items-center gap-2">
+          {/* Crisp Flat Table / List Layout (no card soup!) */}
+          <div className="clinical-sheet divide-y divide-[var(--border)]">
+            {filteredAbbrs.length === 0 ? (
+              <div className="p-8 text-center text-sm text-[var(--text-muted)]">
+                No abbreviations match "{search}". Use <strong>Quick Add Term</strong> above to add
+                it to your personal hospital glossary.
+              </div>
+            ) : (
+              filteredAbbrs.map((item) => {
+                const isSaved = bookmarkedAbbrs.includes(item.id)
+                const isHighlighted = highlightedAbbrId === item.id
+                return (
+                  <div
+                    key={item.id}
+                    className={`flex flex-col gap-2 border-l-2 px-4 py-3.5 sm:flex-row sm:items-start sm:gap-5 ${
+                      item.isErrorProne
+                        ? 'border-[var(--accent)] bg-[var(--accent-soft)]/35'
+                        : isHighlighted
+                          ? 'border-[var(--primary)] bg-[var(--primary-soft)]'
+                          : 'border-transparent'
+                    }`}
+                  >
+                    {/* Left Code Column */}
+                    <div className="flex shrink-0 items-center justify-between sm:w-44 sm:flex-col sm:items-start sm:gap-1">
                       <span
-                        className={`rounded-md border px-2 py-0.5 font-mono-data text-sm font-bold ${
-                          item.isErrorProne
-                            ? 'border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent)]'
-                            : 'border-[var(--primary-border)] bg-[var(--primary-soft)] text-[var(--primary)]'
+                        className={`font-mono-data text-sm font-bold ${
+                          item.isErrorProne ? 'text-[var(--accent)]' : 'text-[var(--primary)]'
                         }`}
                       >
                         {item.abbr}
                       </span>
-                      {item.isErrorProne ? (
-                        <span className="inline-flex items-center gap-1 rounded bg-[var(--accent)] px-1.5 py-0.5 text-[10px] font-bold uppercase text-white">
-                          <AlertTriangle className="h-3 w-3" />
-                          Do Not Use (ACSQHC)
-                        </span>
+                      <span className="text-[11px] font-medium text-[var(--text-subtle)]">
+                        {item.isErrorProne
+                          ? 'Do Not Use (ACSQHC)'
+                          : item.isCustom
+                            ? 'Added by you'
+                            : ABBR_CATEGORY_LABELS[item.category]}
+                      </span>
+                    </div>
+
+                    {/* Center Clinical Content */}
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <div className="text-sm font-semibold text-[var(--text)]">{item.meaning}</div>
+                      {item.isErrorProne && item.safeAlternative ? (
+                        <div className="text-xs leading-relaxed">
+                          <span className="font-medium text-[var(--accent)]">
+                            Risk: {item.errorProneReason}{' '}
+                          </span>
+                          <span className="font-semibold text-emerald-800 dark:text-emerald-300">
+                            Write instead: {item.safeAlternative}
+                          </span>
+                        </div>
                       ) : (
-                        <span className="text-[11px] font-medium text-[var(--text-subtle)]">
-                          {ABBR_CATEGORY_LABELS[item.category]}
-                        </span>
+                        <p className="text-xs leading-relaxed text-[var(--text-muted)]">
+                          {item.nursingNote}
+                        </p>
                       )}
+                      <p className="font-mono-data text-[11px] text-[var(--text-subtle)]">
+                        {item.contextExample}
+                      </p>
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const added = onToggleBookmark(item.id)
-                        toast.success(
-                          added ? `Saved ${item.abbr}` : `Removed ${item.abbr} from bookmarks`,
-                        )
-                      }}
-                      className={`rounded-md p-1 transition-colors ${
-                        isSaved
-                          ? 'text-[var(--primary)]'
-                          : 'text-[var(--text-subtle)] hover:text-[var(--text)]'
-                      }`}
-                      aria-label={isSaved ? `Remove ${item.abbr} bookmark` : `Bookmark ${item.abbr}`}
-                    >
-                      <Bookmark className={`h-4 w-4 ${isSaved ? 'fill-current' : ''}`} />
-                    </button>
+                    {/* Right Actions */}
+                    <div className="flex shrink-0 items-center gap-1 self-end sm:self-start">
+                      {item.isCustom && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            onDeleteAbbreviation(item.id)
+                            toast.info(`Deleted ${item.abbr}`)
+                          }}
+                          className="rounded p-1.5 text-[var(--text-subtle)] hover:text-[var(--accent)]"
+                          aria-label={`Delete ${item.abbr}`}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const added = onToggleBookmark(item.id)
+                          toast.success(
+                            added ? `Saved ${item.abbr}` : `Removed ${item.abbr} from saved`,
+                          )
+                        }}
+                        className={`rounded p-1.5 transition-colors ${
+                          isSaved
+                            ? 'text-[var(--primary)]'
+                            : 'text-[var(--text-subtle)] hover:text-[var(--text)]'
+                        }`}
+                        aria-label={isSaved ? `Remove ${item.abbr} bookmark` : `Bookmark ${item.abbr}`}
+                      >
+                        <Bookmark className={`h-4 w-4 ${isSaved ? 'fill-current' : ''}`} />
+                      </button>
+                    </div>
                   </div>
-
-                  <h2 className="mt-2 text-sm font-semibold text-[var(--text)]">{item.meaning}</h2>
-
-                  {item.isErrorProne && item.safeAlternative ? (
-                    <div className="mt-2.5 space-y-1.5 rounded-lg border border-[var(--accent-border)] bg-[var(--accent-soft)] p-2.5 text-xs">
-                      <div className="text-[var(--text)]">
-                        <strong className="text-[var(--accent)]">Risk: </strong>
-                        {item.errorProneReason}
-                      </div>
-                      <div className="font-medium text-emerald-800 dark:text-emerald-300">
-                        <strong>Write instead: </strong>
-                        {item.safeAlternative}
-                      </div>
-                    </div>
-                  ) : null}
-
-                  <p className="mt-2 font-mono-data text-xs text-[var(--text-subtle)]">
-                    {item.contextExample}
-                  </p>
-                  <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-muted)]">
-                    {item.nursingNote}
-                  </p>
-                </article>
-              )
-            })}
+                )
+              })
+            )}
           </div>
         </>
       )}

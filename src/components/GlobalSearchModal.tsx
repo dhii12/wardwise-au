@@ -2,20 +2,24 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   AlertTriangle,
   BookA,
+  BookOpen,
   ClipboardCheck,
   FlaskConical,
   Pill,
   Search,
   X,
 } from 'lucide-react'
-import { MEDICAL_ABBREVIATIONS } from '../data/abbreviations'
+import { CURRICULUM_LESSONS } from '../data/curriculum'
 import { LAB_QUIZ_CASES } from '../data/labQuizCases'
 import { BLOOD_TESTS } from '../data/labs'
-import { MEDICATIONS } from '../data/medications'
+import type { MedicalAbbreviation, Medication } from '../types/clinical'
 
 interface GlobalSearchModalProps {
   open: boolean
   onClose: () => void
+  allMedications: Medication[]
+  allAbbreviations: MedicalAbbreviation[]
+  onSelectLesson: (id: string) => void
   onSelectMedication: (id: string) => void
   onSelectLab: (id: string) => void
   onSelectCase: (id: string) => void
@@ -23,17 +27,20 @@ interface GlobalSearchModalProps {
 }
 
 interface SearchHit {
-  type: 'med' | 'lab' | 'case' | 'abbr'
+  type: 'lesson' | 'med' | 'lab' | 'case' | 'abbr'
   id: string
   title: string
   subtitle: string
-  badge?: string
+  tag?: string
   danger?: boolean
 }
 
 export function GlobalSearchModal({
   open,
   onClose,
+  allMedications,
+  allAbbreviations,
+  onSelectLesson,
   onSelectMedication,
   onSelectLab,
   onSelectCase,
@@ -59,26 +66,28 @@ export function GlobalSearchModal({
     const q = query.trim().toLowerCase()
     if (!q) {
       return [
-        { type: 'med', id: 'furosemide', title: 'Furosemide (Lasix)', subtitle: 'Loop Diuretic · Med-Surg', badge: 'S4' },
-        { type: 'med', id: 'enoxaparin', title: 'Enoxaparin (Clexane)', subtitle: 'LMWH Anticoagulant · APINCH High-Alert', badge: 'High-Alert', danger: true },
-        { type: 'lab', id: 'potassium', title: 'Potassium (K+)', subtitle: '3.5 – 5.2 mmol/L · Hyper/Hypokalaemia', badge: 'UEC' },
-        { type: 'lab', id: 'inr', title: 'INR', subtitle: '0.8 – 1.2 (Warfarin 2.0–3.0)', badge: 'COAGS' },
-        { type: 'case', id: 'case-hyperkalaemia-aki', title: 'Case: Hyperkalaemia & AKI on ACEi', subtitle: 'Interactive pathology panel quiz', badge: 'Quiz' },
-        { type: 'abbr', id: 'err-u-iu', title: 'U / IU — Error-Prone Abbreviation', subtitle: 'Write "units" in full (ACSQHC)', badge: 'Do Not Use', danger: true },
+        { type: 'lesson', id: CURRICULUM_LESSONS[0].id, title: 'Lesson 1.1: Australian Med Charts & APINCH', subtitle: 'Start guided course from the beginning', tag: 'Learn' },
+        { type: 'med', id: 'furosemide', title: 'Furosemide (Lasix)', subtitle: 'Loop Diuretic · Med-Surg', tag: 'S4' },
+        { type: 'med', id: 'enoxaparin', title: 'Enoxaparin (Clexane)', subtitle: 'LMWH Anticoagulant · APINCH High-Alert', tag: 'High-Alert', danger: true },
+        { type: 'lab', id: 'potassium', title: 'Potassium (K+)', subtitle: '3.5 – 5.2 mmol/L · Hyper/Hypokalaemia', tag: 'UEC' },
+        { type: 'case', id: 'case-hyperkalaemia-aki', title: 'Case: Hyperkalaemia & AKI on ACEi', subtitle: 'Interactive SI pathology panel quiz', tag: 'Quiz' },
+        { type: 'abbr', id: 'err-u-iu', title: 'U / IU — Error-Prone Abbreviation', subtitle: 'Write "units" in full (ACSQHC)', tag: 'Do Not Use', danger: true },
       ]
     }
 
     const hits: SearchHit[] = []
 
-    for (const m of MEDICATIONS) {
+    for (const m of allMedications) {
       const hay = `${m.genericName} ${m.brandNamesAU.join(' ')} ${m.drugClass} ${m.indications.join(' ')} ${m.plainEnglishSummary}`.toLowerCase()
       if (hay.includes(q)) {
         hits.push({
           type: 'med',
           id: m.id,
-          title: `${m.genericName} (${m.brandNamesAU.slice(0, 2).join(', ')})`,
+          title: m.brandNamesAU.length > 0
+            ? `${m.genericName} (${m.brandNamesAU.slice(0, 2).join(', ')})`
+            : m.genericName,
           subtitle: m.drugClass,
-          badge: m.highAlert ? 'High-Alert' : m.schedule,
+          tag: m.isCustom ? 'Custom' : m.highAlert ? 'High-Alert' : m.schedule,
           danger: m.highAlert,
         })
       }
@@ -92,7 +101,21 @@ export function GlobalSearchModal({
           id: l.id,
           title: `${l.name} (${l.shortCode})`,
           subtitle: `Normal: ${l.normalRangeText}`,
-          badge: l.unit,
+          tag: l.unit,
+        })
+      }
+    }
+
+    for (const a of allAbbreviations) {
+      const hay = `${a.abbr} ${a.meaning} ${a.nursingNote}`.toLowerCase()
+      if (hay.includes(q)) {
+        hits.push({
+          type: 'abbr',
+          id: a.id,
+          title: `${a.abbr} — ${a.meaning}`,
+          subtitle: a.safeAlternative ? `Safe: ${a.safeAlternative}` : a.contextExample,
+          tag: a.isCustom ? 'Custom' : a.isErrorProne ? 'Do Not Use' : 'Abbr',
+          danger: Boolean(a.isErrorProne),
         })
       }
     }
@@ -105,33 +128,33 @@ export function GlobalSearchModal({
           id: c.id,
           title: c.title,
           subtitle: c.panelName,
-          badge: 'Lab Case',
+          tag: 'Lab Case',
         })
       }
     }
 
-    for (const a of MEDICAL_ABBREVIATIONS) {
-      const hay = `${a.abbr} ${a.meaning} ${a.nursingNote}`.toLowerCase()
+    for (const lesson of CURRICULUM_LESSONS) {
+      const hay = `${lesson.title} ${lesson.moduleTitle} ${lesson.summary}`.toLowerCase()
       if (hay.includes(q)) {
         hits.push({
-          type: 'abbr',
-          id: a.id,
-          title: `${a.abbr} — ${a.meaning}`,
-          subtitle: a.safeAlternative ? `Safe: ${a.safeAlternative}` : a.contextExample,
-          badge: a.isErrorProne ? 'Do Not Use' : 'Abbr',
-          danger: Boolean(a.isErrorProne),
+          type: 'lesson',
+          id: lesson.id,
+          title: `Lesson ${lesson.lessonNumber}: ${lesson.title}`,
+          subtitle: lesson.moduleTitle,
+          tag: 'Learn',
         })
       }
     }
 
-    return hits.slice(0, 18)
-  }, [query])
+    return hits.slice(0, 20)
+  }, [query, allMedications, allAbbreviations])
 
   if (!open) return null
 
   const handleSelect = (hit: SearchHit) => {
     onClose()
-    if (hit.type === 'med') onSelectMedication(hit.id)
+    if (hit.type === 'lesson') onSelectLesson(hit.id)
+    else if (hit.type === 'med') onSelectMedication(hit.id)
     else if (hit.type === 'lab') onSelectLab(hit.id)
     else if (hit.type === 'case') onSelectCase(hit.id)
     else onSelectAbbreviation(hit.id)
@@ -139,31 +162,31 @@ export function GlobalSearchModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center bg-slate-950/50 px-3 pt-14 sm:pt-20"
+      className="fixed inset-0 z-50 flex items-start justify-center bg-slate-950/35 px-3 pt-16 sm:pt-20"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
-      aria-label="Search medications, blood tests, and hospital abbreviations"
+      aria-label="Search WardWise AU"
     >
       <div
-        className="w-full max-w-2xl overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-xl"
+        className="w-full max-w-2xl overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--surface)] shadow-lg"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center gap-3 border-b border-[var(--border)] px-4 py-3">
+        <div className="flex items-center gap-2.5 border-b border-[var(--border)] px-4 py-3">
           <Search className="h-4 w-4 shrink-0 text-[var(--text-subtle)]" />
           <input
             ref={inputRef}
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search generic or AU brand (Lasix, Clexane, Keppra), lab (K+, INR), or abbr (NOF, GCS)..."
+            placeholder="Search drug, AU brand (Lasix, Clexane), lab (K+, INR), lesson, or abbreviation..."
             className="w-full bg-transparent text-sm text-[var(--text)] placeholder:text-[var(--text-subtle)] focus:outline-none"
           />
           {query && (
             <button
               type="button"
               onClick={() => setQuery('')}
-              className="rounded-md p-1 text-[var(--text-subtle)] hover:bg-[var(--bg)] hover:text-[var(--text)]"
+              className="rounded p-1 text-[var(--text-subtle)] hover:text-[var(--text)]"
               aria-label="Clear search"
             >
               <X className="h-4 w-4" />
@@ -172,66 +195,56 @@ export function GlobalSearchModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-md border border-[var(--border)] px-2 py-1 text-xs font-medium text-[var(--text-subtle)] hover:text-[var(--text)]"
+            className="rounded border border-[var(--border)] px-1.5 py-0.5 font-mono-data text-[11px] text-[var(--text-subtle)]"
           >
             Esc
           </button>
         </div>
 
-        <div className="max-h-[65vh] overflow-y-auto p-2">
-          <div className="px-2 pb-1.5 pt-1 text-xs font-medium text-[var(--text-subtle)]">
-            {query.trim() ? `${results.length} matches across WardWise AU` : 'Quick clinical lookups'}
-          </div>
+        <div className="max-h-[65vh] overflow-y-auto divide-y divide-[var(--border)]">
           {results.length === 0 ? (
             <div className="px-4 py-8 text-center text-sm text-[var(--text-muted)]">
-              No results found for "{query}". Try a generic name, Australian brand (e.g. Panadol,
-              Tazocin), SI lab code (K+, Hb, CRP), or hospital abbreviation.
+              No results found for "{query}".
             </div>
           ) : (
-            <ul className="space-y-1">
-              {results.map((hit) => (
-                <li key={`${hit.type}-${hit.id}`}>
-                  <button
-                    type="button"
-                    onClick={() => handleSelect(hit)}
-                    className="flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-left transition-colors hover:bg-[var(--bg)]"
-                  >
-                    <div className="flex min-w-0 items-start gap-2.5">
-                      <span className="mt-0.5 shrink-0 text-[var(--primary)]">
-                        {hit.type === 'med' && <Pill className="h-4 w-4" />}
-                        {hit.type === 'lab' && <FlaskConical className="h-4 w-4" />}
-                        {hit.type === 'case' && <ClipboardCheck className="h-4 w-4" />}
-                        {hit.type === 'abbr' &&
-                          (hit.danger ? (
-                            <AlertTriangle className="h-4 w-4 text-[var(--accent)]" />
-                          ) : (
-                            <BookA className="h-4 w-4" />
-                          ))}
-                      </span>
-                      <div className="min-w-0">
-                        <div className="truncate text-sm font-medium text-[var(--text)]">
-                          {hit.title}
-                        </div>
-                        <div className="truncate text-xs text-[var(--text-muted)]">
-                          {hit.subtitle}
-                        </div>
-                      </div>
+            results.map((hit) => (
+              <button
+                key={`${hit.type}-${hit.id}`}
+                type="button"
+                onClick={() => handleSelect(hit)}
+                className="flex w-full items-center justify-between gap-3 px-4 py-2.5 text-left transition-colors hover:bg-[var(--bg-subtle)]"
+              >
+                <div className="flex min-w-0 items-start gap-2.5">
+                  <span className="mt-0.5 shrink-0 text-[var(--primary)]">
+                    {hit.type === 'lesson' && <BookOpen className="h-4 w-4" />}
+                    {hit.type === 'med' && <Pill className="h-4 w-4" />}
+                    {hit.type === 'lab' && <FlaskConical className="h-4 w-4" />}
+                    {hit.type === 'case' && <ClipboardCheck className="h-4 w-4" />}
+                    {hit.type === 'abbr' &&
+                      (hit.danger ? (
+                        <AlertTriangle className="h-4 w-4 text-[var(--accent)]" />
+                      ) : (
+                        <BookA className="h-4 w-4" />
+                      ))}
+                  </span>
+                  <div className="min-w-0">
+                    <div className="truncate text-sm font-medium text-[var(--text)]">
+                      {hit.title}
                     </div>
-                    {hit.badge && (
-                      <span
-                        className={`shrink-0 rounded-md border px-2 py-0.5 font-mono-data text-[11px] font-medium ${
-                          hit.danger
-                            ? 'border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent)]'
-                            : 'border-[var(--border)] bg-[var(--surface-subtle)] text-[var(--text-muted)]'
-                        }`}
-                      >
-                        {hit.badge}
-                      </span>
-                    )}
-                  </button>
-                </li>
-              ))}
-            </ul>
+                    <div className="truncate text-xs text-[var(--text-muted)]">{hit.subtitle}</div>
+                  </div>
+                </div>
+                {hit.tag && (
+                  <span
+                    className={`shrink-0 font-mono-data text-[11px] font-medium ${
+                      hit.danger ? 'text-[var(--accent)]' : 'text-[var(--text-subtle)]'
+                    }`}
+                  >
+                    {hit.tag}
+                  </span>
+                )}
+              </button>
+            ))
           )}
         </div>
       </div>

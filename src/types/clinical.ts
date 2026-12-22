@@ -33,6 +33,7 @@ export interface Medication {
   redFlagAdverseEffects: string[]
   reversalAgent?: string
   linkedLabIds: string[]
+  isCustom?: boolean
   deepDive: {
     mechanismOfAction: string
     pharmacokinetics: string
@@ -140,9 +141,43 @@ export interface MedicalAbbreviation {
   settings: ClinicalSetting[]
   contextExample: string
   nursingNote: string
+  plausibleDistractors?: [string, string, string]
   isErrorProne?: boolean
   errorProneReason?: string
   safeAlternative?: string
+  isCustom?: boolean
+}
+
+export interface LessonCheckQuestion {
+  id: string
+  prompt: string
+  options: { id: string; text: string; rationale: string }[]
+  correctOptionId: string
+}
+
+export interface LessonSection {
+  heading: string
+  body: string
+  bullets?: string[]
+  clinicalRule?: string
+  comparisonRows?: { col1: string; col2: string; col3: string }[]
+  comparisonHeaders?: [string, string, string]
+}
+
+export interface CurriculumLesson {
+  id: string
+  moduleNumber: number
+  moduleTitle: string
+  lessonNumber: string
+  title: string
+  estimatedMinutes: number
+  summary: string
+  objectives: string[]
+  sections: LessonSection[]
+  linkedMedIds?: string[]
+  linkedLabIds?: string[]
+  linkedCaseIds?: string[]
+  checkQuestions: LessonCheckQuestion[]
 }
 
 export interface CustomWardItem {
@@ -171,14 +206,18 @@ export interface UserStudyState {
   mastery: Record<string, MasteryStatus>
   personalNotes: Record<string, string>
   completedCases: Record<string, CaseAttemptRecord>
+  completedLessons: string[]
   abbrQuizBest: {
     correct: number
     total: number
   }
   customItems: CustomWardItem[]
+  customMedications: Medication[]
+  customAbbreviations: MedicalAbbreviation[]
 }
 
 export type AppSection =
+  | 'learn'
   | 'medications'
   | 'labs'
   | 'quiz'

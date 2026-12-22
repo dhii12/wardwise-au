@@ -3,7 +3,9 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --bg: #f1f5f9;
+  color-scheme: light;
+  --bg: #ffffff;
+  --bg-subtle: #f8fafc;
   --surface: #ffffff;
   --surface-subtle: #f8fafc;
   --border: #e2e8f0;
@@ -12,7 +14,7 @@
   --primary-hover: #115e59;
   --primary-soft: #f0fdfa;
   --primary-border: #99f6e4;
-  --accent: #e11d48;
+  --accent: #be123c;
   --accent-soft: #fff1f2;
   --accent-border: #fecdd3;
   --warn: #b45309;
@@ -25,7 +27,9 @@
 }
 
 .dark {
+  color-scheme: dark;
   --bg: #0f172a;
+  --bg-subtle: #111c30;
   --surface: #1e293b;
   --surface-subtle: #162032;
   --border: #334155;
@@ -33,13 +37,13 @@
   --primary: #2dd4bf;
   --primary-hover: #14b8a6;
   --primary-soft: rgba(20, 184, 166, 0.12);
-  --primary-border: rgba(45, 212, 191, 0.35);
+  --primary-border: rgba(45, 212, 191, 0.32);
   --accent: #fb7185;
   --accent-soft: rgba(225, 29, 72, 0.14);
-  --accent-border: rgba(251, 113, 133, 0.35);
+  --accent-border: rgba(251, 113, 133, 0.32);
   --warn: #fbbf24;
   --warn-soft: rgba(245, 158, 11, 0.14);
-  --warn-border: rgba(251, 191, 36, 0.35);
+  --warn-border: rgba(251, 191, 36, 0.32);
   --text: #f1f5f9;
   --text-muted: #cbd5e1;
   --text-subtle: #94a3b8;
@@ -76,19 +80,41 @@ body {
 }
 
 .safe-pb {
-  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+  padding-bottom: max(0.45rem, env(safe-area-inset-bottom));
 }
 
-.surface-card {
-  background-color: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+/* Subtle custom scrollbars matching Anatomy Modality Map */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.35);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.55);
 }
 
-.surface-card-elevated {
+.clinical-sheet {
   background-color: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 10px;
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.07);
+  border-radius: 8px;
+}
+
+.clinical-callout-teal {
+  border-left: 3px solid var(--primary);
+  background-color: var(--bg-subtle);
+  padding: 0.875rem 1rem;
+  border-radius: 0 6px 6px 0;
+}
+
+.clinical-callout-red {
+  border-left: 3px solid var(--accent);
+  background-color: var(--accent-soft);
+  padding: 0.875rem 1rem;
+  border-radius: 0 6px 6px 0;
 }

@@ -36,14 +36,14 @@ export function StudyControls({
 
   const handleBookmark = () => {
     const added = onToggleBookmark()
-    toast.success(added ? `Saved ${itemLabel} to Study Hub` : `Removed ${itemLabel} from bookmarks`)
+    toast.success(added ? `Saved ${itemLabel}` : `Removed ${itemLabel} from saved`)
   }
 
   const handleMastery = (target: MasteryStatus) => {
     const next = mastery === target ? null : target
     onSetMastery(next)
     if (next === 'confident') toast.success(`Marked ${itemLabel} as Confident`)
-    else if (next === 'review') toast.info(`Added ${itemLabel} to Needs Review queue`)
+    else if (next === 'review') toast.info(`Added ${itemLabel} to Needs Review`)
   }
 
   const handleSave = () => {
@@ -57,23 +57,23 @@ export function StudyControls({
         <button
           type="button"
           onClick={handleBookmark}
-          className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
+          className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-medium transition-colors ${
             isBookmarked
-              ? 'border-[var(--primary-border)] bg-[var(--primary-soft)] text-[var(--primary)]'
-              : 'border-[var(--border)] bg-[var(--surface-subtle)] text-[var(--text-muted)] hover:text-[var(--text)]'
+              ? 'border-[var(--primary)] bg-[var(--primary-soft)] text-[var(--primary)]'
+              : 'border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] hover:text-[var(--text)]'
           }`}
         >
           <Bookmark className={`h-3.5 w-3.5 ${isBookmarked ? 'fill-current' : ''}`} />
-          <span>{isBookmarked ? 'Bookmarked' : 'Bookmark'}</span>
+          <span>{isBookmarked ? 'Saved' : 'Save'}</span>
         </button>
 
         <button
           type="button"
           onClick={() => handleMastery('confident')}
-          className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
+          className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-medium transition-colors ${
             mastery === 'confident'
-              ? 'border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-700/60 dark:bg-emerald-950/50 dark:text-emerald-300'
-              : 'border-[var(--border)] bg-[var(--surface-subtle)] text-[var(--text-muted)] hover:text-[var(--text)]'
+              ? 'border-emerald-600 bg-emerald-50 text-emerald-800 dark:border-emerald-600 dark:bg-emerald-950/50 dark:text-emerald-300'
+              : 'border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] hover:text-[var(--text)]'
           }`}
         >
           <CheckCircle2 className="h-3.5 w-3.5" />
@@ -83,10 +83,10 @@ export function StudyControls({
         <button
           type="button"
           onClick={() => handleMastery('review')}
-          className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
+          className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-medium transition-colors ${
             mastery === 'review'
-              ? 'border-[var(--warn-border)] bg-[var(--warn-soft)] text-[var(--warn)]'
-              : 'border-[var(--border)] bg-[var(--surface-subtle)] text-[var(--text-muted)] hover:text-[var(--text)]'
+              ? 'border-[var(--warn)] bg-[var(--warn-soft)] text-[var(--warn)]'
+              : 'border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] hover:text-[var(--text)]'
           }`}
         >
           <RotateCcw className="h-3.5 w-3.5" />
@@ -96,32 +96,32 @@ export function StudyControls({
         <button
           type="button"
           onClick={() => setNoteOpen((v) => !v)}
-          className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
+          className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-medium transition-colors ${
             noteOpen || note
-              ? 'border-[var(--border-strong)] bg-[var(--bg)] text-[var(--text)]'
-              : 'border-[var(--border)] bg-[var(--surface-subtle)] text-[var(--text-muted)] hover:text-[var(--text)]'
+              ? 'border-[var(--border-strong)] bg-[var(--bg-subtle)] text-[var(--text)]'
+              : 'border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] hover:text-[var(--text)]'
           }`}
         >
           <StickyNote className="h-3.5 w-3.5" />
-          <span>{note ? 'Edit Ward Note' : 'Add Ward Note'}</span>
+          <span>{note ? 'Edit Note' : 'Add Note'}</span>
         </button>
       </div>
 
       {noteOpen && (
-        <div className="rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] p-3">
+        <div className="rounded-md border border-[var(--border)] bg-[var(--bg-subtle)] p-3">
           <label
             htmlFor={`note-${itemKey}`}
             className="mb-1.5 block text-xs font-medium text-[var(--text-muted)]"
           >
-            Personal ward pearl / hospital protocol note (saved on this device)
+            Personal ward note (stored locally)
           </label>
           <textarea
             id={`note-${itemKey}`}
             rows={2}
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
-            placeholder="e.g., Ward policy dilution, local smart-pump library name, or personal memory hook..."
-            className="w-full rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text)] placeholder:text-[var(--text-subtle)]"
+            placeholder="Local dilution policy, smart-pump note, or study tip..."
+            className="w-full rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-sm text-[var(--text)] placeholder:text-[var(--text-subtle)]"
           />
           <div className="mt-2 flex justify-end gap-2">
             {note && (
@@ -130,9 +130,9 @@ export function StudyControls({
                 onClick={() => {
                   setDraft('')
                   onSaveNote('')
-                  toast.info('Ward note removed')
+                  toast.info('Note cleared')
                 }}
-                className="rounded-md px-2.5 py-1 text-xs font-medium text-[var(--text-subtle)] hover:text-[var(--text)]"
+                className="rounded-md px-2.5 py-1 text-xs text-[var(--text-subtle)] hover:text-[var(--text)]"
               >
                 Clear
               </button>
@@ -140,7 +140,7 @@ export function StudyControls({
             <button
               type="button"
               onClick={handleSave}
-              className="rounded-md bg-[var(--primary)] px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-[var(--primary-hover)] dark:text-slate-950"
+              className="rounded-md bg-[var(--primary)] px-3 py-1 text-xs font-medium text-white hover:bg-[var(--primary-hover)] dark:text-slate-950"
             >
               Save Note
             </button>

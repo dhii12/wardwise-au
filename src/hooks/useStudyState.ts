@@ -1,35 +1,43 @@
 import { useCallback, useEffect, useState } from 'react'
-import type { CustomWardItem, MasteryStatus, UserStudyState } from '../types/clinical'
+import type {
+  CustomWardItem,
+  MasteryStatus,
+  MedicalAbbreviation,
+  Medication,
+  UserStudyState,
+} from '../types/clinical'
 
-const STORAGE_KEY = 'wardwise-au-study-state-v1'
-
-function getInitialTheme(): 'light' | 'dark' {
-  if (typeof window === 'undefined') return 'light'
-  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
-}
+const STORAGE_KEY = 'wardwise-au-study-state-v2'
+const LEGACY_STORAGE_KEY = 'wardwise-au-study-state-v1'
 
 function createDefaultState(): UserStudyState {
   return {
-    theme: getInitialTheme(),
+    theme: 'light',
     bookmarkedMeds: [],
     bookmarkedLabs: [],
     bookmarkedAbbrs: [],
     mastery: {},
     personalNotes: {},
     completedCases: {},
+    completedLessons: [],
     abbrQuizBest: { correct: 0, total: 0 },
     customItems: [],
+    customMedications: [],
+    customAbbreviations: [],
   }
 }
 
 function loadState(): UserStudyState {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY)
+    const rawV2 = localStorage.getItem(STORAGE_KEY)
+    const raw = rawV2 ?? localStorage.getItem(LEGACY_STORAGE_KEY)
     if (!raw) return createDefaultState()
     const parsed = JSON.parse(raw) as Partial<UserStudyState>
     return {
       ...createDefaultState(),
       ...parsed,
+      // Default cleanly to white/light interface when migrating from v1
+      theme: rawV2 && parsed.theme === 'dark' ? 'dark' : 'light',
       bookmarkedMeds: Array.isArray(parsed.bookmarkedMeds) ? parsed.bookmarkedMeds : [],
       bookmarkedLabs: Array.isArray(parsed.bookmarkedLabs) ? parsed.bookmarkedLabs : [],
       bookmarkedAbbrs: Array.isArray(parsed.bookmarkedAbbrs) ? parsed.bookmarkedAbbrs : [],
@@ -40,11 +48,16 @@ function loadState(): UserStudyState {
         parsed.completedCases && typeof parsed.completedCases === 'object'
           ? parsed.completedCases
           : {},
+      completedLessons: Array.isArray(parsed.completedLessons) ? parsed.completedLessons : [],
       abbrQuizBest:
         parsed.abbrQuizBest && typeof parsed.abbrQuizBest.correct === 'number'
           ? parsed.abbrQuizBest
           : { correct: 0, total: 0 },
       customItems: Array.isArray(parsed.customItems) ? parsed.customItems : [],
+      customMedications: Array.isArray(parsed.customMedications) ? parsed.customMedications : [],
+      customAbbreviations: Array.isArray(parsed.customAbbreviations)
+        ? parsed.customAbbreviations
+        : [],
     }
   } catch {
     return createDefaultState()
@@ -75,23 +88,20 @@ export function useStudyState() {
     setState((prev) => ({ ...prev, theme: prev.theme === 'light' ? 'dark' : 'light' }))
   }, [])
 
-  const toggleBookmark = useCallback(
-    (kind: 'med' | 'lab' | 'abbr', id: string): boolean => {
-      let added = false
-      setState((prev) => {
-        const key =
-          kind === 'med' ? 'bookmarkedMeds' : kind === 'lab' ? 'bookmarkedLabs' : 'bookmarkedAbbrs'
-        const exists = prev[key].includes(id)
-        added = !exists
-        return {
-          ...prev,
-          [key]: exists ? prev[key].filter((x) => x !== id) : [...prev[key], id],
-        }
-      })
-      return added
-    },
-    [],
-  )
+  const toggleBookmark = useCallback((kind: 'med' | 'lab' | 'abbr', id: string): boolean => {
+    let added = false
+    setState((prev) => {
+      const key =
+        kind === 'med' ? 'bookmarkedMeds' : kind === 'lab' ? 'bookmarkedLabs' : 'bookmarkedAbbrs'
+      const exists = prev[key].includes(id)
+      added = !exists
+      return {
+        ...prev,
+        [key]: exists ? prev[key].filter((x) => x !== id) : [...prev[key], id],
+      }
+    })
+    return added
+  }, [])
 
   const setMasteryStatus = useCallback((key: string, status: MasteryStatus | null) => {
     setState((prev) => {
@@ -132,9 +142,27 @@ export function useStudyState() {
     }))
   }, [])
 
+  const toggleLessonComplete = useCallback((lessonId: string, forceComplete?: boolean) => {
+    setState((prev) => {
+      const exists = prev.completedLessons.includes(lessonId)
+      if (forceComplete === true) {
+        return exists
+          ? prev
+          : { ...prev, completedLessons: [...prev.completedLessons, lessonId] }
+      }
+      return {
+        ...prev,
+        completedLessons: exists
+          ? prev.completedLessons.filter((x) => x !== lessonId)
+          : [...prev.completedLessons, lessonId],
+      }
+    })
+  }, [])
+
   const recordAbbrQuizScore = useCallback((correct: number, total: number) => {
     setState((prev) => {
-      const prevPct = prev.abbrQuizBest.total > 0 ? prev.abbrQuizBest.correct / prev.abbrQuizBest.total : -1
+      const prevPct =
+        prev.abbrQuizBest.total > 0 ? prev.abbrQuizBest.correct / prev.abbrQuizBest.total : -1
       const nextPct = total > 0 ? correct / total : 0
       if (nextPct > prevPct || (nextPct === prevPct && total > prev.abbrQuizBest.total)) {
         return { ...prev, abbrQuizBest: { correct, total } }
@@ -162,10 +190,55 @@ export function useStudyState() {
     }))
   }, [])
 
+  const addCustomMedication = useCallback((med: Omit<Medication, 'id' | 'isCustom'>): Medication => {
+    const created: Medication = {
+      ...med,
+      id: `custom-med-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      isCustom: true,
+    }
+    setState((prev) => ({
+      ...prev,
+      customMedications: [created, ...prev.customMedications],
+    }))
+    return created
+  }, [])
+
+  const deleteCustomMedication = useCallback((id: string) => {
+    setState((prev) => ({
+      ...prev,
+      customMedications: prev.customMedications.filter((m) => m.id !== id),
+      bookmarkedMeds: prev.bookmarkedMeds.filter((x) => x !== id),
+    }))
+  }, [])
+
+  const addCustomAbbreviation = useCallback(
+    (abbr: Omit<MedicalAbbreviation, 'id' | 'isCustom'>): MedicalAbbreviation => {
+      const created: MedicalAbbreviation = {
+        ...abbr,
+        id: `custom-abbr-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        isCustom: true,
+      }
+      setState((prev) => ({
+        ...prev,
+        customAbbreviations: [created, ...prev.customAbbreviations],
+      }))
+      return created
+    },
+    [],
+  )
+
+  const deleteCustomAbbreviation = useCallback((id: string) => {
+    setState((prev) => ({
+      ...prev,
+      customAbbreviations: prev.customAbbreviations.filter((a) => a.id !== id),
+      bookmarkedAbbrs: prev.bookmarkedAbbrs.filter((x) => x !== id),
+    }))
+  }, [])
+
   const exportBackupJson = useCallback(() => {
     const payload = {
       app: 'WardWise AU',
-      schemaVersion: 1,
+      schemaVersion: 2,
       exportedAt: new Date().toISOString(),
       data: state,
     }
@@ -194,7 +267,16 @@ export function useStudyState() {
           data.completedCases && typeof data.completedCases === 'object'
             ? data.completedCases
             : prev.completedCases,
+        completedLessons: Array.isArray(data.completedLessons)
+          ? data.completedLessons
+          : prev.completedLessons,
         customItems: Array.isArray(data.customItems) ? data.customItems : prev.customItems,
+        customMedications: Array.isArray(data.customMedications)
+          ? data.customMedications
+          : prev.customMedications,
+        customAbbreviations: Array.isArray(data.customAbbreviations)
+          ? data.customAbbreviations
+          : prev.customAbbreviations,
       }))
       return { ok: true }
     } catch {
@@ -216,9 +298,14 @@ export function useStudyState() {
     setMasteryStatus,
     savePersonalNote,
     recordCaseCompletion,
+    toggleLessonComplete,
     recordAbbrQuizScore,
     addCustomItem,
     deleteCustomItem,
+    addCustomMedication,
+    deleteCustomMedication,
+    addCustomAbbreviation,
+    deleteCustomAbbreviation,
     exportBackupJson,
     importBackupJson,
     resetProgress,
