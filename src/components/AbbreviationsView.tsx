@@ -16,6 +16,7 @@ import { toast } from 'sonner'
 import { getAbbreviationSources } from '../data/legalAndSources'
 import type { AbbreviationCategory, MedicalAbbreviation } from '../types/clinical'
 import { ABBR_CATEGORY_LABELS } from '../types/clinical'
+import { scoreAbbreviationQuery } from '../utils/fuzzySearch'
 import { hapticSuccess, hapticTap, hapticWarning } from '../utils/nativeBridge'
 import { ABBR_CAT_ACTIVE_CLASSES, ABBR_CAT_BADGE_CLASSES } from '../utils/themeTones'
 import { PageGuideButton } from './PageGuideButton'
@@ -176,14 +177,25 @@ export function AbbreviationsView({
   const [score, setScore] = useState(0)
   const [finished, setFinished] = useState(false)
 
-  const filteredAbbrs = useMemo(() => {
+  const { filteredAbbrs, isClosestAbbrFallback } = useMemo(() => {
     const q = search.trim().toLowerCase()
-    return allAbbreviations.filter((a) => {
-      if (category !== 'all' && a.category !== category) return false
-      if (!q) return true
+    const scoped = allAbbreviations.filter((a) => category === 'all' || a.category === category)
+    if (!q) return { filteredAbbrs: scoped, isClosestAbbrFallback: false }
+
+    const exact = scoped.filter((a) => {
       const hay = `${a.abbr} ${a.meaning} ${a.nursingNote} ${a.contextExample} ${a.safeAlternative ?? ''}`.toLowerCase()
       return hay.includes(q)
     })
+    if (exact.length > 0) return { filteredAbbrs: exact, isClosestAbbrFallback: false }
+
+    const closest = scoped
+      .map((a) => scoreAbbreviationQuery(a, q))
+      .filter((s) => s.score >= 0.45)
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 8)
+      .map((s) => s.item)
+
+    return { filteredAbbrs: closest, isClosestAbbrFallback: closest.length > 0 }
   }, [allAbbreviations, search, category])
 
   const hiddenAbbrs = useMemo(
@@ -654,10 +666,19 @@ export function AbbreviationsView({
                   </button>
                 )}
                 <span className="font-mono-data text-xs text-[var(--text-subtle)]">
-                  {filteredAbbrs.length} shown
+                  {isClosestAbbrFallback
+                    ? `${filteredAbbrs.length} closest`
+                    : `${filteredAbbrs.length} shown`}
                 </span>
               </div>
             </div>
+
+            {isClosestAbbrFallback && (
+              <div className="rounded-xl border border-amber-200 bg-amber-50/70 px-3.5 py-2 text-xs text-amber-950 dark:border-amber-800/70 dark:bg-amber-950/35 dark:text-amber-200">
+                No exact match for <strong>"{search.trim()}"</strong> — showing closest hospital
+                abbreviations to what you typed.
+              </div>
+            )}
 
             {hiddenPanelOpen && hiddenAbbrs.length > 0 && (
               <div className="space-y-2.5 rounded-xl border border-amber-200 bg-amber-50/55 p-3.5 dark:border-amber-800/70 dark:bg-amber-950/30">

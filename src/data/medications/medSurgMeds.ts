@@ -1408,4 +1408,343 @@ export const MED_SURG_MEDICATIONS: Medication[] = [
       ],
     },
   },
+  {
+    id: 'sacubitril-valsartan',
+    genericName: 'Sacubitril + Valsartan',
+    brandNamesAU: ['Entresto'],
+    drugClass: 'ARNI (Angiotensin Receptor–Neprilysin Inhibitor)',
+    laymanClass: 'Modern Heart-Failure Protector (Helps Heart Pump & Relaxes Vessels)',
+    schedule: 'S4',
+    highAlert: false,
+    commonality: 'common',
+    settings: ['med-surg', 'acute-icu'],
+    routes: ['PO'],
+    plainEnglishSummary:
+      'A cornerstone modern heart-failure tablet combining two actions in one pill: valsartan blocks blood-vessel tightening while sacubitril boosts natural heart-protecting peptides that help clear fluid and reduce strain on a weak heart.',
+    indications: [
+      'Heart failure with reduced ejection fraction (HFrEF — core pillar of guideline therapy)',
+      'Chronic symptomatic heart failure under cardiology / physician management',
+    ],
+    preAdminChecks: [
+      'CRITICAL 36-HOUR WASHOUT RULE: NEVER administer within 36 hours of an ACE inhibitor (e.g., Ramipril, Perindopril) — combining or overlapping them risks severe, life-threatening angioedema (airway/tongue swelling)!',
+      'Check Blood Pressure (lying & standing) — Entresto lowers BP more strongly than ACEi/ARBs alone; question/escalate symptomatic hypotension!',
+      'Check UEC (Potassium K+ & eGFR/Creatinine) — risk of hyperkalaemia and acute renal decline (especially alongside Spironolactone or NSAIDs).',
+      'Verify NO duplicate ARB (e.g., Candesartan, Irbesartan) is still charted alongside Entresto!',
+    ],
+    nursingConsiderations: [
+      'Dosed TWICE DAILY (BD); watch daily weights, ankle oedema, dyspnoea, and postural dizziness during up-titration.',
+      'LAB PEARL: Sacubitril slows BNP breakdown, so serum BNP levels rise artificially on Entresto — Australian hospitals monitor NT-proBNP instead to track heart failure response!',
+      'Avoid concurrent NSAIDs ("Triple Whammy" kidney injury) and avoid potassium-salt substitutes unless prescribed.',
+      'Re-assess closely during intercurrent vomiting/diarrhoea or sepsis ("sick-day" hypotension/AKI risk — escalate to MO).',
+    ],
+    redFlagAdverseEffects: [
+      'Angioedema (rapid swelling of lips, tongue, face, or throat — AIRWAY EMERGENCY; stop drug and escalate immediately!)',
+      'Symptomatic hypotension / syncope & falls',
+      'Hyperkalaemia (K+ > 5.5 mmol/L) and Acute Kidney Injury',
+    ],
+    linkedLabIds: ['potassium', 'creatinine', 'egfr', 'sodium'],
+    deepDive: {
+      mechanismOfAction:
+        'Dual therapy: Sacubitril inhibits neprilysin (preserving endogenous natriuretic peptides that promote vasodilation and sodium/water excretion) while Valsartan blocks AT1 angiotensin II receptors (preventing vasoconstriction, aldosterone release, and cardiac remodelling).',
+      pharmacokinetics:
+        'Taken BD with or without food; sacubitril is converted to active sacubitrilat (renally cleared) while valsartan is predominantly biliary-cleared. Avoid in severe hepatic impairment or pregnancy (teratogenic!).',
+      keyInteractions: [
+        'ACE inhibitors (Ramipril, Perindopril, Enalapril): STRICTLY CONTRAINDICATED within 36 hours (angioedema!).',
+        'Spironolactone, potassium supplements, trimethoprim: additive hyperkalaemia.',
+        'NSAIDs & loop diuretics: additive AKI / hypotension risk.',
+      ],
+      administrationPearls: [
+        'Available in Australia in three strengths (24/26 mg, 49/51 mg, 97/103 mg — often spoken as "Entresto 49/51 BD"); always confirm exact tablet strength on chart.',
+      ],
+    },
+  },
+  {
+    id: 'bisoprolol',
+    genericName: 'Bisoprolol',
+    brandNamesAU: ['Bicor', 'Bispro'],
+    drugClass: 'Highly Cardioselective Beta-1 Blocker',
+    laymanClass: 'Heart-Failure & Heart-Rate Slowing Medicine (Gentle Beta-Blocker)',
+    schedule: 'S4',
+    highAlert: false,
+    commonality: 'common',
+    settings: ['med-surg', 'acute-icu'],
+    routes: ['PO'],
+    plainEnglishSummary:
+      'A once-daily, highly heart-selective beta-blocker widely prescribed in Australian heart-failure and AF wards to slow a racing heart, calm adrenaline strain, and help the heart fill more efficiently.',
+    indications: [
+      'Heart failure with reduced ejection fraction (HFrEF — key survival pillar)',
+      'Atrial fibrillation rate control',
+      'Ischaemic heart disease / angina & hypertension',
+    ],
+    preAdminChecks: [
+      'Check Heart Rate and Blood Pressure BEFORE giving — verify local hold parameters (illustrative study check: question/hold if HR < 50–55 bpm, symptomatic bradycardia, or SBP < 90–100 mmHg).',
+      'Assess for acute decompensated heart failure (new bibasal crackles, worsening orthopnoea, sudden weight gain) or severe wheeze/bronchospasm — escalate before up-titrating!',
+      'Review ECG / cardiac history for 2nd- or 3rd-degree AV heart block.',
+    ],
+    nursingConsiderations: [
+      'Started "low and slow" in heart failure (illustrative study example: 1.25 mg daily titrating gradually over weeks) — mild transient fatigue can occur early on.',
+      'NEVER stop abruptly — sudden withdrawal triggers rebound tachycardia, worsening angina, or myocardial infarction!',
+      'More beta-1 cardioselective than carvedilol/propranolol (better tolerated in mild COPD), though still monitor carefully in reactive asthma.',
+      'In diabetic patients, beta-blockers can MASK warning signs of hypoglycaemia (tremor & palpitations — sweating usually remains!).',
+    ],
+    redFlagAdverseEffects: [
+      'Symptomatic bradycardia, high-grade AV block, or cardiogenic shock',
+      'Worsening acute pulmonary oedema / decompensated heart failure during rapid initiation',
+      'Hypotension, dizziness, or bronchospasm in severe asthma',
+    ],
+    linkedLabIds: ['potassium', 'bgl', 'egfr'],
+    deepDive: {
+      mechanismOfAction:
+        'Highly selective competitive antagonist of cardiac beta-1 adrenergic receptors — reduces SA-node firing, slows AV-node conduction, decreases myocardial oxygen demand, and blunts chronic maladaptive sympathetic stimulation in heart failure.',
+      pharmacokinetics:
+        'Balanced 50% hepatic / 50% renal clearance; long half-life (~10–12 h) supporting once-daily morning dosing.',
+      keyInteractions: [
+        'Verapamil, diltiazem, digoxin, amiodarone: additive severe bradycardia and AV heart block.',
+        'Insulin / sulfonylureas: masks tachycardia/tremor signs of hypoglycaemia.',
+      ],
+      administrationPearls: [
+        'Usually taken in the morning with or without food; check daily weights and breathlessness trends on heart-failure wards.',
+      ],
+    },
+  },
+  {
+    id: 'carvedilol',
+    genericName: 'Carvedilol',
+    brandNamesAU: ['Dilatrend', 'Kredex'],
+    drugClass: 'Non-Selective Beta + Alpha-1 Blocker',
+    laymanClass: 'Heart-Failure & Blood-Pressure Beta-Blocker (Also Relaxes Vessels)',
+    schedule: 'S4',
+    highAlert: false,
+    commonality: 'common',
+    settings: ['med-surg'],
+    routes: ['PO'],
+    plainEnglishSummary:
+      'A classic heart-failure beta-blocker (sibling to bisoprolol and metoprolol) that slows the heart AND relaxes blood vessels via alpha-1 blockade — great for weak hearts, but requires giving WITH FOOD to cut postural dizziness.',
+    indications: [
+      'Heart failure with reduced ejection fraction (HFrEF)',
+      'Left ventricular dysfunction post-myocardial infarction',
+      'Hypertension & portal hypertension prophylaxis (varices)',
+    ],
+    preAdminChecks: [
+      'Check Heart Rate AND lying/standing Blood Pressure — alpha-1 blockade causes stronger postural hypotension than bisoprolol/metoprolol!',
+      'Check respiratory history: NON-SELECTIVE beta-2 blockade can precipitate severe bronchospasm — generally AVOID in asthma!',
+      'Confirm meal timing: ALWAYS give WITH FOOD to slow peak absorption and minimise orthostatic dizziness.',
+    ],
+    nursingConsiderations: [
+      'Dosed TWICE DAILY (BD) with meals; start low and titrate slowly under medical guidance.',
+      'Monitor for fluid retention / weight gain during initiation, plus falls precautions when standing.',
+      'Never cease abruptly (rebound ischaemia/tachycardia) and remember it masks hypoglycaemia tremor/tachycardia.',
+    ],
+    redFlagAdverseEffects: [
+      'Severe bronchospasm / wheeze in patients with asthma or reactive airways',
+      'Marked orthostatic hypotension, syncope & falls',
+      'Symptomatic bradycardia, AV heart block, or worsening acute heart failure',
+    ],
+    linkedLabIds: ['bgl', 'potassium', 'alt'],
+    deepDive: {
+      mechanismOfAction:
+        'Blocks beta-1 (slows HR & protects myocardium), beta-2 (airway caution), AND alpha-1 vascular receptors (arterial vasodilation lowering afterload).',
+      pharmacokinetics:
+        'Extensive hepatic metabolism (CYP2D6); food slows absorption rate without reducing total bioavailability, smoothing out orthostatic BP dips.',
+      keyInteractions: [
+        'Diltiazem, verapamil, digoxin, amiodarone: severe bradycardia / AV block.',
+        'Beta-2 bronchodilators (salbutamol): antagonises bronchodilation.',
+      ],
+      administrationPearls: [
+        'Contrast cleanly with Bisoprolol: Bisoprolol = OD & beta-1 selective; Carvedilol = BD with food & non-selective beta + alpha-1.',
+      ],
+    },
+  },
+  {
+    id: 'spironolactone',
+    genericName: 'Spironolactone',
+    brandNamesAU: ['Aldactone', 'Spiractin'],
+    drugClass: 'Potassium-Sparing Diuretic (Aldosterone Antagonist / MRA)',
+    laymanClass: 'Heart-Protecting Water Pill (Holds Onto Potassium)',
+    schedule: 'S4',
+    highAlert: false,
+    commonality: 'common',
+    settings: ['med-surg'],
+    routes: ['PO'],
+    plainEnglishSummary:
+      'A gentle water pill and core heart-failure & liver-ascites protector that blocks aldosterone — unlike furosemide, it HOLDS ONTO potassium, making high K+ its biggest ward danger.',
+    indications: [
+      'Heart failure with reduced ejection fraction (HFrEF — core survival pillar alongside Entresto & Bisoprolol)',
+      'Cirrhosis with ascites / hepatic oedema',
+      'Resistant hypertension & primary hyperaldosteronism',
+    ],
+    preAdminChecks: [
+      'CHECK POTASSIUM (K+) AND eGFR / CREATININE BEFORE GIVING — high risk of life-threatening HYPERKALAEMIA (especially if K+ > 5.0 mmol/L or eGFR < 30 mL/min)!',
+      'Audit chart for potassium-stacking medicines: Entresto, Ramipril/Candesartan, oral/IV K+ supplements, NSAIDs, or trimethoprim.',
+      'Check Blood Pressure and daily weights / fluid balance.',
+    ],
+    nursingConsiderations: [
+      'Give in the MORNING with food (improves absorption and reduces nocturia).',
+      'Remember the classic pairing: Furosemide WASTES K+, while Spironolactone SAVES K+ — never assume all diuretics drop potassium!',
+      'Watch for hyponatraemia (Na+) and endocrine side effects on long-term therapy (gynaecomastia/breast tenderness in men — eplerenone is a selective alternative).',
+    ],
+    redFlagAdverseEffects: [
+      'Severe Hyperkalaemia (peaked T waves, bradycardia, lethal cardiac arrhythmias!)',
+      'Acute Kidney Injury & metabolic acidosis',
+      'Hyponatraemia and hypotension/dehydration',
+    ],
+    linkedLabIds: ['potassium', 'sodium', 'creatinine', 'egfr'],
+    deepDive: {
+      mechanismOfAction:
+        'Competitively blocks mineralocorticoid (aldosterone) receptors in the renal collecting duct (excreting Na+/water while sparing K+) and inhibits aldosterone-driven myocardial fibrosis in heart failure.',
+      pharmacokinetics:
+        'Converted to long-acting active metabolites (canrenone); peak diuretic/anti-aldosterone effect develops over 2–3 days.',
+      keyInteractions: [
+        'ACEi (Ramipril), ARBs (Candesartan), ARNI (Entresto), K+ supplements, Trimethoprim: severe Hyperkalaemia.',
+        'NSAIDs: blunt diuretic effect and precipitate AKI + hyperkalaemia.',
+        'Lithium: reduces renal clearance, raising lithium toxicity risk.',
+      ],
+      administrationPearls: [
+        'Advise patients to avoid salt substitutes (which are often potassium chloride!) while taking spironolactone.',
+      ],
+    },
+  },
+  {
+    id: 'empagliflozin',
+    genericName: 'Empagliflozin',
+    brandNamesAU: ['Jardiance'],
+    drugClass: 'SGLT2 Inhibitor (Cardiorenal & Antidiabetic Agent)',
+    laymanClass: 'Heart, Kidney & Blood-Sugar Protector (Flushes Extra Sugar in Urine)',
+    schedule: 'S4',
+    highAlert: false,
+    commonality: 'common',
+    settings: ['med-surg', 'acute-icu'],
+    routes: ['PO'],
+    plainEnglishSummary:
+      'A modern heart-failure, kidney-protection, and Type 2 diabetes tablet that makes the kidneys flush excess glucose and sodium into urine — widely prescribed even to NON-diabetic heart failure patients, with a famous peri-op/sick-day ketoacidosis rule.',
+    indications: [
+      'Heart failure (both HFrEF and HFpEF — regardless of diabetes status!)',
+      'Chronic kidney disease (slows progression of kidney failure)',
+      'Type 2 diabetes mellitus (cardiovascular & glycaemic benefit)',
+    ],
+    preAdminChecks: [
+      'CHECK FASTING / SURGERY / SICK-DAY STATUS: Per Australian peri-operative (ADS/ANZCA) guidance, SGLT2 inhibitors MUST usually be withheld for 3 days before surgery/colonoscopy or during acute severe illness/vomiting/NBM to prevent Euglycaemic DKA!',
+      'Do NOT assume it is only for diabetes — if charted for Heart Failure or CKD with a normal BGL (e.g., 5.2 mmol/L), it rarely causes hypoglycaemia on its own; verify indication before holding!',
+      'Check hydration status, BP (mild osmotic diuresis), and renal function.',
+    ],
+    nursingConsiderations: [
+      'EUGLYCAEMIC DKA ALERT: If a patient on Jardiance (or sibling Dapagliflozin / Forxiga) develops nausea, vomiting, abdominal pain, fast breathing, or lethargy, CHECK BLOOD KETONES IMMEDIATELY even if their BGL is only 8–12 mmol/L!',
+      'Monitor for postural dizziness (especially when combined with Furosemide or Entresto) and educate patients on genital hygiene (sugar in urine increases thrush/UTI risk).',
+      'Note: Mild initial dip in eGFR on starting is often expected haemodynamic kidney offloading, but escalate sudden AKI or oliguria.',
+    ],
+    redFlagAdverseEffects: [
+      'EUGLYCAEMIC DIABETIC KETOACIDOSIS (DKA with normal/near-normal BGL — high blood ketones + metabolic acidosis!)',
+      'Volume depletion, orthostatic hypotension & AKI during intercurrent dehydration',
+      'Genital mycotic infections, severe UTI, or rare Fournier’s gangrene (perineal pain/redness/swelling + fever = surgical emergency!)',
+    ],
+    linkedLabIds: ['bgl', 'bicarbonate', 'ph', 'egfr', 'creatinine'],
+    deepDive: {
+      mechanismOfAction:
+        'Inhibits sodium–glucose co-transporter 2 (SGLT2) in the proximal renal tubule, increasing urinary excretion of glucose and sodium — reducing cardiac preload/afterload, intraglomerular pressure, and hospitalisations for heart failure.',
+      pharmacokinetics:
+        'Once-daily oral dosing (morning, with or without food); sibling SGLT2 inhibitor Dapagliflozin (Forxiga) shares the same cardiorenal benefits and exact same Euglycaemic DKA & 3-day pre-op hold rules.',
+      keyInteractions: [
+        'Loop diuretics (Furosemide) & Entresto: additive volume depletion / postural hypotension.',
+        'Insulin / sulfonylureas: monitor BGL when combined in diabetic patients.',
+      ],
+      administrationPearls: [
+        'Always flag SGLT2 inhibitors (Jardiance / Forxiga / Glyxambi / Jardiamet) prominently on pre-admission surgical checklists!',
+      ],
+    },
+  },
+  {
+    id: 'candesartan',
+    genericName: 'Candesartan',
+    brandNamesAU: ['Atacand', 'Candesan'],
+    drugClass: 'Angiotensin II Receptor Blocker (ARB)',
+    laymanClass: 'Blood Pressure & Heart/Kidney Protector (Cough-Free ACEi Cousin)',
+    schedule: 'S4',
+    highAlert: false,
+    commonality: 'common',
+    settings: ['med-surg'],
+    routes: ['PO'],
+    plainEnglishSummary:
+      'A widely used Australian blood-pressure and heart-failure medicine closely related to ACE inhibitors (like Ramipril) — delivers the same heart/kidney protection WITHOUT triggering the classic dry ACEi cough.',
+    indications: [
+      'Hypertension (high blood pressure)',
+      'Heart failure with reduced ejection fraction (when ACEi is not tolerated or Entresto is unsuitable)',
+      'Migraine prophylaxis (off-label specialist use in Australia)',
+    ],
+    preAdminChecks: [
+      'Check Blood Pressure (lying & standing) before administering.',
+      'Check UEC (Potassium K+, Creatinine & eGFR) — risk of hyperkalaemia and AKI, especially in dehydration or renal artery stenosis.',
+      'Verify NO duplicate ACE inhibitor (Ramipril/Perindopril) or ARNI (Entresto) is co-charted, and verify NO concurrent NSAID ("Triple Whammy" with diuretic!).',
+    ],
+    nursingConsiderations: [
+      'Often chosen when a patient develops a persistent dry tickly cough on Ramipril or Perindopril (ARBs do not raise bradykinin).',
+      'Watch closely during acute illness/gastroenteritis/sepsis ("sick-day" AKI & hypotension risk — escalate to MO regarding temporary hold).',
+      'Strictly contraindicated in pregnancy (foetal renal toxicity).',
+    ],
+    redFlagAdverseEffects: [
+      'Hyperkalaemia (K+ > 5.5 mmol/L)',
+      'Acute Kidney Injury (especially as part of Triple Whammy: ARB + Diuretic + NSAID)',
+      'Symptomatic hypotension / syncope & rare angioedema',
+    ],
+    linkedLabIds: ['potassium', 'creatinine', 'egfr'],
+    deepDive: {
+      mechanismOfAction:
+        'Selectively blocks angiotensin II type-1 (AT1) receptors on vascular smooth muscle and adrenal cortex — causing vasodilation and lowered aldosterone without blocking bradykinin breakdown (avoiding dry cough).',
+      pharmacokinetics:
+        'Prodrug (candesartan cilexetil) converted on absorption; long duration supporting once-daily dosing. Sibling Australian ARBs include Irbesartan (Avapro), Telmisartan (Micardis), and Valsartan.',
+      keyInteractions: [
+        'NSAIDs + Diuretics: "Triple Whammy" Acute Kidney Injury.',
+        'Spironolactone, potassium supplements, trimethoprim: Hyperkalaemia.',
+        'Lithium: reduces renal excretion → lithium toxicity.',
+      ],
+      administrationPearls: [
+        'Never combine an ARB (Candesartan/Irbesartan) with an ACE inhibitor or Entresto — dual RAAS blockade increases AKI and hyperkalaemia without added benefit.',
+      ],
+    },
+  },
+  {
+    id: 'atorvastatin',
+    genericName: 'Atorvastatin',
+    brandNamesAU: ['Lipitor', 'Trovas', 'Atorvachol'],
+    drugClass: 'HMG-CoA Reductase Inhibitor (Statin)',
+    laymanClass: 'Cholesterol-Lowering & Plaque-Stabilising Medicine',
+    schedule: 'S4',
+    highAlert: false,
+    commonality: 'common',
+    settings: ['med-surg', 'neuro'],
+    routes: ['PO'],
+    plainEnglishSummary:
+      'One of Australia’s most prescribed daily tablets after heart attacks, strokes, or for high cholesterol — lowers LDL ("bad") cholesterol and stabilises arterial plaques so they are less likely to rupture and clot.',
+    indications: [
+      'Secondary prevention post-MI, ACS, ischaemic stroke, or TIA (high-intensity therapy)',
+      'Primary cardiovascular risk reduction & hypercholesterolaemia',
+    ],
+    preAdminChecks: [
+      'Check baseline LFTs (ALT/AST) and assess for active liver disease.',
+      'Ask about unexplained diffuse muscle aches, weakness, or dark tea-coloured urine (statin myopathy / rare rhabdomyolysis — check CK!).',
+      'Review CYP3A4 drug interactions (clarithromycin, erythromycin, ciclosporin, high-dose grapefruit juice) which spike statin toxicity.',
+    ],
+    nursingConsiderations: [
+      'Unlike older short-acting simvastatin (which must be taken at night), atorvastatin and sibling rosuvastatin (Crestor) have long half-lives and can be taken at ANY consistent time of day!',
+      'Do NOT casually withhold long-term statins during hospital admission for ACS or stroke — continuity improves vascular outcomes.',
+      'Educate patients that mild transient aches should be reported rather than silently stopping treatment without medical advice.',
+    ],
+    redFlagAdverseEffects: [
+      'Rhabdomyolysis (rare but serious: severe diffuse muscle pain/weakness, dark brown myoglobinuria, markedly elevated CK & Acute Kidney Injury!)',
+      'Drug-induced transaminitis / hepatotoxicity (markedly elevated ALT/AST > 3× ULN)',
+    ],
+    linkedLabIds: ['alt', 'ast', 'creatinine', 'egfr'],
+    deepDive: {
+      mechanismOfAction:
+        'Competitively inhibits HMG-CoA reductase (the rate-limiting liver enzyme in cholesterol synthesis), upregulating hepatic LDL receptors to clear LDL cholesterol and exerting anti-inflammatory plaque-stabilising effects.',
+      pharmacokinetics:
+        'Metabolised predominantly by CYP3A4; long active half-life (~14–30 h). Sibling Rosuvastatin (Crestor) is less CYP3A4-dependent.',
+      keyInteractions: [
+        'Clarithromycin / erythromycin / itraconazole / ciclosporin: strong CYP3A4 inhibition markedly increases rhabdomyolysis risk (often pause statin during clarithromycin course!).',
+        'Gemfibrozil / colchicine: additive myopathy risk.',
+      ],
+      administrationPearls: [
+        'Check chart if a patient is newly prescribed Clarithromycin for community-acquired pneumonia — flag Atorvastatin/Simvastatin to the prescriber/pharmacist for temporary hold!',
+      ],
+    },
+  },
 ]

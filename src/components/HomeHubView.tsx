@@ -10,6 +10,11 @@ import type {
   Medication,
   UserStudyState,
 } from '../types/clinical'
+import {
+  rankMedicationsFuzzy,
+  scoreAbbreviationQuery,
+  scoreBloodTestQuery,
+} from '../utils/fuzzySearch'
 import { getLaymanDrugClass } from '../utils/laymanTerms'
 import { SECTION_TONES } from '../utils/themeTones'
 import { PageGuideButton } from './PageGuideButton'
@@ -75,9 +80,9 @@ export function HomeHubView({
     state.bookmarkedMeds.length + state.bookmarkedLabs.length + state.bookmarkedAbbrs.length
   const errorProneCount = allAbbreviations.filter((a) => a.isErrorProne).length
 
-  const instantHits = useMemo(() => {
+  const { instantHits, isClosestFallback } = useMemo(() => {
     const q = query.trim().toLowerCase()
-    if (!q) return []
+    if (!q) return { instantHits: [], isClosestFallback: false }
 
     const hits: {
       type: 'med' | 'lab' | 'abbr' | 'case' | 'lesson'
@@ -86,27 +91,24 @@ export function HomeHubView({
       meta: string
       badge: string
       badgeClass: string
+      isFuzzy?: boolean
     }[] = []
 
-    for (const m of allMedications) {
+    const medRanked = rankMedicationsFuzzy(allMedications, q)
+    for (const mHit of medRanked.matches.filter((x) => x.isExact).slice(0, 6)) {
+      const m = mHit.item
       const layman = getLaymanDrugClass(m)
-      if (
-        `${m.genericName} ${m.brandNamesAU.join(' ')} ${m.drugClass} ${layman}`
-          .toLowerCase()
-          .includes(q)
-      ) {
-        hits.push({
-          type: 'med',
-          id: m.id,
-          title:
-            m.brandNamesAU.length > 0
-              ? `${m.genericName} (${m.brandNamesAU.slice(0, 2).join(', ')})`
-              : m.genericName,
-          meta: layman ? `${m.drugClass} · ${layman}` : m.drugClass,
-          badge: m.highAlert ? 'High-Alert' : 'Medication',
-          badgeClass: m.highAlert ? SECTION_TONES.labs.badge : SECTION_TONES.medications.badge,
-        })
-      }
+      hits.push({
+        type: 'med',
+        id: m.id,
+        title:
+          m.brandNamesAU.length > 0
+            ? `${m.genericName} (${m.brandNamesAU.slice(0, 2).join(', ')})`
+            : m.genericName,
+        meta: layman ? `${m.drugClass} · ${layman}` : m.drugClass,
+        badge: m.highAlert ? 'High-Alert' : 'Medication',
+        badgeClass: m.highAlert ? SECTION_TONES.labs.badge : SECTION_TONES.medications.badge,
+      })
     }
 
     for (const l of BLOOD_TESTS) {
@@ -148,7 +150,78 @@ export function HomeHubView({
       }
     }
 
-    return hits.slice(0, 8)
+    if (hits.length > 0) {
+      return { instantHits: hits.slice(0, 8), isClosestFallback: false }
+    }
+
+    // Automatic closest-match fallback for typos or partial spellings!
+    const fuzzyCandidates: {
+      score: number
+      hit: (typeof hits)[number]
+    }[] = []
+
+    for (const mHit of medRanked.matches.slice(0, 5)) {
+      const m = mHit.item
+      const layman = getLaymanDrugClass(m)
+      fuzzyCandidates.push({
+        score: mHit.score + 0.04,
+        hit: {
+          type: 'med',
+          id: m.id,
+          title:
+            m.brandNamesAU.length > 0
+              ? `${m.genericName} (${m.brandNamesAU.slice(0, 2).join(', ')})`
+              : m.genericName,
+          meta: layman ? `${m.drugClass} · ${layman}` : m.drugClass,
+          badge: 'Closest Med',
+          badgeClass: 'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-300',
+          isFuzzy: true,
+        },
+      })
+    }
+
+    for (const l of BLOOD_TESTS) {
+      const scored = scoreBloodTestQuery(l, q)
+      if (scored.score >= 0.5) {
+        fuzzyCandidates.push({
+          score: scored.score,
+          hit: {
+            type: 'lab',
+            id: l.id,
+            title: `${l.name} (${l.shortCode})`,
+            meta: `Illustrative SI range: ${l.normalRangeText}`,
+            badge: 'Closest Lab',
+            badgeClass: 'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-300',
+            isFuzzy: true,
+          },
+        })
+      }
+    }
+
+    for (const a of allAbbreviations) {
+      const scored = scoreAbbreviationQuery(a, q)
+      if (scored.score >= 0.55) {
+        fuzzyCandidates.push({
+          score: scored.score,
+          hit: {
+            type: 'abbr',
+            id: a.id,
+            title: `${a.abbr} — ${a.meaning}`,
+            meta: a.isErrorProne ? `Write instead: ${a.safeAlternative}` : a.nursingNote,
+            badge: 'Closest Abbr',
+            badgeClass: 'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-300',
+            isFuzzy: true,
+          },
+        })
+      }
+    }
+
+    const sortedFuzzy = fuzzyCandidates
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 7)
+      .map((x) => x.hit)
+
+    return { instantHits: sortedFuzzy, isClosestFallback: sortedFuzzy.length > 0 }
   }, [query, allMedications, allAbbreviations])
 
   return (
@@ -199,7 +272,19 @@ export function HomeHubView({
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Quick lookup: try Lasix, water pill, painkiller, blood thinner, Potassium, INR, #NOF..."
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && instantHits.length > 0) {
+                e.preventDefault()
+                const top = instantHits[0]
+                setQuery('')
+                if (top.type === 'med') onSelectMedication(top.id)
+                else if (top.type === 'lab') onSelectLab(top.id)
+                else if (top.type === 'abbr') onSelectAbbreviation(top.id)
+                else if (top.type === 'case') onSelectCase(top.id)
+                else onSelectLesson(top.id)
+              }
+            }}
+            placeholder="Quick lookup: try Entresto, Bisoprolol, Endep, water pill, painkiller, Potassium (typos OK!)..."
             className="w-full rounded-xl border-2 border-[var(--border)] bg-[var(--surface)] py-3.5 pl-12 pr-10 text-[15px] text-[var(--text)] placeholder:text-[var(--text-subtle)] focus:border-teal-600 focus:outline-none"
           />
           {query && (
@@ -220,7 +305,14 @@ export function HomeHubView({
                   No direct matches for "{query}". You can add custom drugs or terms with Quick Add!
                 </div>
               ) : (
-                <div className="divide-y divide-[var(--border)]">
+                <div>
+                  {isClosestFallback && (
+                    <div className="border-b border-amber-200 bg-amber-50/75 px-4 py-2 text-xs font-medium text-amber-900 dark:border-amber-800/70 dark:bg-amber-950/40 dark:text-amber-200">
+                      No exact match for <strong>"{query.trim()}"</strong> — showing closest
+                      results to what you typed:
+                    </div>
+                  )}
+                  <div className="divide-y divide-[var(--border)]">
                   {instantHits.map((hit) => (
                     <button
                       key={`${hit.type}-${hit.id}`}
@@ -254,6 +346,7 @@ export function HomeHubView({
                       </span>
                     </button>
                   ))}
+                  </div>
                 </div>
               )}
             </div>

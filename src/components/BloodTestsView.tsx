@@ -18,6 +18,7 @@ import { BLOOD_TESTS } from '../data/labs'
 import { LAB_RANGE_STUDY_NOTE, getBloodTestSources } from '../data/legalAndSources'
 import type { BloodTest, LabPanelCategory, MasteryStatus, Medication } from '../types/clinical'
 import { LAB_PANEL_LABELS } from '../types/clinical'
+import { scoreBloodTestQuery } from '../utils/fuzzySearch'
 import { PANEL_ACTIVE_TAB_CLASSES, PANEL_BADGE_CLASSES } from '../utils/themeTones'
 import { PageGuideButton } from './PageGuideButton'
 import { PixelTestTube, PixelWarning } from './PixelIcons'
@@ -152,14 +153,25 @@ export function BloodTestsView({
     [allMedications],
   )
 
-  const filteredLabs = useMemo(() => {
+  const { filteredLabs, isClosestLabFallback } = useMemo(() => {
     const q = search.trim().toLowerCase()
-    return BLOOD_TESTS.filter((l) => {
-      if (panelFilter !== 'all' && l.panel !== panelFilter) return false
-      if (!q) return true
+    const scoped = BLOOD_TESTS.filter((l) => panelFilter === 'all' || l.panel === panelFilter)
+    if (!q) return { filteredLabs: scoped, isClosestLabFallback: false }
+
+    const exact = scoped.filter((l) => {
       const hay = `${l.name} ${l.shortCode} ${l.high.term} ${l.low.term} ${l.whatItMeasures}`.toLowerCase()
       return hay.includes(q)
     })
+    if (exact.length > 0) return { filteredLabs: exact, isClosestLabFallback: false }
+
+    const closest = scoped
+      .map((l) => scoreBloodTestQuery(l, q))
+      .filter((s) => s.score >= 0.42)
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 6)
+      .map((s) => s.item)
+
+    return { filteredLabs: closest, isClosestLabFallback: closest.length > 0 }
   }, [search, panelFilter])
 
   const activeLab: BloodTest | null = useMemo(() => {
@@ -252,9 +264,16 @@ export function BloodTestsView({
             )
           })}
           <span className="ml-auto font-mono-data text-xs text-[var(--text-subtle)]">
-            {filteredLabs.length} shown
+            {isClosestLabFallback ? `${filteredLabs.length} closest` : `${filteredLabs.length} shown`}
           </span>
         </div>
+
+        {isClosestLabFallback && (
+          <div className="rounded-xl border border-amber-200 bg-amber-50/70 px-3.5 py-2 text-xs text-amber-950 dark:border-amber-800/70 dark:bg-amber-950/35 dark:text-amber-200">
+            No exact match for <strong>"{search.trim()}"</strong> — showing closest blood tests to
+            what you typed.
+          </div>
+        )}
       </div>
 
       {/* Spacious Split View */}

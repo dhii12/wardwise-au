@@ -209,7 +209,22 @@ export const CURRICULUM_LESSONS: CurriculumLesson[] = [
           'Always remove an old GTN patch before applying a new one, wear gloves so you don’t absorb a nitrate headache, and enforce a 10–12 h overnight nitrate-free break to avoid tolerance.',
       },
     ],
-    linkedMedIds: ['furosemide', 'metoprolol', 'ramipril', 'amlodipine', 'gtn', 'digoxin', 'amiodarone'],
+    linkedMedIds: [
+      'furosemide',
+      'sacubitril-valsartan',
+      'bisoprolol',
+      'carvedilol',
+      'spironolactone',
+      'empagliflozin',
+      'candesartan',
+      'atorvastatin',
+      'metoprolol',
+      'ramipril',
+      'amlodipine',
+      'gtn',
+      'digoxin',
+      'amiodarone',
+    ],
     linkedLabIds: ['potassium', 'magnesium', 'creatinine', 'tsh'],
     checkQuestions: [
       {

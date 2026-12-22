@@ -7,6 +7,20 @@ const EXACT_LAYMAN_CLASS_MAP: Record<string, string> = {
   'Anticholinergic (Bladder Antispasmodic)': 'Overactive-Bladder Calmer (Reduces Spasms)',
   'Antidiabetic Hormone (Rapid & Long-Acting Insulins)': 'Blood-Sugar Lowering Hormone (Insulin)',
   'Antidote (Glutathione Precursor)': 'Paracetamol Overdose Liver-Rescue Antidote',
+  'Angiotensin II Receptor Blocker (ARB)':
+    'Blood Pressure & Heart/Kidney Protector (Cough-Free ACEi Cousin)',
+  'ARNI (Angiotensin Receptor–Neprilysin Inhibitor)':
+    'Modern Heart-Failure Protector (Helps Heart Pump & Relaxes Vessels)',
+  'Highly Cardioselective Beta-1 Blocker':
+    'Heart-Failure & Heart-Rate Slowing Medicine (Gentle Beta-Blocker)',
+  'HMG-CoA Reductase Inhibitor (Statin)':
+    'Cholesterol-Lowering & Plaque-Stabilising Medicine',
+  'Non-Selective Beta + Alpha-1 Blocker':
+    'Heart-Failure & Blood-Pressure Beta-Blocker (Also Relaxes Vessels)',
+  'Potassium-Sparing Diuretic (Aldosterone Antagonist / MRA)':
+    'Heart-Protecting Water Pill (Holds Onto Potassium)',
+  'SGLT2 Inhibitor (Cardiorenal & Antidiabetic Agent)':
+    'Heart, Kidney & Blood-Sugar Protector (Flushes Extra Sugar in Urine)',
   'Atypical Antidepressant (NaSSA — Noradrenergic & Specific Serotonergic)':
     'Sleep-Helping, Appetite-Boosting Mood Medicine',
   'Gabapentinoid (Neuropathic Pain & Seizure Modulator)':
@@ -46,7 +60,7 @@ const EXACT_LAYMAN_CLASS_MAP: Record<string, string> = {
   'First-Generation (Typical) Antipsychotic': 'Acute Agitation & Psychosis Calmer',
   'Gabapentinoid (Neuropathic Pain Modulator)': 'Nerve-Pain Calmer',
   'Glycopeptide Antibiotic': 'Targeted IV Antibiotic (Covers MRSA)',
-  'Loop Diuretic': 'Water / Fluid Pill (Helps You Pee Out Extra Fluid)',
+  'Loop Diuretic': 'Water Pill / Fluid Pill (Helps You Pee Out Extra Fluid)',
   'Low Molecular Weight Heparin (LMWH)': 'Injectable Blood Thinner (Clot Preventer)',
   'Mood Stabiliser': 'Mood-Balancing Medicine (Bipolar Care)',
   'Nitroimidazole Antibiotic (Anaerobic & Protozoal)': 'Gut & Anaerobic Infection Antibiotic',

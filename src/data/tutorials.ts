@@ -62,7 +62,7 @@ export const FULL_APP_QUICK_TOUR: QuickTourStep[] = [
     id: 'tour-medications',
     section: 'medications',
     badge: 'Medications',
-    title: '60 Australian Meds, Flashcards & Quick Add',
+    title: '67 Australian Meds, Flashcards & Quick Add',
     summary:
       'Browse common Med-Surg and specialty Neuro, Spinal, ICU, and Mental Health medications using Australian Approved Names alongside common AU brand tags.',
     highlights: [
@@ -253,7 +253,7 @@ export const PAGE_GUIDES: Record<AppSection, PageGuideDefinition> = {
     steps: [
       {
         title: 'Smart Multi-Filter Search Bar',
-        subtitle: 'Slice 60+ medications by ward setting or risk level',
+        subtitle: 'Slice 67+ medications by ward setting or risk level',
         description:
           'Combine free-text search (generic name, common AU brand, drug class, or indication) with 3 instant filter layers so you only study the drugs relevant to your current rotation.',
         featureBullets: [

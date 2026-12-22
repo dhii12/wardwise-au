@@ -74,7 +74,7 @@ In Xcode: select your **Team** under `Signing & Capabilities`, set version/build
 >
 > **What's inside:**
 > • **Guided Start-to-Finish Course:** 12 structured lessons covering Australian medication charts, ACSQHC APINCH high-risk safety concepts, specialty drug classes, SI pathology basics, and ward handover literacy.
-> • **60 Curated Medication Study Cards:** Australian Approved Names (generics), plain-English categories, common Australian brand tags, S2–S8 schedules, key safety checks, red-flag adverse effects, reversal agents, flashcards, hide/restore, and Quick Add for your own personal study notes.
+> • **67 Curated Medication Study Cards:** Australian Approved Names (generics), plain-English categories, common Australian brand tags, S2–S8 schedules, key safety checks, red-flag adverse effects, reversal agents, flashcards, hide/restore, typo-tolerant search, and Quick Add for your own personal study notes.
 > • **31 Illustrative SI Blood Test Guides:** Visual normal/abnormal/critical study scales across UEC, FBC, LFTs, Coags, Cardiac/Sepsis, CMP & Blood Gases — explaining what high vs. low patterns mean conceptually.
 > • **15 Multi-Stage Pathology Practice Cases + Rapid Drill:** Test your clinical reasoning with realistic Australian SI lab panels and Challenge Mode.
 > • **89 Hospital Abbreviations & Hard Acronym Quiz:** Includes ACSQHC Error-Prone ("Do Not Use") safety rules plus an acronym-matched multiple-choice drill and Quick Add.

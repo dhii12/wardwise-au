@@ -33,6 +33,7 @@ import type {
   Medication,
 } from '../types/clinical'
 import { SETTING_LABELS } from '../types/clinical'
+import { rankMedicationsFuzzy } from '../utils/fuzzySearch'
 import { getLaymanDrugClass } from '../utils/laymanTerms'
 import { hapticTap, shareStudyText } from '../utils/nativeBridge'
 import { SETTING_ACTIVE_TAB_CLASSES, SETTING_BADGE_CLASSES } from '../utils/themeTones'
@@ -132,18 +133,15 @@ export function MedicationsView({
   const [cardIndex, setCardIndex] = useState(0)
   const [cardFlipped, setCardFlipped] = useState(false)
 
-  const filteredMeds = useMemo(() => {
-    const q = search.trim().toLowerCase()
-    return allMedications.filter((m) => {
+  const searchResult = useMemo(() => {
+    const basePool = allMedications.filter((m) => {
       if (settingFilter !== 'all' && !m.settings.includes(settingFilter)) return false
       if (commonalityFilter !== 'all' && m.commonality !== commonalityFilter) return false
       if (highAlertOnly && !m.highAlert) return false
       if (bookmarkedOnly && !bookmarkedMeds.includes(m.id)) return false
-      if (!q) return true
-      const layman = getLaymanDrugClass(m)
-      const hay = `${m.genericName} ${m.brandNamesAU.join(' ')} ${m.drugClass} ${layman} ${m.indications.join(' ')} ${m.plainEnglishSummary} ${m.apinch ?? ''}`.toLowerCase()
-      return hay.includes(q)
+      return true
     })
+    return rankMedicationsFuzzy(basePool, search)
   }, [
     allMedications,
     search,
@@ -153,6 +151,12 @@ export function MedicationsView({
     bookmarkedOnly,
     bookmarkedMeds,
   ])
+
+  const filteredMeds = useMemo(() => searchResult.matches.map((m) => m.item), [searchResult])
+  const fuzzyMedIds = useMemo(
+    () => new Set(searchResult.matches.filter((m) => !m.isExact).map((m) => m.item.id)),
+    [searchResult],
+  )
 
   const hiddenMeds = useMemo(
     () => allUnfilteredMedications.filter((m) => hiddenMedIds.includes(m.id)),
@@ -554,7 +558,13 @@ export function MedicationsView({
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Filter by generic, AU brand (Lasix, Clexane), medical class, or plain term (painkiller, water pill, blood thinner)..."
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && filteredMeds.length > 0) {
+                  e.preventDefault()
+                  handleSelectMed(filteredMeds[0].id)
+                }
+              }}
+              placeholder="Search generic, AU brand (Entresto, Lasix, Endep), plain term (painkiller, water pill) — typos OK..."
               className="w-full rounded-lg border border-[var(--border)] bg-[var(--bg-subtle)] py-2.5 pl-10 pr-3 text-sm text-[var(--text)] placeholder:text-[var(--text-subtle)]"
             />
           </div>
@@ -683,9 +693,32 @@ export function MedicationsView({
             )
           })}
           <span className="ml-auto font-mono-data text-xs text-[var(--text-subtle)]">
-            {filteredMeds.length} shown
+            {search.trim() && !searchResult.hasExactMatches
+              ? `${filteredMeds.length} closest`
+              : `${filteredMeds.length} shown`}
           </span>
         </div>
+
+        {search.trim().length > 0 && !searchResult.hasExactMatches && filteredMeds.length > 0 && (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-200 bg-amber-50/70 px-3.5 py-2.5 text-xs text-amber-950 dark:border-amber-800/70 dark:bg-amber-950/35 dark:text-amber-200">
+            <span>
+              No exact match for <strong>"{search.trim()}"</strong> — showing closest medications to
+              what you typed.
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                setQaGeneric(search.trim())
+                setQuickAddOpen(true)
+                setFlashcardMode(false)
+              }}
+              className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-amber-300 bg-[var(--surface)] px-2.5 py-1 text-xs font-bold text-teal-800 hover:border-teal-500 dark:border-amber-700 dark:text-teal-300"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              <span>Quick Add "{search.trim()}"</span>
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Flashcard Mode */}
@@ -871,6 +904,11 @@ export function MedicationsView({
                           </span>
                           {isSaved && (
                             <Bookmark className="h-3.5 w-3.5 shrink-0 fill-current text-[var(--primary)]" />
+                          )}
+                          {fuzzyMedIds.has(med.id) && (
+                            <span className="shrink-0 rounded border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[10px] font-bold text-amber-800 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-300">
+                              Closest
+                            </span>
                           )}
                         </div>
                         <div className="mt-0.5 truncate text-xs text-[var(--text-muted)]">
