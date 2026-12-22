@@ -6,7 +6,10 @@ import {
   BookOpen,
   CheckCircle2,
   ClipboardCheck,
+  Compass,
   Download,
+  Eye,
+  EyeOff,
   FlaskConical,
   Pill,
   Plus,
@@ -38,6 +41,7 @@ import {
   scheduleDailyStudyReminder,
   shareStudyText,
 } from '../utils/nativeBridge'
+import { PageGuideButton } from './PageGuideButton'
 import { PixelBookmarkStar } from './PixelIcons'
 
 interface StudyHubViewProps {
@@ -51,11 +55,18 @@ interface StudyHubViewProps {
   onNavigateToAbbreviation: (id: string) => void
   onAddCustomItem: (item: Omit<CustomWardItem, 'id' | 'createdAt'>) => void
   onDeleteCustomItem: (id: string) => void
+  onUnhideMedication: (id: string) => void
+  onRestoreAllHiddenMedications: () => void
+  onUnhideAbbreviation: (id: string) => void
+  onRestoreAllHiddenAbbreviations: () => void
   onExportBackup: () => string
   onImportBackup: (raw: string) => { ok: boolean; error?: string }
   onResetProgress: () => void
   onUpdateStudyReminder: (settings: StudyReminderSettings) => void
   onOpenLegal: () => void
+  onOpenQuickTour: () => void
+  onOpenPageGuide: () => void
+  pageGuideUnseen?: boolean
 }
 
 export function StudyHubView({
@@ -69,11 +80,18 @@ export function StudyHubView({
   onNavigateToAbbreviation,
   onAddCustomItem,
   onDeleteCustomItem,
+  onUnhideMedication,
+  onRestoreAllHiddenMedications,
+  onUnhideAbbreviation,
+  onRestoreAllHiddenAbbreviations,
   onExportBackup,
   onImportBackup,
   onResetProgress,
   onUpdateStudyReminder,
   onOpenLegal,
+  onOpenQuickTour,
+  onOpenPageGuide,
+  pageGuideUnseen,
 }: StudyHubViewProps) {
   const [title, setTitle] = useState('')
   const [content, setContent] = useState('')
@@ -85,6 +103,10 @@ export function StudyHubView({
 
   const medById = Object.fromEntries(allMedications.map((m) => [m.id, m]))
   const abbrById = Object.fromEntries(allAbbreviations.map((a) => [a.id, a]))
+  const hiddenMeds = state.hiddenMedIds.map((id) => medById[id]).filter((m): m is Medication => Boolean(m))
+  const hiddenAbbrs = state.hiddenAbbrIds
+    .map((id) => abbrById[id])
+    .filter((a): a is MedicalAbbreviation => Boolean(a))
 
   const reviewItems = Object.entries(state.mastery)
     .filter(([, status]) => status === 'review')
@@ -210,9 +232,16 @@ export function StudyHubView({
           <PixelBookmarkStar size={30} />
         </span>
         <div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-[var(--text)]">
-            My Saved Notes &amp; Offline Backup
-          </h1>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h1 className="text-2xl font-extrabold tracking-tight text-[var(--text)]">
+              My Saved Notes &amp; Offline Backup
+            </h1>
+            <PageGuideButton
+              section="study-hub"
+              isUnseen={pageGuideUnseen}
+              onClick={onOpenPageGuide}
+            />
+          </div>
           <p className="mt-1 text-[15px] text-[var(--text-muted)]">
             Stored privately on this device. Export a JSON backup anytime to transfer bookmarks,
             custom medications, and abbreviations between devices.
@@ -520,6 +549,87 @@ export function StudyHubView({
         )}
       </section>
 
+      {/* Hidden Medications & Abbreviations Manager */}
+      {(hiddenMeds.length > 0 || hiddenAbbrs.length > 0) && (
+        <section className="clinical-sheet space-y-4 border-t-[3px] border-t-amber-500 p-5 dark:border-t-amber-400">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="flex items-center gap-2 text-sm font-semibold text-[var(--text)]">
+                <EyeOff className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+                <span>
+                  Hidden Items ({hiddenMeds.length} meds · {hiddenAbbrs.length} abbrs)
+                </span>
+              </h2>
+              <p className="mt-0.5 text-xs text-[var(--text-muted)]">
+                Hidden items are removed from your browse lists, search, flashcards, and quizzes. Tap
+                any chip below to restore it.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {hiddenMeds.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onRestoreAllHiddenMedications()
+                    toast.success('Restored all hidden medications')
+                  }}
+                  className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] px-2.5 py-1.5 text-xs font-semibold text-[var(--text)] hover:border-[var(--primary)]"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" />
+                  <span>Restore All Meds</span>
+                </button>
+              )}
+              {hiddenAbbrs.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onRestoreAllHiddenAbbreviations()
+                    toast.success('Restored all hidden abbreviations')
+                  }}
+                  className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] px-2.5 py-1.5 text-xs font-semibold text-[var(--text)] hover:border-[var(--primary)]"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" />
+                  <span>Restore All Abbrs</span>
+                </button>
+              )}
+            </div>
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            {hiddenMeds.map((m) => (
+              <button
+                key={`hm-${m.id}`}
+                type="button"
+                onClick={() => {
+                  onUnhideMedication(m.id)
+                  toast.success(`Restored ${m.genericName}`)
+                }}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--bg-subtle)] px-2.5 py-1.5 text-xs font-medium text-[var(--text)] hover:border-[var(--primary)] hover:text-[var(--primary)]"
+              >
+                <Eye className="h-3.5 w-3.5 text-[var(--primary)]" />
+                <span>{m.genericName}</span>
+                <span className="text-[10px] text-[var(--text-subtle)]">Med</span>
+              </button>
+            ))}
+            {hiddenAbbrs.map((a) => (
+              <button
+                key={`ha-${a.id}`}
+                type="button"
+                onClick={() => {
+                  onUnhideAbbreviation(a.id)
+                  toast.success(`Restored ${a.abbr}`)
+                }}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--bg-subtle)] px-2.5 py-1.5 text-xs font-medium text-[var(--text)] hover:border-[var(--primary)] hover:text-[var(--primary)]"
+              >
+                <Eye className="h-3.5 w-3.5 text-[var(--primary)]" />
+                <span className="font-mono-data font-semibold">{a.abbr}</span>
+                <span className="text-[10px] text-[var(--text-subtle)]">Abbr</span>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+
       {/* Backup & Reset */}
       <section className="clinical-sheet flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center">
         <div>
@@ -643,17 +753,27 @@ export function StudyHubView({
             </p>
           </div>
 
-          <div className="flex items-center justify-between gap-2 border-t border-[var(--border)] pt-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border)] pt-3">
             <span className="font-mono-data text-[11px] text-[var(--text-subtle)]">
               {LEGAL_METADATA.contentEdition} · {LEGAL_METADATA.lastReviewedLabel}
             </span>
-            <button
-              type="button"
-              onClick={onOpenLegal}
-              className="rounded-lg border border-teal-200 bg-teal-50 px-3 py-1.5 text-xs font-semibold text-teal-800 hover:bg-teal-100 dark:border-teal-800 dark:bg-teal-950/50 dark:text-teal-300"
-            >
-              Open Legal &amp; Sources
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={onOpenQuickTour}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-800 hover:bg-indigo-100 dark:border-indigo-800 dark:bg-indigo-950/50 dark:text-indigo-300"
+              >
+                <Compass className="h-3.5 w-3.5" />
+                <span>Replay Quick Tour</span>
+              </button>
+              <button
+                type="button"
+                onClick={onOpenLegal}
+                className="rounded-lg border border-teal-200 bg-teal-50 px-3 py-1.5 text-xs font-semibold text-teal-800 hover:bg-teal-100 dark:border-teal-800 dark:bg-teal-950/50 dark:text-teal-300"
+              >
+                Open Legal &amp; Sources
+              </button>
+            </div>
           </div>
         </section>
       </div>

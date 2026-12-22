@@ -2,8 +2,11 @@ import { useMemo, useState } from 'react'
 import {
   Bookmark,
   CheckCircle2,
+  Eye,
+  EyeOff,
   Plus,
   RefreshCw,
+  RotateCcw,
   Search,
   Trash2,
   X,
@@ -15,13 +18,19 @@ import type { AbbreviationCategory, MedicalAbbreviation } from '../types/clinica
 import { ABBR_CATEGORY_LABELS } from '../types/clinical'
 import { hapticSuccess, hapticTap, hapticWarning } from '../utils/nativeBridge'
 import { ABBR_CAT_ACTIVE_CLASSES, ABBR_CAT_BADGE_CLASSES } from '../utils/themeTones'
+import { PageGuideButton } from './PageGuideButton'
 import { PixelSpeechBubble, PixelTrophy, PixelWarning } from './PixelIcons'
 import { SourceCitationsBar } from './SourceCitationsBar'
 
 interface AbbreviationsViewProps {
   allAbbreviations: MedicalAbbreviation[]
+  allUnfilteredAbbreviations: MedicalAbbreviation[]
+  hiddenAbbrIds: string[]
   onAddAbbreviation: (abbr: Omit<MedicalAbbreviation, 'id' | 'isCustom'>) => MedicalAbbreviation
   onDeleteAbbreviation: (id: string) => void
+  onHideAbbreviation: (id: string) => void
+  onUnhideAbbreviation: (id: string) => void
+  onRestoreAllHiddenAbbreviations: () => void
   highlightedAbbrId: string | null
   initialQuizOpen?: boolean
   bookmarkedAbbrs: string[]
@@ -29,6 +38,8 @@ interface AbbreviationsViewProps {
   abbrQuizBest: { correct: number; total: number }
   onRecordQuizScore: (correct: number, total: number) => void
   onOpenLegal: () => void
+  onOpenPageGuide: () => void
+  pageGuideUnseen?: boolean
 }
 
 const CATEGORIES: ('all' | AbbreviationCategory)[] = [
@@ -121,8 +132,13 @@ function generateHardAbbrQuiz(pool: MedicalAbbreviation[], count = 10): AbbrQuiz
 
 export function AbbreviationsView({
   allAbbreviations,
+  allUnfilteredAbbreviations,
+  hiddenAbbrIds,
   onAddAbbreviation,
   onDeleteAbbreviation,
+  onHideAbbreviation,
+  onUnhideAbbreviation,
+  onRestoreAllHiddenAbbreviations,
   highlightedAbbrId,
   initialQuizOpen,
   bookmarkedAbbrs,
@@ -130,12 +146,15 @@ export function AbbreviationsView({
   abbrQuizBest,
   onRecordQuizScore,
   onOpenLegal,
+  onOpenPageGuide,
+  pageGuideUnseen,
 }: AbbreviationsViewProps) {
   const [viewMode, setViewMode] = useState<'glossary' | 'quiz'>(
     initialQuizOpen ? 'quiz' : 'glossary',
   )
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState<'all' | AbbreviationCategory>('all')
+  const [hiddenPanelOpen, setHiddenPanelOpen] = useState(false)
 
   // Quick Add state
   const [quickAddOpen, setQuickAddOpen] = useState(false)
@@ -166,6 +185,11 @@ export function AbbreviationsView({
       return hay.includes(q)
     })
   }, [allAbbreviations, search, category])
+
+  const hiddenAbbrs = useMemo(
+    () => allUnfilteredAbbreviations.filter((a) => hiddenAbbrIds.includes(a.id)),
+    [allUnfilteredAbbreviations, hiddenAbbrIds],
+  )
 
   const startQuiz = (scope: 'all' | AbbreviationCategory) => {
     setQuizScope(scope)
@@ -243,12 +267,19 @@ export function AbbreviationsView({
             <PixelSpeechBubble size={30} />
           </span>
           <div>
-            <h1 className="text-2xl font-extrabold tracking-tight text-[var(--text)]">
-              Hospital Abbreviations
-            </h1>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h1 className="text-2xl font-extrabold tracking-tight text-[var(--text)]">
+                Hospital Abbreviations
+              </h1>
+              <PageGuideButton
+                section="abbreviations"
+                isUnseen={pageGuideUnseen}
+                onClick={onOpenPageGuide}
+              />
+            </div>
             <p className="mt-1 text-[15px] text-[var(--text-muted)]">
               {allAbbreviations.length} ward abbreviations, ACSQHC error-prone safety rules, Quick
-              Add, and an acronym-matched quiz.
+              Add, hide/restore, and an acronym-matched quiz.
             </p>
           </div>
         </div>
@@ -607,10 +638,65 @@ export function AbbreviationsView({
                   </button>
                 )
               })}
-              <span className="ml-auto font-mono-data text-xs text-[var(--text-subtle)]">
-                {filteredAbbrs.length} shown
-              </span>
+              <div className="ml-auto flex items-center gap-2">
+                {hiddenAbbrs.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setHiddenPanelOpen((v) => !v)}
+                    className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold transition-colors ${
+                      hiddenPanelOpen
+                        ? 'border-amber-400 bg-amber-50 text-amber-900 dark:border-amber-700 dark:bg-amber-950/50 dark:text-amber-300'
+                        : 'border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] hover:text-[var(--text)]'
+                    }`}
+                  >
+                    <EyeOff className="h-3.5 w-3.5" />
+                    <span>Hidden ({hiddenAbbrs.length})</span>
+                  </button>
+                )}
+                <span className="font-mono-data text-xs text-[var(--text-subtle)]">
+                  {filteredAbbrs.length} shown
+                </span>
+              </div>
             </div>
+
+            {hiddenPanelOpen && hiddenAbbrs.length > 0 && (
+              <div className="space-y-2.5 rounded-xl border border-amber-200 bg-amber-50/55 p-3.5 dark:border-amber-800/70 dark:bg-amber-950/30">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-bold text-amber-900 dark:text-amber-200">
+                    Hidden Abbreviations ({hiddenAbbrs.length}) — Excluded from glossary, search &amp; quizzes
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onRestoreAllHiddenAbbreviations()
+                      setHiddenPanelOpen(false)
+                      toast.success('Restored all hidden abbreviations')
+                    }}
+                    className="inline-flex items-center gap-1 rounded-lg border border-amber-300 bg-[var(--surface)] px-2.5 py-1 text-xs font-semibold text-amber-900 hover:bg-amber-100 dark:border-amber-700 dark:text-amber-300"
+                  >
+                    <RotateCcw className="h-3 w-3" />
+                    <span>Restore All</span>
+                  </button>
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {hiddenAbbrs.map((ha) => (
+                    <button
+                      key={ha.id}
+                      type="button"
+                      onClick={() => {
+                        onUnhideAbbreviation(ha.id)
+                        toast.success(`Restored ${ha.abbr}`)
+                      }}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 text-xs font-medium text-[var(--text)] hover:border-[var(--primary)] hover:text-[var(--primary)]"
+                    >
+                      <Eye className="h-3.5 w-3.5 text-[var(--primary)]" />
+                      <span className="font-mono-data font-semibold">{ha.abbr}</span>
+                      <span className="text-[var(--text-subtle)]">— {ha.meaning}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Spacious Glossary Rows */}
@@ -684,6 +770,25 @@ export function AbbreviationsView({
                     </div>
 
                     <div className="flex shrink-0 items-center gap-1 self-end sm:self-start">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          void hapticTap('light')
+                          onHideAbbreviation(item.id)
+                          toast(`Hid "${item.abbr}" from your glossary`, {
+                            action: {
+                              label: 'Undo',
+                              onClick: () => onUnhideAbbreviation(item.id),
+                            },
+                          })
+                        }}
+                        className="rounded-lg p-1.5 text-[var(--text-subtle)] transition-colors hover:text-amber-700 dark:hover:text-amber-300"
+                        title="Hide this abbreviation if not relevant to your ward"
+                        aria-label={`Hide ${item.abbr}`}
+                      >
+                        <EyeOff className="h-4 w-4" />
+                      </button>
+
                       {item.isCustom && (
                         <button
                           type="button"

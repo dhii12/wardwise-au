@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
 import { LEGAL_METADATA } from '../data/legalAndSources'
 import type {
+  AppSection,
   CustomWardItem,
+  LearnTrackId,
   MasteryStatus,
   MedicalAbbreviation,
   Medication,
@@ -24,9 +26,13 @@ function createDefaultState(): UserStudyState {
     completedCases: {},
     completedLessons: [],
     abbrQuizBest: { correct: 0, total: 0 },
+    learnTrackQuizBest: {},
+    tutorialProgress: { fullTourSeen: false, viewedPageGuides: [] },
     customItems: [],
     customMedications: [],
     customAbbreviations: [],
+    hiddenMedIds: [],
+    hiddenAbbrIds: [],
   }
 }
 
@@ -56,11 +62,26 @@ function loadState(): UserStudyState {
         parsed.abbrQuizBest && typeof parsed.abbrQuizBest.correct === 'number'
           ? parsed.abbrQuizBest
           : { correct: 0, total: 0 },
+      learnTrackQuizBest:
+        parsed.learnTrackQuizBest && typeof parsed.learnTrackQuizBest === 'object'
+          ? parsed.learnTrackQuizBest
+          : {},
+      tutorialProgress:
+        parsed.tutorialProgress && typeof parsed.tutorialProgress === 'object'
+          ? {
+              fullTourSeen: Boolean(parsed.tutorialProgress.fullTourSeen),
+              viewedPageGuides: Array.isArray(parsed.tutorialProgress.viewedPageGuides)
+                ? parsed.tutorialProgress.viewedPageGuides
+                : [],
+            }
+          : { fullTourSeen: false, viewedPageGuides: [] },
       customItems: Array.isArray(parsed.customItems) ? parsed.customItems : [],
       customMedications: Array.isArray(parsed.customMedications) ? parsed.customMedications : [],
       customAbbreviations: Array.isArray(parsed.customAbbreviations)
         ? parsed.customAbbreviations
         : [],
+      hiddenMedIds: Array.isArray(parsed.hiddenMedIds) ? parsed.hiddenMedIds : [],
+      hiddenAbbrIds: Array.isArray(parsed.hiddenAbbrIds) ? parsed.hiddenAbbrIds : [],
     }
   } catch {
     return createDefaultState()
@@ -98,6 +119,30 @@ export function useStudyState() {
 
   const updateStudyReminder = useCallback((studyReminder: StudyReminderSettings) => {
     setState((prev) => ({ ...prev, studyReminder }))
+  }, [])
+
+  const markFullTourSeen = useCallback(() => {
+    setState((prev) => ({
+      ...prev,
+      tutorialProgress: {
+        fullTourSeen: true,
+        viewedPageGuides: prev.tutorialProgress?.viewedPageGuides ?? [],
+      },
+    }))
+  }, [])
+
+  const markPageGuideViewed = useCallback((section: AppSection) => {
+    setState((prev) => {
+      const existing = prev.tutorialProgress?.viewedPageGuides ?? []
+      if (existing.includes(section)) return prev
+      return {
+        ...prev,
+        tutorialProgress: {
+          fullTourSeen: prev.tutorialProgress?.fullTourSeen ?? false,
+          viewedPageGuides: [...existing, section],
+        },
+      }
+    })
   }, [])
 
   const toggleTheme = useCallback(() => {
@@ -187,6 +232,27 @@ export function useStudyState() {
     })
   }, [])
 
+  const recordLearnTrackQuizScore = useCallback(
+    (track: LearnTrackId, correct: number, total: number) => {
+      setState((prev) => {
+        const current = prev.learnTrackQuizBest?.[track]
+        const prevPct = current && current.total > 0 ? current.correct / current.total : -1
+        const nextPct = total > 0 ? correct / total : 0
+        if (nextPct > prevPct || (nextPct === prevPct && total > (current?.total ?? 0))) {
+          return {
+            ...prev,
+            learnTrackQuizBest: {
+              ...(prev.learnTrackQuizBest ?? {}),
+              [track]: { correct, total },
+            },
+          }
+        }
+        return prev
+      })
+    },
+    [],
+  )
+
   const addCustomItem = useCallback((item: Omit<CustomWardItem, 'id' | 'createdAt'>) => {
     const newItem: CustomWardItem = {
       ...item,
@@ -248,7 +314,46 @@ export function useStudyState() {
       ...prev,
       customAbbreviations: prev.customAbbreviations.filter((a) => a.id !== id),
       bookmarkedAbbrs: prev.bookmarkedAbbrs.filter((x) => x !== id),
+      hiddenAbbrIds: prev.hiddenAbbrIds.filter((x) => x !== id),
     }))
+  }, [])
+
+  const hideMedication = useCallback((id: string) => {
+    setState((prev) =>
+      prev.hiddenMedIds.includes(id)
+        ? prev
+        : { ...prev, hiddenMedIds: [...prev.hiddenMedIds, id] },
+    )
+  }, [])
+
+  const unhideMedication = useCallback((id: string) => {
+    setState((prev) => ({
+      ...prev,
+      hiddenMedIds: prev.hiddenMedIds.filter((x) => x !== id),
+    }))
+  }, [])
+
+  const restoreAllHiddenMedications = useCallback(() => {
+    setState((prev) => ({ ...prev, hiddenMedIds: [] }))
+  }, [])
+
+  const hideAbbreviation = useCallback((id: string) => {
+    setState((prev) =>
+      prev.hiddenAbbrIds.includes(id)
+        ? prev
+        : { ...prev, hiddenAbbrIds: [...prev.hiddenAbbrIds, id] },
+    )
+  }, [])
+
+  const unhideAbbreviation = useCallback((id: string) => {
+    setState((prev) => ({
+      ...prev,
+      hiddenAbbrIds: prev.hiddenAbbrIds.filter((x) => x !== id),
+    }))
+  }, [])
+
+  const restoreAllHiddenAbbreviations = useCallback(() => {
+    setState((prev) => ({ ...prev, hiddenAbbrIds: [] }))
   }, [])
 
   const exportBackupJson = useCallback(() => {
@@ -293,6 +398,10 @@ export function useStudyState() {
         customAbbreviations: Array.isArray(data.customAbbreviations)
           ? data.customAbbreviations
           : prev.customAbbreviations,
+        hiddenMedIds: Array.isArray(data.hiddenMedIds) ? data.hiddenMedIds : prev.hiddenMedIds,
+        hiddenAbbrIds: Array.isArray(data.hiddenAbbrIds)
+          ? data.hiddenAbbrIds
+          : prev.hiddenAbbrIds,
       }))
       return { ok: true }
     } catch {
@@ -307,6 +416,7 @@ export function useStudyState() {
       disclaimerAcceptedVersion: prev.disclaimerAcceptedVersion,
       disclaimerAcceptedAt: prev.disclaimerAcceptedAt,
       studyReminder: prev.studyReminder,
+      tutorialProgress: prev.tutorialProgress,
     }))
   }, [])
 
@@ -315,18 +425,27 @@ export function useStudyState() {
     toggleTheme,
     acceptDisclaimer,
     updateStudyReminder,
+    markFullTourSeen,
+    markPageGuideViewed,
     toggleBookmark,
     setMasteryStatus,
     savePersonalNote,
     recordCaseCompletion,
     toggleLessonComplete,
     recordAbbrQuizScore,
+    recordLearnTrackQuizScore,
     addCustomItem,
     deleteCustomItem,
     addCustomMedication,
     deleteCustomMedication,
     addCustomAbbreviation,
     deleteCustomAbbreviation,
+    hideMedication,
+    unhideMedication,
+    restoreAllHiddenMedications,
+    hideAbbreviation,
+    unhideAbbreviation,
+    restoreAllHiddenAbbreviations,
     exportBackupJson,
     importBackupJson,
     resetProgress,

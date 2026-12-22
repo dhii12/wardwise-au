@@ -20,6 +20,7 @@ import type { CaseAttemptRecord, ClinicalSetting, LabQuizCase } from '../types/c
 import { SETTING_LABELS } from '../types/clinical'
 import { hapticSuccess, hapticWarning } from '../utils/nativeBridge'
 import { SETTING_ACTIVE_TAB_CLASSES, SETTING_BADGE_CLASSES } from '../utils/themeTones'
+import { PageGuideButton } from './PageGuideButton'
 import { PixelClipboard, PixelTrophy } from './PixelIcons'
 import { SourceCitationsBar } from './SourceCitationsBar'
 
@@ -31,6 +32,8 @@ interface LabQuizViewProps {
   onNavigateToLab: (labId: string) => void
   onNavigateToMedication: (medId: string) => void
   onOpenLegal: () => void
+  onOpenPageGuide: () => void
+  pageGuideUnseen?: boolean
 }
 
 const SETTINGS: ('all' | ClinicalSetting)[] = [
@@ -102,6 +105,8 @@ export function LabQuizView({
   onNavigateToLab,
   onNavigateToMedication,
   onOpenLegal,
+  onOpenPageGuide,
+  pageGuideUnseen,
 }: LabQuizViewProps) {
   const [mode, setMode] = useState<'cases' | 'rapid'>('cases')
   const [settingFilter, setSettingFilter] = useState<'all' | ClinicalSetting>('all')
@@ -552,9 +557,16 @@ export function LabQuizView({
             <PixelClipboard size={30} />
           </span>
           <div>
-            <h1 className="text-2xl font-extrabold tracking-tight text-[var(--text)]">
-              Blood Test Case Quizzes
-            </h1>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h1 className="text-2xl font-extrabold tracking-tight text-[var(--text)]">
+                Blood Test Case Quizzes
+              </h1>
+              <PageGuideButton
+                section="quiz"
+                isUnseen={pageGuideUnseen}
+                onClick={onOpenPageGuide}
+              />
+            </div>
             <p className="mt-1 text-[15px] text-[var(--text-muted)]">
               Interpret illustrative Australian SI pathology panels, spot medication risks, and
               practise clinical reasoning ({completedCount}/{LAB_QUIZ_CASES.length} completed).

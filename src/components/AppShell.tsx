@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { ArrowLeft, Search, ShieldCheck } from 'lucide-react'
+import { ArrowLeft, HelpCircle, Search, ShieldCheck } from 'lucide-react'
 import type { AppSection } from '../types/clinical'
 import { hapticSelection } from '../utils/nativeBridge'
 import { SECTION_TONES } from '../utils/themeTones'
@@ -20,6 +20,7 @@ interface AppShellProps {
   activeSection: AppSection
   onChangeSection: (section: AppSection) => void
   onOpenSearch: () => void
+  onOpenTutorial: () => void
   onOpenLegal: () => void
   theme: 'light' | 'dark'
   onToggleTheme: () => void
@@ -74,6 +75,7 @@ export function AppShell({
   activeSection,
   onChangeSection,
   onOpenSearch,
+  onOpenTutorial,
   onOpenLegal,
   theme,
   onToggleTheme,
@@ -171,6 +173,17 @@ export function AppShell({
             >
               <Search className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Search</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={onOpenTutorial}
+              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-2.5 text-xs font-semibold text-[var(--text-muted)] transition-colors hover:border-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300"
+              title="Open Quick App Tour or In-Depth Page Guide"
+              aria-label="Open app tour and page guides"
+            >
+              <HelpCircle className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+              <span className="hidden xl:inline">Guide</span>
             </button>
 
             <button

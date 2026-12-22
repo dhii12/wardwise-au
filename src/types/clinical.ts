@@ -20,6 +20,7 @@ export interface Medication {
   genericName: string
   brandNamesAU: string[]
   drugClass: string
+  laymanClass?: string
   schedule: DrugSchedule
   apinch?: ApinchCategory
   highAlert: boolean
@@ -204,11 +205,29 @@ export interface StudyReminderSettings {
   minute: number
 }
 
+export interface TutorialProgress {
+  fullTourSeen: boolean
+  viewedPageGuides: AppSection[]
+}
+
+export type LearnTrackId =
+  | 'all'
+  | 'medications'
+  | 'labs'
+  | 'abbreviations'
+  | 'safety-handover'
+
+export interface QuizBestScore {
+  correct: number
+  total: number
+}
+
 export interface UserStudyState {
   theme: 'light' | 'dark'
   disclaimerAcceptedVersion?: string
   disclaimerAcceptedAt?: string
   studyReminder?: StudyReminderSettings
+  tutorialProgress?: TutorialProgress
   bookmarkedMeds: string[]
   bookmarkedLabs: string[]
   bookmarkedAbbrs: string[]
@@ -216,13 +235,13 @@ export interface UserStudyState {
   personalNotes: Record<string, string>
   completedCases: Record<string, CaseAttemptRecord>
   completedLessons: string[]
-  abbrQuizBest: {
-    correct: number
-    total: number
-  }
+  abbrQuizBest: QuizBestScore
+  learnTrackQuizBest?: Partial<Record<LearnTrackId, QuizBestScore>>
   customItems: CustomWardItem[]
   customMedications: Medication[]
   customAbbreviations: MedicalAbbreviation[]
+  hiddenMedIds: string[]
+  hiddenAbbrIds: string[]
 }
 
 export type AppSection =

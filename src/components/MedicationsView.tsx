@@ -6,10 +6,13 @@ import {
   ChevronDown,
   ChevronRight,
   ChevronUp,
+  Eye,
+  EyeOff,
   FlaskConical,
   Layers,
   Plus,
   RefreshCw,
+  RotateCcw,
   Search,
   Share2,
   Trash2,
@@ -30,8 +33,10 @@ import type {
   Medication,
 } from '../types/clinical'
 import { SETTING_LABELS } from '../types/clinical'
+import { getLaymanDrugClass } from '../utils/laymanTerms'
 import { hapticTap, shareStudyText } from '../utils/nativeBridge'
 import { SETTING_ACTIVE_TAB_CLASSES, SETTING_BADGE_CLASSES } from '../utils/themeTones'
+import { PageGuideButton } from './PageGuideButton'
 import {
   PixelBrain,
   PixelPill,
@@ -45,10 +50,15 @@ import { StudyControls } from './StudyControls'
 
 interface MedicationsViewProps {
   allMedications: Medication[]
+  allUnfilteredMedications: Medication[]
+  hiddenMedIds: string[]
   selectedMedId: string | null
   onSelectMed: (id: string | null) => void
   onAddMedication: (med: Omit<Medication, 'id' | 'isCustom'>) => Medication
   onDeleteMedication: (id: string) => void
+  onHideMedication: (id: string) => void
+  onUnhideMedication: (id: string) => void
+  onRestoreAllHiddenMedications: () => void
   onNavigateToLab: (labId: string) => void
   bookmarkedMeds: string[]
   onToggleBookmark: (id: string) => boolean
@@ -57,6 +67,8 @@ interface MedicationsViewProps {
   personalNotes: Record<string, string>
   onSaveNote: (key: string, text: string) => void
   onOpenLegal: () => void
+  onOpenPageGuide: () => void
+  pageGuideUnseen?: boolean
 }
 
 const SETTINGS_FILTER: ('all' | ClinicalSetting)[] = [
@@ -70,10 +82,15 @@ const SETTINGS_FILTER: ('all' | ClinicalSetting)[] = [
 
 export function MedicationsView({
   allMedications,
+  allUnfilteredMedications,
+  hiddenMedIds,
   selectedMedId,
   onSelectMed,
   onAddMedication,
   onDeleteMedication,
+  onHideMedication,
+  onUnhideMedication,
+  onRestoreAllHiddenMedications,
   onNavigateToLab,
   bookmarkedMeds,
   onToggleBookmark,
@@ -82,12 +99,15 @@ export function MedicationsView({
   personalNotes,
   onSaveNote,
   onOpenLegal,
+  onOpenPageGuide,
+  pageGuideUnseen,
 }: MedicationsViewProps) {
   const [search, setSearch] = useState('')
   const [settingFilter, setSettingFilter] = useState<'all' | ClinicalSetting>('all')
   const [commonalityFilter, setCommonalityFilter] = useState<'all' | 'common' | 'less-common'>('all')
   const [highAlertOnly, setHighAlertOnly] = useState(false)
   const [bookmarkedOnly, setBookmarkedOnly] = useState(false)
+  const [hiddenPanelOpen, setHiddenPanelOpen] = useState(false)
   const [deepDiveOpen, setDeepDiveOpen] = useState(false)
 
   // Quick Add Medication form state
@@ -95,6 +115,7 @@ export function MedicationsView({
   const [qaGeneric, setQaGeneric] = useState('')
   const [qaBrands, setQaBrands] = useState('')
   const [qaClass, setQaClass] = useState('')
+  const [qaLaymanClass, setQaLaymanClass] = useState('')
   const [qaSetting, setQaSetting] = useState<ClinicalSetting>('med-surg')
   const [qaSchedule, setQaSchedule] = useState<DrugSchedule>('S4')
   const [qaRoutes, setQaRoutes] = useState('PO')
@@ -119,7 +140,8 @@ export function MedicationsView({
       if (highAlertOnly && !m.highAlert) return false
       if (bookmarkedOnly && !bookmarkedMeds.includes(m.id)) return false
       if (!q) return true
-      const hay = `${m.genericName} ${m.brandNamesAU.join(' ')} ${m.drugClass} ${m.indications.join(' ')} ${m.plainEnglishSummary} ${m.apinch ?? ''}`.toLowerCase()
+      const layman = getLaymanDrugClass(m)
+      const hay = `${m.genericName} ${m.brandNamesAU.join(' ')} ${m.drugClass} ${layman} ${m.indications.join(' ')} ${m.plainEnglishSummary} ${m.apinch ?? ''}`.toLowerCase()
       return hay.includes(q)
     })
   }, [
@@ -131,6 +153,11 @@ export function MedicationsView({
     bookmarkedOnly,
     bookmarkedMeds,
   ])
+
+  const hiddenMeds = useMemo(
+    () => allUnfilteredMedications.filter((m) => hiddenMedIds.includes(m.id)),
+    [allUnfilteredMedications, hiddenMedIds],
+  )
 
   const activeMed: Medication | null = useMemo(() => {
     if (selectedMedId) {
@@ -173,6 +200,7 @@ export function MedicationsView({
         .map((s) => s.trim())
         .filter(Boolean),
       drugClass: qaClass.trim() || 'Custom Ward Medication',
+      laymanClass: qaLaymanClass.trim() || undefined,
       schedule: qaSchedule,
       highAlert: qaHighAlert,
       commonality: qaCommonality,
@@ -206,6 +234,7 @@ export function MedicationsView({
     setQaGeneric('')
     setQaBrands('')
     setQaClass('')
+    setQaLaymanClass('')
     setQaRoutes('PO')
     setQaHighAlert(false)
     setQaSummary('')
@@ -230,12 +259,19 @@ export function MedicationsView({
             <PixelPill size={30} />
           </span>
           <div>
-            <h1 className="text-2xl font-extrabold tracking-tight text-[var(--text)]">
-              Medications Guide
-            </h1>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h1 className="text-2xl font-extrabold tracking-tight text-[var(--text)]">
+                Medications Guide
+              </h1>
+              <PageGuideButton
+                section="medications"
+                isUnseen={pageGuideUnseen}
+                onClick={onOpenPageGuide}
+              />
+            </div>
             <p className="mt-1 text-[15px] text-[var(--text-muted)]">
               {allMedications.length} Australian hospital medication study cards with generic names,
-              common brand tags, safety checks, red flags &amp; pharmacology.
+              plain-English categories, common brand tags, safety checks &amp; pharmacology.
             </p>
           </div>
         </div>
@@ -316,7 +352,7 @@ export function MedicationsView({
 
             <div>
               <label htmlFor="qa-med-class" className="mb-1.5 block text-xs font-semibold text-[var(--text-muted)]">
-                Drug Class
+                Medical Drug Class
               </label>
               <input
                 id="qa-med-class"
@@ -324,6 +360,20 @@ export function MedicationsView({
                 value={qaClass}
                 onChange={(e) => setQaClass(e.target.value)}
                 placeholder="e.g., Direct Thrombin Inhibitor"
+                className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text)]"
+              />
+            </div>
+
+            <div>
+              <label htmlFor="qa-med-layman" className="mb-1.5 block text-xs font-semibold text-[var(--text-muted)]">
+                Plain-English / Layman Term
+              </label>
+              <input
+                id="qa-med-layman"
+                type="text"
+                value={qaLaymanClass}
+                onChange={(e) => setQaLaymanClass(e.target.value)}
+                placeholder="e.g., Oral Blood Thinner, Water Pill, Painkiller"
                 className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text)]"
               />
             </div>
@@ -504,7 +554,7 @@ export function MedicationsView({
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Filter by generic, AU brand (Lasix, Clexane, Keppra), or class..."
+              placeholder="Filter by generic, AU brand (Lasix, Clexane), medical class, or plain term (painkiller, water pill, blood thinner)..."
               className="w-full rounded-lg border border-[var(--border)] bg-[var(--bg-subtle)] py-2.5 pl-10 pr-3 text-sm text-[var(--text)] placeholder:text-[var(--text-subtle)]"
             />
           </div>
@@ -547,8 +597,61 @@ export function MedicationsView({
               <Bookmark className="h-4 w-4" />
               <span>Saved ({bookmarkedMeds.length})</span>
             </button>
+
+            {hiddenMeds.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setHiddenPanelOpen((v) => !v)}
+                className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-sm font-medium transition-colors ${
+                  hiddenPanelOpen
+                    ? 'border-amber-400 bg-amber-50 text-amber-900 dark:border-amber-700 dark:bg-amber-950/50 dark:text-amber-300'
+                    : 'border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] hover:text-[var(--text)]'
+                }`}
+              >
+                <EyeOff className="h-4 w-4" />
+                <span>Hidden ({hiddenMeds.length})</span>
+              </button>
+            )}
           </div>
         </div>
+
+        {hiddenPanelOpen && hiddenMeds.length > 0 && (
+          <div className="space-y-2.5 rounded-xl border border-amber-200 bg-amber-50/55 p-3.5 dark:border-amber-800/70 dark:bg-amber-950/30">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-xs font-bold text-amber-900 dark:text-amber-200">
+                Hidden Medications ({hiddenMeds.length}) — Excluded from list, search, flashcards &amp; quizzes
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  onRestoreAllHiddenMedications()
+                  setHiddenPanelOpen(false)
+                  toast.success('Restored all hidden medications')
+                }}
+                className="inline-flex items-center gap-1 rounded-lg border border-amber-300 bg-[var(--surface)] px-2.5 py-1 text-xs font-semibold text-amber-900 hover:bg-amber-100 dark:border-amber-700 dark:text-amber-300"
+              >
+                <RotateCcw className="h-3 w-3" />
+                <span>Restore All</span>
+              </button>
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {hiddenMeds.map((hm) => (
+                <button
+                  key={hm.id}
+                  type="button"
+                  onClick={() => {
+                    onUnhideMedication(hm.id)
+                    toast.success(`Restored ${hm.genericName}`)
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 text-xs font-medium text-[var(--text)] hover:border-[var(--primary)] hover:text-[var(--primary)]"
+                >
+                  <Eye className="h-3.5 w-3.5 text-[var(--primary)]" />
+                  <span>{hm.genericName}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
 
         <div className="flex flex-wrap items-center gap-2 border-t border-[var(--border)] pt-3">
           {SETTINGS_FILTER.map((setting) => {
@@ -635,7 +738,12 @@ export function MedicationsView({
               <div className="mt-5 space-y-4 border-t border-[var(--border)] pt-5 text-[15px]">
                 <div>
                   <div className="font-semibold text-[var(--primary)]">{currentCard.drugClass}</div>
-                  <p className="mt-1 text-[var(--text-muted)]">{currentCard.plainEnglishSummary}</p>
+                  {getLaymanDrugClass(currentCard) && (
+                    <div className="mt-0.5 text-xs font-semibold text-amber-800 dark:text-amber-300">
+                      Plain English: {getLaymanDrugClass(currentCard)}
+                    </div>
+                  )}
+                  <p className="mt-1.5 text-[var(--text-muted)]">{currentCard.plainEnglishSummary}</p>
                 </div>
 
                 <div className="clinical-callout-teal">
@@ -768,6 +876,11 @@ export function MedicationsView({
                         <div className="mt-0.5 truncate text-xs text-[var(--text-muted)]">
                           {med.brandNamesAU.length > 0 ? med.brandNamesAU.join(', ') : med.drugClass}
                         </div>
+                        {getLaymanDrugClass(med) && (
+                          <div className="mt-0.5 truncate text-[11px] font-medium text-teal-800/85 dark:text-teal-300/85">
+                            {getLaymanDrugClass(med)}
+                          </div>
+                        )}
                         <div className="mt-1.5 flex flex-wrap items-center gap-1.5 font-mono-data text-[11px]">
                           <span
                             className={`rounded border px-1.5 py-0.5 font-semibold ${
@@ -862,12 +975,43 @@ export function MedicationsView({
                       <h2 className="mt-2 text-2xl font-semibold tracking-tight text-[var(--text)]">
                         {activeMed.genericName}
                       </h2>
-                      <p className="mt-0.5 text-[15px] font-medium text-[var(--primary)]">
-                        {activeMed.drugClass}
-                      </p>
+                      <div className="mt-1 flex flex-wrap items-center gap-2">
+                        <p className="text-[15px] font-medium text-[var(--primary)]">
+                          {activeMed.drugClass}
+                        </p>
+                        {getLaymanDrugClass(activeMed) && (
+                          <span className="rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-900 dark:border-amber-800/70 dark:bg-amber-950/50 dark:text-amber-300">
+                            Plain English: {getLaymanDrugClass(activeMed)}
+                          </span>
+                        )}
+                      </div>
                     </div>
 
                     <div className="flex shrink-0 items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          void hapticTap('light')
+                          const medToHide = activeMed
+                          onHideMedication(medToHide.id)
+                          onSelectMed(nextMed?.id ?? prevMed?.id ?? null)
+                          toast(`Hid ${medToHide.genericName} from your list`, {
+                            action: {
+                              label: 'Undo',
+                              onClick: () => {
+                                onUnhideMedication(medToHide.id)
+                                onSelectMed(medToHide.id)
+                              },
+                            },
+                          })
+                        }}
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-muted)] hover:border-amber-400 hover:text-amber-800 dark:hover:text-amber-300"
+                        title="Hide this medication if not relevant to your ward"
+                      >
+                        <EyeOff className="h-3.5 w-3.5" />
+                        <span className="hidden sm:inline">Hide</span>
+                      </button>
+
                       <button
                         type="button"
                         onClick={async () => {

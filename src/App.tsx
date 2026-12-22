@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Toaster } from 'sonner'
+import { Toaster, toast } from 'sonner'
 import { AbbreviationsView } from './components/AbbreviationsView'
 import { AppShell } from './components/AppShell'
 import { BloodTestsView } from './components/BloodTestsView'
@@ -11,6 +11,7 @@ import { LegalDisclaimerGate } from './components/LegalDisclaimerGate'
 import { MedicationsView } from './components/MedicationsView'
 import { SourcesAndLegalModal } from './components/SourcesAndLegalModal'
 import { StudyHubView } from './components/StudyHubView'
+import { TutorialModal, type TutorialModalMode } from './components/TutorialModal'
 import { MEDICAL_ABBREVIATIONS } from './data/abbreviations'
 import { LEGAL_METADATA } from './data/legalAndSources'
 import { MEDICATIONS } from './data/medications'
@@ -24,18 +25,27 @@ export default function App() {
     toggleTheme,
     acceptDisclaimer,
     updateStudyReminder,
+    markFullTourSeen,
+    markPageGuideViewed,
     toggleBookmark,
     setMasteryStatus,
     savePersonalNote,
     recordCaseCompletion,
     toggleLessonComplete,
     recordAbbrQuizScore,
+    recordLearnTrackQuizScore,
     addCustomItem,
     deleteCustomItem,
     addCustomMedication,
     deleteCustomMedication,
     addCustomAbbreviation,
     deleteCustomAbbreviation,
+    hideMedication,
+    unhideMedication,
+    restoreAllHiddenMedications,
+    hideAbbreviation,
+    unhideAbbreviation,
+    restoreAllHiddenAbbreviations,
     exportBackupJson,
     importBackupJson,
     resetProgress,
@@ -44,6 +54,8 @@ export default function App() {
   const [section, setSection] = useState<AppSection>('home')
   const [searchOpen, setSearchOpen] = useState(false)
   const [legalOpen, setLegalOpen] = useState(false)
+  const [manualTutorialOpen, setManualTutorialOpen] = useState(false)
+  const [tutorialMode, setTutorialMode] = useState<TutorialModalMode>('quick-tour')
   const [selectedLessonId, setSelectedLessonId] = useState<string | null>(null)
   const [selectedMedId, setSelectedMedId] = useState<string | null>(null)
   const [selectedLabId, setSelectedLabId] = useState<string | null>(null)
@@ -52,16 +64,32 @@ export default function App() {
   const [launchAbbrQuiz, setLaunchAbbrQuiz] = useState(false)
 
   const disclaimerNeeded = state.disclaimerAcceptedVersion !== LEGAL_METADATA.disclaimerVersion
+  const shouldForceQuickTour = !disclaimerNeeded && !state.tutorialProgress?.fullTourSeen
+  const tutorialOpen = shouldForceQuickTour || manualTutorialOpen
+  const effectiveTutorialMode: TutorialModalMode =
+    shouldForceQuickTour && !manualTutorialOpen ? 'quick-tour' : tutorialMode
 
-  const allMedications = useMemo(
+  const viewedGuides = state.tutorialProgress?.viewedPageGuides ?? []
+
+  const allUnfilteredMedications = useMemo(
     () => [...state.customMedications, ...MEDICATIONS],
     [state.customMedications],
   )
 
-  const allAbbreviations = useMemo(
+  const visibleMedications = useMemo(() => {
+    const hidden = new Set(state.hiddenMedIds)
+    return allUnfilteredMedications.filter((m) => !hidden.has(m.id))
+  }, [allUnfilteredMedications, state.hiddenMedIds])
+
+  const allUnfilteredAbbreviations = useMemo(
     () => [...state.customAbbreviations, ...MEDICAL_ABBREVIATIONS],
     [state.customAbbreviations],
   )
+
+  const visibleAbbreviations = useMemo(() => {
+    const hidden = new Set(state.hiddenAbbrIds)
+    return allUnfilteredAbbreviations.filter((a) => !hidden.has(a.id))
+  }, [allUnfilteredAbbreviations, state.hiddenAbbrIds])
 
   useEffect(() => {
     void hideNativeSplash()
@@ -80,6 +108,11 @@ export default function App() {
 
   useEffect(() => {
     return registerNativeBackHandler(() => {
+      if (tutorialOpen) {
+        if (shouldForceQuickTour) markFullTourSeen()
+        setManualTutorialOpen(false)
+        return true
+      }
       if (legalOpen) {
         setLegalOpen(false)
         return true
@@ -106,7 +139,17 @@ export default function App() {
       }
       return false
     })
-  }, [legalOpen, searchOpen, section, selectedMedId, selectedLabId, selectedCaseId])
+  }, [
+    tutorialOpen,
+    shouldForceQuickTour,
+    markFullTourSeen,
+    legalOpen,
+    searchOpen,
+    section,
+    selectedMedId,
+    selectedLabId,
+    selectedCaseId,
+  ])
 
   const navigateSection = (next: AppSection) => {
     if (next !== 'abbreviations') setLaunchAbbrQuiz(false)
@@ -121,6 +164,10 @@ export default function App() {
   }
 
   const navigateToMedication = (id: string) => {
+    if (state.hiddenMedIds.includes(id)) {
+      unhideMedication(id)
+      toast.info('Restored hidden medication to view it')
+    }
     setSelectedMedId(id)
     setSection('medications')
     window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -139,6 +186,10 @@ export default function App() {
   }
 
   const navigateToAbbreviation = (id: string) => {
+    if (state.hiddenAbbrIds.includes(id)) {
+      unhideAbbreviation(id)
+      toast.info('Restored hidden abbreviation to view it')
+    }
     setLaunchAbbrQuiz(false)
     setHighlightedAbbrId(id)
     setSection('abbreviations')
@@ -151,6 +202,39 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
+  const openQuickTour = () => {
+    setTutorialMode('quick-tour')
+    setManualTutorialOpen(true)
+  }
+
+  const openPageGuide = () => {
+    setTutorialMode('page-guide')
+    setManualTutorialOpen(true)
+    markPageGuideViewed(section)
+  }
+
+  const handleDismissTutorial = (completed: boolean) => {
+    const wasForced = shouldForceQuickTour && !manualTutorialOpen
+    if (effectiveTutorialMode === 'quick-tour' || wasForced) {
+      markFullTourSeen()
+      if (!completed && wasForced) {
+        toast.info('Quick Tour dismissed — tap ? Guide in the top bar anytime to replay.')
+      }
+    } else {
+      markPageGuideViewed(section)
+    }
+    setManualTutorialOpen(false)
+  }
+
+  const handleSwitchTutorialMode = (nextMode: TutorialModalMode) => {
+    if (shouldForceQuickTour) markFullTourSeen()
+    setTutorialMode(nextMode)
+    setManualTutorialOpen(true)
+    if (nextMode === 'page-guide') {
+      markPageGuideViewed(section)
+    }
+  }
+
   const openLegal = () => setLegalOpen(true)
 
   return (
@@ -158,6 +242,16 @@ export default function App() {
       <Toaster position="bottom-right" richColors theme={state.theme} />
 
       {disclaimerNeeded && <LegalDisclaimerGate onAccept={acceptDisclaimer} />}
+
+      <TutorialModal
+        open={tutorialOpen}
+        mode={effectiveTutorialMode}
+        activeSection={section}
+        isForcedLaunch={shouldForceQuickTour && !manualTutorialOpen}
+        onSwitchMode={handleSwitchTutorialMode}
+        onNavigateSection={navigateSection}
+        onDismiss={handleDismissTutorial}
+      />
 
       <SourcesAndLegalModal
         open={legalOpen}
@@ -169,8 +263,8 @@ export default function App() {
         <GlobalSearchModal
           open={searchOpen}
           onClose={() => setSearchOpen(false)}
-          allMedications={allMedications}
-          allAbbreviations={allAbbreviations}
+          allMedications={visibleMedications}
+          allAbbreviations={visibleAbbreviations}
           onSelectLesson={navigateToLesson}
           onSelectMedication={navigateToMedication}
           onSelectLab={navigateToLab}
@@ -183,6 +277,7 @@ export default function App() {
         activeSection={section}
         onChangeSection={navigateSection}
         onOpenSearch={() => setSearchOpen(true)}
+        onOpenTutorial={openPageGuide}
         onOpenLegal={openLegal}
         theme={state.theme}
         onToggleTheme={toggleTheme}
@@ -190,8 +285,8 @@ export default function App() {
         {section === 'home' && (
           <HomeHubView
             state={state}
-            allMedications={allMedications}
-            allAbbreviations={allAbbreviations}
+            allMedications={visibleMedications}
+            allAbbreviations={visibleAbbreviations}
             onNavigateSection={navigateSection}
             onSelectLesson={navigateToLesson}
             onSelectMedication={navigateToMedication}
@@ -200,6 +295,9 @@ export default function App() {
             onSelectAbbreviation={navigateToAbbreviation}
             onStartHardAbbrQuiz={handleStartHardAbbrQuiz}
             onOpenLegal={openLegal}
+            onOpenQuickTour={openQuickTour}
+            onOpenPageGuide={openPageGuide}
+            pageGuideUnseen={!viewedGuides.includes('home')}
           />
         )}
 
@@ -209,21 +307,33 @@ export default function App() {
             onSelectLesson={setSelectedLessonId}
             completedLessons={state.completedLessons}
             onToggleLessonComplete={toggleLessonComplete}
+            visibleMedications={visibleMedications}
+            visibleAbbreviations={visibleAbbreviations}
+            learnTrackQuizBest={state.learnTrackQuizBest ?? {}}
+            onRecordTrackQuizScore={recordLearnTrackQuizScore}
             onNavigateToMedication={navigateToMedication}
             onNavigateToLab={navigateToLab}
             onNavigateToCase={navigateToCase}
+            onNavigateToAbbreviation={navigateToAbbreviation}
             onStartAbbrQuiz={handleStartHardAbbrQuiz}
             onOpenLegal={openLegal}
+            onOpenPageGuide={openPageGuide}
+            pageGuideUnseen={!viewedGuides.includes('learn')}
           />
         )}
 
         {section === 'medications' && (
           <MedicationsView
-            allMedications={allMedications}
+            allMedications={visibleMedications}
+            allUnfilteredMedications={allUnfilteredMedications}
+            hiddenMedIds={state.hiddenMedIds}
             selectedMedId={selectedMedId}
             onSelectMed={setSelectedMedId}
             onAddMedication={addCustomMedication}
             onDeleteMedication={deleteCustomMedication}
+            onHideMedication={hideMedication}
+            onUnhideMedication={unhideMedication}
+            onRestoreAllHiddenMedications={restoreAllHiddenMedications}
             onNavigateToLab={navigateToLab}
             bookmarkedMeds={state.bookmarkedMeds}
             onToggleBookmark={(id) => toggleBookmark('med', id)}
@@ -232,12 +342,14 @@ export default function App() {
             personalNotes={state.personalNotes}
             onSaveNote={savePersonalNote}
             onOpenLegal={openLegal}
+            onOpenPageGuide={openPageGuide}
+            pageGuideUnseen={!viewedGuides.includes('medications')}
           />
         )}
 
         {section === 'labs' && (
           <BloodTestsView
-            allMedications={allMedications}
+            allMedications={allUnfilteredMedications}
             selectedLabId={selectedLabId}
             onSelectLab={setSelectedLabId}
             onNavigateToMedication={navigateToMedication}
@@ -249,6 +361,8 @@ export default function App() {
             personalNotes={state.personalNotes}
             onSaveNote={savePersonalNote}
             onOpenLegal={openLegal}
+            onOpenPageGuide={openPageGuide}
+            pageGuideUnseen={!viewedGuides.includes('labs')}
           />
         )}
 
@@ -261,14 +375,21 @@ export default function App() {
             onNavigateToLab={navigateToLab}
             onNavigateToMedication={navigateToMedication}
             onOpenLegal={openLegal}
+            onOpenPageGuide={openPageGuide}
+            pageGuideUnseen={!viewedGuides.includes('quiz')}
           />
         )}
 
         {section === 'abbreviations' && (
           <AbbreviationsView
-            allAbbreviations={allAbbreviations}
+            allAbbreviations={visibleAbbreviations}
+            allUnfilteredAbbreviations={allUnfilteredAbbreviations}
+            hiddenAbbrIds={state.hiddenAbbrIds}
             onAddAbbreviation={addCustomAbbreviation}
             onDeleteAbbreviation={deleteCustomAbbreviation}
+            onHideAbbreviation={hideAbbreviation}
+            onUnhideAbbreviation={unhideAbbreviation}
+            onRestoreAllHiddenAbbreviations={restoreAllHiddenAbbreviations}
             highlightedAbbrId={highlightedAbbrId}
             initialQuizOpen={launchAbbrQuiz}
             bookmarkedAbbrs={state.bookmarkedAbbrs}
@@ -276,14 +397,16 @@ export default function App() {
             abbrQuizBest={state.abbrQuizBest}
             onRecordQuizScore={recordAbbrQuizScore}
             onOpenLegal={openLegal}
+            onOpenPageGuide={openPageGuide}
+            pageGuideUnseen={!viewedGuides.includes('abbreviations')}
           />
         )}
 
         {section === 'study-hub' && (
           <StudyHubView
             state={state}
-            allMedications={allMedications}
-            allAbbreviations={allAbbreviations}
+            allMedications={allUnfilteredMedications}
+            allAbbreviations={allUnfilteredAbbreviations}
             onNavigateToLesson={navigateToLesson}
             onNavigateToMedication={navigateToMedication}
             onNavigateToLab={navigateToLab}
@@ -291,11 +414,18 @@ export default function App() {
             onNavigateToAbbreviation={navigateToAbbreviation}
             onAddCustomItem={addCustomItem}
             onDeleteCustomItem={deleteCustomItem}
+            onUnhideMedication={unhideMedication}
+            onRestoreAllHiddenMedications={restoreAllHiddenMedications}
+            onUnhideAbbreviation={unhideAbbreviation}
+            onRestoreAllHiddenAbbreviations={restoreAllHiddenAbbreviations}
             onExportBackup={exportBackupJson}
             onImportBackup={importBackupJson}
             onResetProgress={resetProgress}
             onUpdateStudyReminder={updateStudyReminder}
             onOpenLegal={openLegal}
+            onOpenQuickTour={openQuickTour}
+            onOpenPageGuide={openPageGuide}
+            pageGuideUnseen={!viewedGuides.includes('study-hub')}
           />
         )}
       </AppShell>

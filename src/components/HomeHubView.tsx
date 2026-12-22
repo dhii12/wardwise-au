@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { ArrowRight, Plus, Search, ShieldCheck, X } from 'lucide-react'
+import { ArrowRight, Compass, Plus, Search, ShieldCheck, X } from 'lucide-react'
 import { CURRICULUM_LESSONS } from '../data/curriculum'
 import { LAB_QUIZ_CASES } from '../data/labQuizCases'
 import { BLOOD_TESTS } from '../data/labs'
@@ -10,7 +10,9 @@ import type {
   Medication,
   UserStudyState,
 } from '../types/clinical'
+import { getLaymanDrugClass } from '../utils/laymanTerms'
 import { SECTION_TONES } from '../utils/themeTones'
+import { PageGuideButton } from './PageGuideButton'
 import {
   PixelBook,
   PixelBookmarkStar,
@@ -36,6 +38,9 @@ interface HomeHubViewProps {
   onSelectAbbreviation: (id: string) => void
   onStartHardAbbrQuiz: () => void
   onOpenLegal: () => void
+  onOpenQuickTour: () => void
+  onOpenPageGuide: () => void
+  pageGuideUnseen?: boolean
 }
 
 export function HomeHubView({
@@ -50,6 +55,9 @@ export function HomeHubView({
   onSelectAbbreviation,
   onStartHardAbbrQuiz,
   onOpenLegal,
+  onOpenQuickTour,
+  onOpenPageGuide,
+  pageGuideUnseen,
 }: HomeHubViewProps) {
   const [query, setQuery] = useState('')
 
@@ -81,7 +89,12 @@ export function HomeHubView({
     }[] = []
 
     for (const m of allMedications) {
-      if (`${m.genericName} ${m.brandNamesAU.join(' ')} ${m.drugClass}`.toLowerCase().includes(q)) {
+      const layman = getLaymanDrugClass(m)
+      if (
+        `${m.genericName} ${m.brandNamesAU.join(' ')} ${m.drugClass} ${layman}`
+          .toLowerCase()
+          .includes(q)
+      ) {
         hits.push({
           type: 'med',
           id: m.id,
@@ -89,7 +102,7 @@ export function HomeHubView({
             m.brandNamesAU.length > 0
               ? `${m.genericName} (${m.brandNamesAU.slice(0, 2).join(', ')})`
               : m.genericName,
-          meta: m.drugClass,
+          meta: layman ? `${m.drugClass} · ${layman}` : m.drugClass,
           badge: m.highAlert ? 'High-Alert' : 'Medication',
           badgeClass: m.highAlert ? SECTION_TONES.labs.badge : SECTION_TONES.medications.badge,
         })
@@ -148,9 +161,16 @@ export function HomeHubView({
               <PixelNurseHeart size={40} />
             </div>
             <div>
-              <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-amber-700 dark:text-amber-300">
-                <PixelSparkle size={14} />
-                <span>Welcome back to WardWise AU</span>
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-amber-700 dark:text-amber-300">
+                  <PixelSparkle size={14} />
+                  <span>Welcome back to WardWise AU</span>
+                </div>
+                <PageGuideButton
+                  section="home"
+                  isUnseen={pageGuideUnseen}
+                  onClick={onOpenPageGuide}
+                />
               </div>
               <h1 className="mt-0.5 text-2xl font-extrabold tracking-tight text-[var(--text)] sm:text-3xl">
                 What would you like to explore today?
@@ -179,7 +199,7 @@ export function HomeHubView({
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Quick lookup: try Lasix, Clexane, Keppra, Potassium, INR, NBM, #NOF..."
+            placeholder="Quick lookup: try Lasix, water pill, painkiller, blood thinner, Potassium, INR, #NOF..."
             className="w-full rounded-xl border-2 border-[var(--border)] bg-[var(--surface)] py-3.5 pl-12 pr-10 text-[15px] text-[var(--text)] placeholder:text-[var(--text-subtle)] focus:border-teal-600 focus:outline-none"
           />
           {query && (
@@ -455,6 +475,14 @@ export function HomeHubView({
             >
               <Plus className="h-3.5 w-3.5" />
               <span>Quick Add Drug</span>
+            </button>
+            <button
+              type="button"
+              onClick={onOpenQuickTour}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs font-bold text-indigo-800 hover:bg-indigo-100 dark:border-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300"
+            >
+              <Compass className="h-3.5 w-3.5" />
+              <span>App Quick Tour</span>
             </button>
           </div>
         </div>

@@ -19,6 +19,7 @@ import { LAB_RANGE_STUDY_NOTE, getBloodTestSources } from '../data/legalAndSourc
 import type { BloodTest, LabPanelCategory, MasteryStatus, Medication } from '../types/clinical'
 import { LAB_PANEL_LABELS } from '../types/clinical'
 import { PANEL_ACTIVE_TAB_CLASSES, PANEL_BADGE_CLASSES } from '../utils/themeTones'
+import { PageGuideButton } from './PageGuideButton'
 import { PixelTestTube, PixelWarning } from './PixelIcons'
 import { SourceCitationsBar } from './SourceCitationsBar'
 import { StudyControls } from './StudyControls'
@@ -36,6 +37,8 @@ interface BloodTestsViewProps {
   personalNotes: Record<string, string>
   onSaveNote: (key: string, text: string) => void
   onOpenLegal: () => void
+  onOpenPageGuide: () => void
+  pageGuideUnseen?: boolean
 }
 
 const PANELS: ('all' | LabPanelCategory)[] = [
@@ -136,6 +139,8 @@ export function BloodTestsView({
   personalNotes,
   onSaveNote,
   onOpenLegal,
+  onOpenPageGuide,
+  pageGuideUnseen,
 }: BloodTestsViewProps) {
   const [search, setSearch] = useState('')
   const [panelFilter, setPanelFilter] = useState<'all' | LabPanelCategory>('all')
@@ -192,9 +197,16 @@ export function BloodTestsView({
           <PixelTestTube size={30} />
         </span>
         <div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-[var(--text)]">
-            Blood Tests &amp; SI Study Guide
-          </h1>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h1 className="text-2xl font-extrabold tracking-tight text-[var(--text)]">
+              Blood Tests &amp; SI Study Guide
+            </h1>
+            <PageGuideButton
+              section="labs"
+              isUnseen={pageGuideUnseen}
+              onClick={onOpenPageGuide}
+            />
+          </div>
           <p className="mt-1 text-[15px] text-[var(--text-muted)]">
             {BLOOD_TESTS.length} illustrative Australian SI pathology profiles — what each analyte
             measures and key nursing concepts when values are high or low.

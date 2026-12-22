@@ -13,6 +13,7 @@ import { CURRICULUM_LESSONS } from '../data/curriculum'
 import { LAB_QUIZ_CASES } from '../data/labQuizCases'
 import { BLOOD_TESTS } from '../data/labs'
 import type { MedicalAbbreviation, Medication } from '../types/clinical'
+import { getLaymanDrugClass } from '../utils/laymanTerms'
 
 interface GlobalSearchModalProps {
   open: boolean
@@ -78,7 +79,8 @@ export function GlobalSearchModal({
     const hits: SearchHit[] = []
 
     for (const m of allMedications) {
-      const hay = `${m.genericName} ${m.brandNamesAU.join(' ')} ${m.drugClass} ${m.indications.join(' ')} ${m.plainEnglishSummary}`.toLowerCase()
+      const layman = getLaymanDrugClass(m)
+      const hay = `${m.genericName} ${m.brandNamesAU.join(' ')} ${m.drugClass} ${layman} ${m.indications.join(' ')} ${m.plainEnglishSummary}`.toLowerCase()
       if (hay.includes(q)) {
         hits.push({
           type: 'med',
@@ -86,7 +88,7 @@ export function GlobalSearchModal({
           title: m.brandNamesAU.length > 0
             ? `${m.genericName} (${m.brandNamesAU.slice(0, 2).join(', ')})`
             : m.genericName,
-          subtitle: m.drugClass,
+          subtitle: layman ? `${m.drugClass} · ${layman}` : m.drugClass,
           tag: m.isCustom ? 'Custom' : m.highAlert ? 'High-Alert' : m.schedule,
           danger: m.highAlert,
         })
@@ -179,7 +181,7 @@ export function GlobalSearchModal({
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search drug, AU brand (Lasix, Clexane), lab (K+, INR), lesson, or abbreviation..."
+            placeholder="Search drug, AU brand (Lasix, Clexane), plain term (painkiller, water pill), lab (K+), or abbreviation..."
             className="w-full bg-transparent text-sm text-[var(--text)] placeholder:text-[var(--text-subtle)] focus:outline-none"
           />
           {query && (
