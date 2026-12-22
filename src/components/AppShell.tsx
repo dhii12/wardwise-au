@@ -13,6 +13,7 @@ import {
   Sun,
 } from 'lucide-react'
 import type { AppSection } from '../types/clinical'
+import { SECTION_TONES } from '../utils/themeTones'
 
 interface AppShellProps {
   activeSection: AppSection
@@ -56,10 +57,12 @@ export function AppShell({
   onToggleTheme,
   children,
 }: AppShellProps) {
+  const activeTone = SECTION_TONES[activeSection]
+
   return (
     <div className="flex min-h-screen flex-col bg-[var(--bg)] text-[var(--text)]">
-      {/* Crisp White Top Bar */}
-      <header className="sticky top-0 z-30 border-b border-[var(--border)] bg-[var(--surface)] shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+      {/* Crisp White Top Bar with subtle active section accent strip */}
+      <header className="sticky top-0 z-30 border-b border-[var(--border)] bg-[var(--surface)] shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
         <div className="mx-auto flex h-15 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
           {/* Left: Brand / Home Link */}
           <div className="flex shrink-0 items-center gap-2.5">
@@ -80,25 +83,26 @@ export function AppShell({
               className="flex items-center gap-2.5 text-left"
               aria-label="Go to WardWise AU Home"
             >
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--primary)] font-mono-data text-base font-bold text-white dark:text-slate-950">
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-900 font-mono-data text-base font-bold text-teal-300 dark:bg-teal-500 dark:text-slate-950">
                 +
               </span>
               <span className="leading-tight">
                 <span className="block text-[15px] font-semibold tracking-tight text-[var(--text)]">
                   WardWise AU
                 </span>
-                <span className="hidden text-[11px] font-medium text-[var(--primary)] sm:block">
+                <span className={`hidden text-[11px] font-semibold sm:block ${activeTone.text}`}>
                   Australian Nursing Guide
                 </span>
               </span>
             </button>
           </div>
 
-          {/* Center: Clear Desktop Navigation */}
+          {/* Center: Section-Toned Desktop Navigation */}
           <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary navigation">
             {DESKTOP_NAV.map((item) => {
               const Icon = item.icon
               const isActive = activeSection === item.id
+              const tone = SECTION_TONES[item.id]
               return (
                 <button
                   key={item.id}
@@ -107,7 +111,7 @@ export function AppShell({
                   aria-current={isActive ? 'page' : undefined}
                   className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-[13.5px] font-medium transition-colors ${
                     isActive
-                      ? 'bg-[var(--primary-soft)] font-semibold text-[var(--primary)]'
+                      ? `${tone.navActive} font-semibold`
                       : 'text-[var(--text-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text)]'
                   }`}
                 >
@@ -125,7 +129,7 @@ export function AppShell({
               onClick={() => onChangeSection('abbreviations')}
               className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-medium lg:hidden ${
                 activeSection === 'abbreviations'
-                  ? 'border-[var(--primary)] bg-[var(--primary-soft)] text-[var(--primary)]'
+                  ? SECTION_TONES.abbreviations.badge
                   : 'border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)]'
               }`}
             >
@@ -174,7 +178,7 @@ export function AppShell({
         </div>
       </footer>
 
-      {/* Mobile Bottom Tab Bar — 5 roomy thumb-friendly tabs */}
+      {/* Mobile Bottom Tab Bar with Section Tones */}
       <nav
         className="safe-pb fixed inset-x-0 bottom-0 z-30 border-t border-[var(--border)] bg-[var(--surface)] lg:hidden"
         aria-label="Mobile navigation"
@@ -183,13 +187,14 @@ export function AppShell({
           {MOBILE_NAV.map((item) => {
             const Icon = item.icon
             const isActive = activeSection === item.id
+            const tone = SECTION_TONES[item.id]
             return (
               <button
                 key={item.id}
                 type="button"
                 onClick={() => onChangeSection(item.id)}
                 className={`flex flex-col items-center justify-center gap-1 py-2.5 text-[11px] font-medium transition-colors ${
-                  isActive ? 'text-[var(--primary)]' : 'text-[var(--text-subtle)]'
+                  isActive ? `${tone.mobileActive} font-semibold` : 'text-[var(--text-subtle)]'
                 }`}
                 aria-current={isActive ? 'page' : undefined}
               >

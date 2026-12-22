@@ -4,12 +4,12 @@
 
 :root {
   color-scheme: light;
-  --bg: #f4f6f9;
-  --bg-subtle: #f8fafc;
+  --bg: #eef2f6;
+  --bg-subtle: #f6f8fb;
   --surface: #ffffff;
-  --surface-subtle: #f8fafc;
-  --border: #dce3ec;
-  --border-strong: #bcc8d6;
+  --surface-subtle: #f7f9fc;
+  --border: #d8e1ec;
+  --border-strong: #b7c5d6;
   --primary: #0f766e;
   --primary-hover: #0d5f59;
   --primary-soft: #eefbf8;
@@ -100,12 +100,11 @@ body {
   background: rgba(100, 116, 139, 0.62);
 }
 
-/* Crisp white sheet sitting cleanly on the soft light canvas */
 .clinical-sheet {
   background-color: var(--surface);
   border: 1px solid var(--border);
   border-radius: 12px;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
 }
 
 .clinical-callout-teal {
@@ -113,6 +112,42 @@ body {
   background-color: var(--primary-soft);
   padding: 1rem 1.125rem;
   border-radius: 0 8px 8px 0;
+}
+
+.clinical-callout-indigo {
+  border-left: 3px solid #4f46e5;
+  background-color: #eef2ff;
+  padding: 1rem 1.125rem;
+  border-radius: 0 8px 8px 0;
+}
+
+.dark .clinical-callout-indigo {
+  border-left-color: #818cf8;
+  background-color: rgba(79, 70, 229, 0.16);
+}
+
+.clinical-callout-sky {
+  border-left: 3px solid #0284c7;
+  background-color: #f0f9ff;
+  padding: 1rem 1.125rem;
+  border-radius: 0 8px 8px 0;
+}
+
+.dark .clinical-callout-sky {
+  border-left-color: #38bdf8;
+  background-color: rgba(2, 132, 199, 0.16);
+}
+
+.clinical-callout-amber {
+  border-left: 3px solid #d97706;
+  background-color: #fffbeb;
+  padding: 1rem 1.125rem;
+  border-radius: 0 8px 8px 0;
+}
+
+.dark .clinical-callout-amber {
+  border-left-color: #fbbf24;
+  background-color: rgba(217, 119, 6, 0.16);
 }
 
 .clinical-callout-red {

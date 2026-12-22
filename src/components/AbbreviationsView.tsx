@@ -13,6 +13,7 @@ import {
 import { toast } from 'sonner'
 import type { AbbreviationCategory, MedicalAbbreviation } from '../types/clinical'
 import { ABBR_CATEGORY_LABELS } from '../types/clinical'
+import { ABBR_CAT_ACTIVE_CLASSES, ABBR_CAT_BADGE_CLASSES } from '../utils/themeTones'
 
 interface AbbreviationsViewProps {
   allAbbreviations: MedicalAbbreviation[]
@@ -246,7 +247,7 @@ export function AbbreviationsView({
               setQuickAddOpen((v) => !v)
               setViewMode('glossary')
             }}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--primary)] px-3.5 py-2 text-sm font-medium text-white hover:bg-[var(--primary-hover)] dark:text-slate-950"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-violet-700 px-3.5 py-2 text-sm font-medium text-white hover:bg-violet-800 dark:bg-violet-400 dark:text-slate-950"
           >
             {quickAddOpen ? <X className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
             <span>{quickAddOpen ? 'Close Form' : 'Quick Add Term'}</span>
@@ -255,10 +256,10 @@ export function AbbreviationsView({
           <button
             type="button"
             onClick={() => (viewMode === 'quiz' ? setViewMode('glossary') : startQuiz(quizScope))}
-            className={`rounded-lg border px-3.5 py-2 text-sm font-medium transition-colors ${
+            className={`rounded-lg border px-3.5 py-2 text-sm font-semibold transition-colors ${
               viewMode === 'quiz'
-                ? 'border-[var(--primary)] bg-[var(--primary-soft)] text-[var(--primary)]'
-                : 'border-[var(--border)] bg-[var(--surface)] text-[var(--text)] hover:border-[var(--border-strong)]'
+                ? 'border-violet-600 bg-violet-50 text-violet-800 dark:border-violet-400 dark:bg-violet-950/60 dark:text-violet-300'
+                : 'border-[var(--border)] bg-[var(--surface)] text-[var(--text)] hover:border-violet-400'
             }`}
           >
             {viewMode === 'quiz' ? 'Back to Glossary' : 'Hard Acronym Quiz'}
@@ -568,19 +569,21 @@ export function AbbreviationsView({
               {CATEGORIES.map((cat) => {
                 const active = category === cat
                 const isDanger = cat === 'error-prone'
+                const activeCls =
+                  cat === 'all'
+                    ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-950'
+                    : ABBR_CAT_ACTIVE_CLASSES[cat]
+                const idleCls =
+                  cat === 'all'
+                    ? 'border border-[var(--border)] bg-[var(--bg-subtle)] text-[var(--text-muted)] hover:text-[var(--text)]'
+                    : `border ${ABBR_CAT_BADGE_CLASSES[cat]} opacity-90 hover:opacity-100`
                 return (
                   <button
                     key={cat}
                     type="button"
                     onClick={() => setCategory(cat)}
                     className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
-                      active
-                        ? isDanger
-                          ? 'bg-[var(--accent)] text-white'
-                          : 'bg-[var(--primary)] text-white dark:text-slate-950'
-                        : isDanger
-                          ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
-                          : 'bg-[var(--bg-subtle)] text-[var(--text-muted)] hover:text-[var(--text)]'
+                      active ? activeCls : idleCls
                     }`}
                   >
                     {isDanger && <AlertTriangle className="h-3.5 w-3.5" />}
@@ -595,7 +598,7 @@ export function AbbreviationsView({
           </div>
 
           {/* Spacious Glossary Rows */}
-          <div className="clinical-sheet divide-y divide-[var(--border)]">
+          <div className="clinical-sheet divide-y divide-[var(--border)] border-t-[3px] border-t-violet-600 dark:border-t-violet-400">
             {filteredAbbrs.length === 0 ? (
               <div className="p-8 text-center text-sm text-[var(--text-muted)]">
                 No abbreviations match "{search}". Tap <strong>Quick Add Term</strong> above to add
@@ -616,15 +619,23 @@ export function AbbreviationsView({
                           : 'border-transparent'
                     }`}
                   >
-                    <div className="flex shrink-0 items-center justify-between sm:w-44 sm:flex-col sm:items-start sm:gap-1">
+                    <div className="flex shrink-0 items-center justify-between sm:w-48 sm:flex-col sm:items-start sm:gap-1.5">
                       <span
                         className={`font-mono-data text-base font-bold ${
-                          item.isErrorProne ? 'text-[var(--accent)]' : 'text-[var(--primary)]'
+                          item.isErrorProne
+                            ? 'text-rose-700 dark:text-rose-400'
+                            : 'text-violet-700 dark:text-violet-400'
                         }`}
                       >
                         {item.abbr}
                       </span>
-                      <span className="text-xs font-medium text-[var(--text-subtle)]">
+                      <span
+                        className={`rounded border px-2 py-0.5 text-[11px] font-semibold ${
+                          item.isCustom
+                            ? 'border-sky-200 bg-sky-50 text-sky-800 dark:border-sky-800 dark:bg-sky-950/50 dark:text-sky-300'
+                            : ABBR_CAT_BADGE_CLASSES[item.category]
+                        }`}
+                      >
                         {item.isErrorProne
                           ? 'Do Not Use (ACSQHC)'
                           : item.isCustom

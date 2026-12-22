@@ -17,6 +17,7 @@ import { LAB_QUIZ_CASES } from '../data/labQuizCases'
 import { BLOOD_TESTS } from '../data/labs'
 import type { BloodTest, LabPanelCategory, MasteryStatus, Medication } from '../types/clinical'
 import { LAB_PANEL_LABELS } from '../types/clinical'
+import { PANEL_ACTIVE_TAB_CLASSES, PANEL_BADGE_CLASSES } from '../utils/themeTones'
 import { StudyControls } from './StudyControls'
 
 interface BloodTestsViewProps {
@@ -202,15 +203,21 @@ export function BloodTestsView({
         <div className="flex flex-wrap items-center gap-2 border-t border-[var(--border)] pt-3">
           {PANELS.map((panel) => {
             const active = panelFilter === panel
+            const activeCls =
+              panel === 'all'
+                ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-950'
+                : PANEL_ACTIVE_TAB_CLASSES[panel]
+            const idleCls =
+              panel === 'all'
+                ? 'border border-[var(--border)] bg-[var(--bg-subtle)] text-[var(--text-muted)] hover:text-[var(--text)]'
+                : `border ${PANEL_BADGE_CLASSES[panel]} opacity-85 hover:opacity-100`
             return (
               <button
                 key={panel}
                 type="button"
                 onClick={() => setPanelFilter(panel)}
                 className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
-                  active
-                    ? 'bg-[var(--primary)] text-white dark:text-slate-950'
-                    : 'bg-[var(--bg-subtle)] text-[var(--text-muted)] hover:text-[var(--text)]'
+                  active ? activeCls : idleCls
                 }`}
               >
                 {panel === 'all' ? 'All Panels' : LAB_PANEL_LABELS[panel].split(' / ')[0]}
@@ -237,24 +244,31 @@ export function BloodTestsView({
                   onClick={() => handleSelectLab(lab.id)}
                   className={`flex w-full items-center justify-between gap-2 border-l-[3px] px-4 py-3.5 text-left transition-colors ${
                     isSelected
-                      ? 'border-[var(--primary)] bg-[var(--primary-soft)]'
+                      ? 'border-rose-600 bg-rose-50/70 dark:border-rose-400 dark:bg-rose-950/35'
                       : 'border-transparent hover:bg-[var(--bg-subtle)]'
                   }`}
                 >
                   <div className="min-w-0 flex-1">
                     <div className="flex items-baseline gap-2">
-                      <span className="font-mono-data text-xs font-semibold text-[var(--primary)]">
+                      <span className="font-mono-data text-xs font-bold text-rose-700 dark:text-rose-400">
                         {lab.shortCode}
                       </span>
                       <span className="truncate text-[15px] font-semibold text-[var(--text)]">
                         {lab.name}
                       </span>
                       {isSaved && (
-                        <Bookmark className="h-3.5 w-3.5 shrink-0 fill-current text-[var(--primary)]" />
+                        <Bookmark className="h-3.5 w-3.5 shrink-0 fill-current text-rose-600 dark:text-rose-400" />
                       )}
                     </div>
-                    <div className="mt-0.5 font-mono-data text-xs text-[var(--text-muted)]">
-                      {lab.normalRangeText}
+                    <div className="mt-1 flex items-center gap-2">
+                      <span className="font-mono-data text-xs text-[var(--text-muted)]">
+                        {lab.normalRangeText}
+                      </span>
+                      <span
+                        className={`rounded border px-1.5 py-0.5 text-[10px] font-semibold ${PANEL_BADGE_CLASSES[lab.panel]}`}
+                      >
+                        {LAB_PANEL_LABELS[lab.panel].split(' / ')[0]}
+                      </span>
                     </div>
                   </div>
                   <ChevronRight className="h-4 w-4 shrink-0 text-[var(--text-subtle)] lg:hidden" />
@@ -266,7 +280,7 @@ export function BloodTestsView({
 
         <div className={`lg:col-span-8 ${selectedLabId ? 'block' : 'hidden lg:block'}`}>
           {activeLab && abnormalProfile ? (
-            <article className="clinical-sheet p-5 sm:p-8">
+            <article className="clinical-sheet border-t-[3px] border-t-rose-600 p-5 dark:border-t-rose-400 sm:p-8">
               <button
                 type="button"
                 onClick={() => onSelectLab(null)}
@@ -280,12 +294,14 @@ export function BloodTestsView({
               <div className="border-b border-[var(--border)] pb-6">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
-                    <div className="text-xs font-semibold uppercase tracking-wide text-[var(--text-subtle)]">
+                    <span
+                      className={`inline-block rounded-md border px-2 py-0.5 text-xs font-semibold ${PANEL_BADGE_CLASSES[activeLab.panel]}`}
+                    >
                       {LAB_PANEL_LABELS[activeLab.panel]}
-                    </div>
-                    <h2 className="mt-1 flex items-baseline gap-2.5 text-2xl font-semibold tracking-tight text-[var(--text)]">
+                    </span>
+                    <h2 className="mt-2 flex items-baseline gap-2.5 text-2xl font-semibold tracking-tight text-[var(--text)]">
                       <span>{activeLab.name}</span>
-                      <span className="font-mono-data text-base font-semibold text-[var(--primary)]">
+                      <span className="font-mono-data text-base font-bold text-rose-700 dark:text-rose-400">
                         {activeLab.shortCode}
                       </span>
                     </h2>
@@ -295,7 +311,7 @@ export function BloodTestsView({
                     <button
                       type="button"
                       onClick={() => onNavigateToCase(relatedCases[0].id)}
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--primary)] px-3.5 py-2 text-sm font-medium text-white hover:bg-[var(--primary-hover)] dark:text-slate-950"
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-amber-600 px-3.5 py-2 text-sm font-semibold text-white hover:bg-amber-700 dark:bg-amber-400 dark:text-slate-950"
                     >
                       <ClipboardCheck className="h-4 w-4" />
                       <span>Practice Case ({relatedCases.length})</span>
@@ -376,8 +392,18 @@ export function BloodTestsView({
                       {abnormalProfile.term}
                     </h3>
 
-                    <div className="clinical-callout-teal">
-                      <h4 className="text-base font-semibold text-[var(--primary)]">
+                    <div
+                      className={
+                        directionTab === 'high' ? 'clinical-callout-amber' : 'clinical-callout-sky'
+                      }
+                    >
+                      <h4
+                        className={`text-base font-semibold ${
+                          directionTab === 'high'
+                            ? 'text-amber-800 dark:text-amber-300'
+                            : 'text-sky-800 dark:text-sky-300'
+                        }`}
+                      >
                         How Management of Care Changes (Priority Nursing Actions)
                       </h4>
                       <ol className="mt-2.5 list-decimal space-y-2 pl-5 text-[15px] leading-relaxed text-[var(--text)]">

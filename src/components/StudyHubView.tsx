@@ -147,10 +147,10 @@ export function StudyHubView({
 
       {/* Progress & Review Two-Column */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <section className="clinical-sheet space-y-4 p-5">
+        <section className="clinical-sheet space-y-4 border-t-[3px] border-t-indigo-600 p-5 dark:border-t-indigo-400">
           <div className="flex items-center justify-between">
             <h2 className="flex items-center gap-2 text-sm font-semibold text-[var(--text)]">
-              <BookOpen className="h-4 w-4 text-[var(--primary)]" />
+              <BookOpen className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
               <span>Course &amp; Quiz Progress</span>
             </h2>
           </div>
@@ -203,10 +203,10 @@ export function StudyHubView({
           </div>
         </section>
 
-        <section className="clinical-sheet p-5">
+        <section className="clinical-sheet border-t-[3px] border-t-amber-500 p-5 dark:border-t-amber-400">
           <div className="flex items-center justify-between">
             <h2 className="flex items-center gap-2 text-sm font-semibold text-[var(--text)]">
-              <RotateCcw className="h-4 w-4 text-[var(--warn)]" />
+              <RotateCcw className="h-4 w-4 text-amber-600 dark:text-amber-400" />
               <span>Needs Review Queue</span>
             </h2>
             <span className="font-mono-data text-xs text-[var(--text-subtle)]">
@@ -248,9 +248,9 @@ export function StudyHubView({
       </div>
 
       {/* Bookmarks */}
-      <section className="clinical-sheet p-5">
+      <section className="clinical-sheet border-t-[3px] border-t-sky-600 p-5 dark:border-t-sky-400">
         <h2 className="flex items-center gap-2 text-sm font-semibold text-[var(--text)]">
-          <Bookmark className="h-4 w-4 text-[var(--primary)]" />
+          <Bookmark className="h-4 w-4 text-sky-600 dark:text-sky-400" />
           <span>Bookmarked Reference Entries</span>
         </h2>
 
@@ -346,7 +346,7 @@ export function StudyHubView({
       </section>
 
       {/* General Ward Pearls */}
-      <section className="clinical-sheet space-y-4 p-5">
+      <section className="clinical-sheet space-y-4 border-t-[3px] border-t-teal-600 p-5 dark:border-t-teal-400">
         <div>
           <h2 className="text-sm font-semibold text-[var(--text)]">General Ward Pearls</h2>
           <p className="mt-0.5 text-xs text-[var(--text-muted)]">

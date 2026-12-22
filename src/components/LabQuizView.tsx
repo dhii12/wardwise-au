@@ -17,6 +17,7 @@ import { BLOOD_TESTS, BLOOD_TEST_BY_ID } from '../data/labs'
 import { MEDICATION_BY_ID } from '../data/medications'
 import type { CaseAttemptRecord, ClinicalSetting, LabQuizCase } from '../types/clinical'
 import { SETTING_LABELS } from '../types/clinical'
+import { SETTING_ACTIVE_TAB_CLASSES, SETTING_BADGE_CLASSES } from '../utils/themeTones'
 
 interface LabQuizViewProps {
   selectedCaseId: string | null
@@ -538,9 +539,9 @@ export function LabQuizView({
           <button
             type="button"
             onClick={() => setMode('cases')}
-            className={`rounded-lg border px-3.5 py-2 text-sm font-medium ${
+            className={`rounded-lg border px-3.5 py-2 text-sm font-semibold ${
               mode === 'cases'
-                ? 'border-[var(--primary)] bg-[var(--primary)] text-white dark:text-slate-950'
+                ? 'border-amber-600 bg-amber-600 text-white dark:border-amber-400 dark:bg-amber-400 dark:text-slate-950'
                 : 'border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)]'
             }`}
           >
@@ -549,9 +550,9 @@ export function LabQuizView({
           <button
             type="button"
             onClick={() => setMode('rapid')}
-            className={`rounded-lg border px-3.5 py-2 text-sm font-medium ${
+            className={`rounded-lg border px-3.5 py-2 text-sm font-semibold ${
               mode === 'rapid'
-                ? 'border-[var(--primary)] bg-[var(--primary)] text-white dark:text-slate-950'
+                ? 'border-amber-600 bg-amber-600 text-white dark:border-amber-400 dark:bg-amber-400 dark:text-slate-950'
                 : 'border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)]'
             }`}
           >
@@ -651,15 +652,21 @@ export function LabQuizView({
           <div className="clinical-sheet flex flex-wrap gap-2 p-3">
             {SETTINGS.map((setting) => {
               const active = settingFilter === setting
+              const activeCls =
+                setting === 'all'
+                  ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-950'
+                  : SETTING_ACTIVE_TAB_CLASSES[setting]
+              const idleCls =
+                setting === 'all'
+                  ? 'border border-[var(--border)] bg-[var(--bg-subtle)] text-[var(--text-muted)] hover:text-[var(--text)]'
+                  : `border ${SETTING_BADGE_CLASSES[setting]} opacity-85 hover:opacity-100`
               return (
                 <button
                   key={setting}
                   type="button"
                   onClick={() => setSettingFilter(setting)}
                   className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
-                    active
-                      ? 'bg-[var(--primary)] text-white dark:text-slate-950'
-                      : 'bg-[var(--bg-subtle)] text-[var(--text-muted)] hover:text-[var(--text)]'
+                    active ? activeCls : idleCls
                   }`}
                 >
                   {setting === 'all' ? 'All Settings' : SETTING_LABELS[setting]}
@@ -668,7 +675,7 @@ export function LabQuizView({
             })}
           </div>
 
-          <div className="clinical-sheet divide-y divide-[var(--border)]">
+          <div className="clinical-sheet divide-y divide-[var(--border)] border-t-[3px] border-t-amber-500 dark:border-t-amber-400">
             {filteredCases.map((c) => {
               const attempt = completedCases[c.id]
               return (
@@ -679,24 +686,28 @@ export function LabQuizView({
                   className="flex w-full flex-col justify-between gap-3 px-5 py-4 text-left transition-colors hover:bg-[var(--bg-subtle)] sm:flex-row sm:items-center"
                 >
                   <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2 font-mono-data text-xs text-[var(--text-subtle)]">
-                      <span>{SETTING_LABELS[c.setting]}</span>
-                      <span>·</span>
+                    <div className="flex flex-wrap items-center gap-2 text-xs">
                       <span
-                        className={
+                        className={`rounded border px-2 py-0.5 font-semibold ${SETTING_BADGE_CLASSES[c.setting]}`}
+                      >
+                        {SETTING_LABELS[c.setting]}
+                      </span>
+                      <span
+                        className={`rounded border px-2 py-0.5 font-semibold capitalize ${
                           c.difficulty === 'acute'
-                            ? 'font-semibold text-[var(--accent)]'
-                            : 'capitalize'
-                        }
+                            ? 'border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-800 dark:bg-rose-950/50 dark:text-rose-300'
+                            : c.difficulty === 'intermediate'
+                              ? 'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-300'
+                              : 'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300'
+                        }`}
                       >
                         {c.difficulty}
                       </span>
-                      <span>·</span>
-                      <span>
-                        {c.panelName} ({c.questions.length} steps)
+                      <span className="font-mono-data text-[var(--text-subtle)]">
+                        {c.panelName} · {c.questions.length} steps
                       </span>
                     </div>
-                    <h2 className="mt-1 text-base font-semibold text-[var(--text)]">{c.title}</h2>
+                    <h2 className="mt-1.5 text-base font-semibold text-[var(--text)]">{c.title}</h2>
                     <p className="mt-0.5 line-clamp-2 text-sm text-[var(--text-muted)]">
                       {c.patientSummary}
                     </p>
@@ -709,7 +720,7 @@ export function LabQuizView({
                         {attempt.score}/{attempt.total}
                       </span>
                     )}
-                    <span className="inline-flex items-center gap-1 font-semibold text-[var(--primary)]">
+                    <span className="inline-flex items-center gap-1 font-semibold text-amber-700 dark:text-amber-400">
                       <span>{attempt ? 'Review' : 'Start'}</span>
                       <ArrowRight className="h-4 w-4" />
                     </span>

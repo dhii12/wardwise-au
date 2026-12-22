@@ -21,6 +21,7 @@ import type {
   Medication,
   UserStudyState,
 } from '../types/clinical'
+import { SECTION_TONES } from '../utils/themeTones'
 
 interface HomeHubViewProps {
   state: UserStudyState
@@ -57,6 +58,7 @@ export function HomeHubView({
   }, [state.completedLessons])
 
   const lessonsDone = state.completedLessons.length
+  const lessonsPct = Math.round((lessonsDone / CURRICULUM_LESSONS.length) * 100)
   const casesDone = Object.keys(state.completedCases).length
   const savedTotal =
     state.bookmarkedMeds.length + state.bookmarkedLabs.length + state.bookmarkedAbbrs.length
@@ -71,15 +73,12 @@ export function HomeHubView({
       id: string
       title: string
       meta: string
-      danger?: boolean
+      badge: string
+      badgeClass: string
     }[] = []
 
     for (const m of allMedications) {
-      if (
-        `${m.genericName} ${m.brandNamesAU.join(' ')} ${m.drugClass}`
-          .toLowerCase()
-          .includes(q)
-      ) {
+      if (`${m.genericName} ${m.brandNamesAU.join(' ')} ${m.drugClass}`.toLowerCase().includes(q)) {
         hits.push({
           type: 'med',
           id: m.id,
@@ -87,8 +86,9 @@ export function HomeHubView({
             m.brandNamesAU.length > 0
               ? `${m.genericName} (${m.brandNamesAU.slice(0, 2).join(', ')})`
               : m.genericName,
-          meta: `Medication · ${m.drugClass}`,
-          danger: m.highAlert,
+          meta: m.drugClass,
+          badge: m.highAlert ? 'High-Alert' : 'Medication',
+          badgeClass: m.highAlert ? SECTION_TONES.labs.badge : SECTION_TONES.medications.badge,
         })
       }
     }
@@ -99,7 +99,9 @@ export function HomeHubView({
           type: 'lab',
           id: l.id,
           title: `${l.name} (${l.shortCode})`,
-          meta: `Blood Test · Normal ${l.normalRangeText}`,
+          meta: `Normal: ${l.normalRangeText}`,
+          badge: 'Blood Test',
+          badgeClass: SECTION_TONES.labs.badge,
         })
       }
     }
@@ -110,8 +112,9 @@ export function HomeHubView({
           type: 'abbr',
           id: a.id,
           title: `${a.abbr} — ${a.meaning}`,
-          meta: a.isErrorProne ? 'ACSQHC Do Not Use' : 'Hospital Abbreviation',
-          danger: Boolean(a.isErrorProne),
+          meta: a.isErrorProne ? `Write instead: ${a.safeAlternative}` : a.nursingNote,
+          badge: a.isErrorProne ? 'Do Not Use' : 'Abbr',
+          badgeClass: a.isErrorProne ? SECTION_TONES.labs.badge : SECTION_TONES.abbreviations.badge,
         })
       }
     }
@@ -122,7 +125,9 @@ export function HomeHubView({
           type: 'case',
           id: c.id,
           title: c.title,
-          meta: `Lab Case Quiz · ${c.panelName}`,
+          meta: c.panelName,
+          badge: 'Lab Case',
+          badgeClass: SECTION_TONES.quiz.badge,
         })
       }
     }
@@ -131,28 +136,28 @@ export function HomeHubView({
   }, [query, allMedications, allAbbreviations])
 
   return (
-    <div className="mx-auto max-w-5xl space-y-8">
-      {/* Clean Welcome + Direct Instant Search */}
-      <section className="space-y-4">
-        <div>
+    <div className="mx-auto max-w-5xl space-y-7">
+      {/* Toned Welcome & Search Header Sheet */}
+      <section className="rounded-xl border border-slate-200/90 bg-slate-50/90 p-5 shadow-xs dark:border-slate-700/80 dark:bg-slate-800/70 sm:p-7">
+        <div className="max-w-2xl">
           <h1 className="text-2xl font-semibold tracking-tight text-[var(--text)] sm:text-3xl">
             What would you like to study or look up?
           </h1>
           <p className="mt-1.5 text-[15px] text-[var(--text-muted)]">
-            Australian nursing guide for hospital medications, SI blood tests, clinical cases, and
-            ward abbreviations.
+            Australian nursing clinical reference for hospital medications, SI blood tests,
+            bedside cases, and ward abbreviations.
           </p>
         </div>
 
-        {/* Always-Visible Instant Search Box */}
-        <div className="relative">
+        {/* Instant Search */}
+        <div className="relative mt-5">
           <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[var(--text-subtle)]" />
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search any drug or eMIMS brand (Lasix, Clexane, Keppra), blood test (K+, INR), or abbreviation (NBM, #NOF)..."
-            className="w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] py-3.5 pl-12 pr-10 text-[15px] text-[var(--text)] shadow-xs placeholder:text-[var(--text-subtle)] focus:border-[var(--primary)] focus:outline-none"
+            placeholder="Search any drug or eMIMS brand (Lasix, Clexane, Keppra), blood test (K+, INR), or abbreviation..."
+            className="w-full rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] py-3.5 pl-12 pr-10 text-[15px] text-[var(--text)] shadow-xs placeholder:text-[var(--text-subtle)] focus:border-[var(--primary)] focus:outline-none"
           />
           {query && (
             <button
@@ -169,8 +174,7 @@ export function HomeHubView({
             <div className="absolute inset-x-0 top-full z-20 mt-2 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-lg">
               {instantHits.length === 0 ? (
                 <div className="px-4 py-5 text-sm text-[var(--text-muted)]">
-                  No direct matches for "{query}". You can add custom medications or abbreviations
-                  using Quick Add inside those sections.
+                  No direct matches for "{query}". You can add custom drugs or terms with Quick Add.
                 </div>
               ) : (
                 <div className="divide-y divide-[var(--border)]">
@@ -192,15 +196,13 @@ export function HomeHubView({
                         <div className="truncate text-sm font-semibold text-[var(--text)]">
                           {hit.title}
                         </div>
-                        <div
-                          className={`truncate text-xs ${
-                            hit.danger ? 'font-medium text-[var(--accent)]' : 'text-[var(--text-muted)]'
-                          }`}
-                        >
-                          {hit.meta}
-                        </div>
+                        <div className="truncate text-xs text-[var(--text-muted)]">{hit.meta}</div>
                       </div>
-                      <ArrowRight className="h-4 w-4 shrink-0 text-[var(--text-subtle)]" />
+                      <span
+                        className={`shrink-0 rounded-md border px-2 py-0.5 text-[11px] font-semibold ${hit.badgeClass}`}
+                      >
+                        {hit.badge}
+                      </span>
                     </button>
                   ))}
                 </div>
@@ -210,223 +212,240 @@ export function HomeHubView({
         </div>
       </section>
 
-      {/* Primary Destination Hub Grid */}
-      <section aria-label="Main sections" className="space-y-4">
-        {/* Highlighted Guided Course Banner (Clean White Card with Left Accent) */}
-        <div className="clinical-sheet flex flex-col justify-between gap-5 p-6 sm:flex-row sm:items-center">
-          <div className="space-y-1.5">
-            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-[var(--primary)]">
-              <BookOpen className="h-4 w-4" />
-              <span>Start-to-Finish Guided Course</span>
-              <span className="font-mono-data text-[var(--text-subtle)]">
-                · {lessonsDone}/{CURRICULUM_LESSONS.length} done
-              </span>
+      {/* Guided Start-to-Finish Course — Deep Indigo Identity */}
+      <section aria-label="Guided course">
+        <div className="clinical-sheet overflow-hidden border-t-[3px] border-t-indigo-600 dark:border-t-indigo-400">
+          <div className="flex flex-col justify-between gap-5 p-6 sm:flex-row sm:items-center">
+            <div className="space-y-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 rounded-md border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 text-xs font-semibold text-indigo-800 dark:border-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300">
+                  <BookOpen className="h-3.5 w-3.5" />
+                  <span>Guided Nursing Course</span>
+                </span>
+                <span className="font-mono-data text-xs font-medium text-[var(--text-subtle)]">
+                  {lessonsDone}/{CURRICULUM_LESSONS.length} lessons completed ({lessonsPct}%)
+                </span>
+              </div>
+              <h2 className="text-lg font-semibold text-[var(--text)]">
+                {lessonsDone === 0
+                  ? 'Learn Everything Step by Step (12 Lessons)'
+                  : lessonsDone === CURRICULUM_LESSONS.length
+                    ? 'Course Complete — Revisit Any Module'
+                    : `Continue Lesson ${nextLesson.lessonNumber}: ${nextLesson.title}`}
+              </h2>
+              <p className="max-w-2xl text-sm leading-relaxed text-[var(--text-muted)]">
+                Structured teaching from Australian medication charts &amp; APINCH rules through
+                Med-Surg, Neuro, Spinal, SI blood tests, and ward handover fluency.
+              </p>
             </div>
-            <h2 className="text-lg font-semibold text-[var(--text)]">
-              {lessonsDone === 0
-                ? 'Learn Everything Step by Step'
-                : lessonsDone === CURRICULUM_LESSONS.length
-                  ? 'Guided Course Completed — Review Any Module'
-                  : `Continue Lesson ${nextLesson.lessonNumber}: ${nextLesson.title}`}
-            </h2>
-            <p className="max-w-2xl text-sm leading-relaxed text-[var(--text-muted)]">
-              Walk sequentially through Australian medication charts, APINCH safety rules, core and
-              specialty ward drugs, SI blood test interpretation, and ward handover shorthand.
-            </p>
+
+            <button
+              type="button"
+              onClick={() => onSelectLesson(nextLesson.id)}
+              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-indigo-600 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-indigo-700 dark:bg-indigo-400 dark:text-slate-950 dark:hover:bg-indigo-300"
+            >
+              <span>{lessonsDone === 0 ? 'Start Lesson 1.1' : 'Open Course'}</span>
+              <ArrowRight className="h-4 w-4" />
+            </button>
           </div>
-
-          <button
-            type="button"
-            onClick={() => onSelectLesson(nextLesson.id)}
-            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-[var(--primary)] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[var(--primary-hover)] dark:text-slate-950"
-          >
-            <span>{lessonsDone === 0 ? 'Start Lesson 1.1' : 'Open Course'}</span>
-            <ArrowRight className="h-4 w-4" />
-          </button>
-        </div>
-
-        {/* Four Core Reference & Practice Destinations */}
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <button
-            type="button"
-            onClick={() => onNavigateSection('medications')}
-            className="clinical-sheet group flex flex-col justify-between p-5 text-left transition-colors hover:border-[var(--primary)]"
-          >
-            <div>
-              <div className="flex items-center justify-between">
-                <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--primary-soft)] text-[var(--primary)]">
-                  <Pill className="h-5 w-5" />
-                </span>
-                <span className="font-mono-data text-xs font-medium text-[var(--text-subtle)]">
-                  {allMedications.length} drugs
-                </span>
-              </div>
-              <h2 className="mt-4 text-base font-semibold text-[var(--text)] group-hover:text-[var(--primary)]">
-                Medications Guide
-              </h2>
-              <p className="mt-1 text-sm leading-relaxed text-[var(--text-muted)]">
-                Common &amp; specialty ward drugs with eMIMS brands, pre-administration checks,
-                red flags, reversal agents, and Quick Add.
-              </p>
+          {lessonsDone > 0 && (
+            <div className="h-1.5 w-full bg-indigo-100 dark:bg-indigo-950">
+              <div
+                className="h-full bg-indigo-600 dark:bg-indigo-400"
+                style={{ width: `${lessonsPct}%` }}
+              />
             </div>
-            <div className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-[var(--primary)]">
-              <span>Browse Medications</span>
-              <ArrowRight className="h-4 w-4" />
-            </div>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onNavigateSection('labs')}
-            className="clinical-sheet group flex flex-col justify-between p-5 text-left transition-colors hover:border-[var(--primary)]"
-          >
-            <div>
-              <div className="flex items-center justify-between">
-                <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--primary-soft)] text-[var(--primary)]">
-                  <FlaskConical className="h-5 w-5" />
-                </span>
-                <span className="font-mono-data text-xs font-medium text-[var(--text-subtle)]">
-                  {BLOOD_TESTS.length} SI tests
-                </span>
-              </div>
-              <h2 className="mt-4 text-base font-semibold text-[var(--text)] group-hover:text-[var(--primary)]">
-                Blood Tests &amp; SI Ranges
-              </h2>
-              <p className="mt-1 text-sm leading-relaxed text-[var(--text-muted)]">
-                Understand UEC, FBC, LFTs, Coags, Sepsis, CMP &amp; ABG/VBG — what High vs Low
-                means and how patient care changes.
-              </p>
-            </div>
-            <div className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-[var(--primary)]">
-              <span>Explore Blood Tests</span>
-              <ArrowRight className="h-4 w-4" />
-            </div>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onNavigateSection('quiz')}
-            className="clinical-sheet group flex flex-col justify-between p-5 text-left transition-colors hover:border-[var(--primary)]"
-          >
-            <div>
-              <div className="flex items-center justify-between">
-                <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--primary-soft)] text-[var(--primary)]">
-                  <ClipboardCheck className="h-5 w-5" />
-                </span>
-                <span className="font-mono-data text-xs font-medium text-[var(--text-subtle)]">
-                  {casesDone}/{LAB_QUIZ_CASES.length} completed
-                </span>
-              </div>
-              <h2 className="mt-4 text-base font-semibold text-[var(--text)] group-hover:text-[var(--primary)]">
-                Blood Test Case Quizzes
-              </h2>
-              <p className="mt-1 text-sm leading-relaxed text-[var(--text-muted)]">
-                Test yourself on 15 realistic hospital pathology panels, spot meds to hold, and
-                practise bedside escalation steps.
-              </p>
-            </div>
-            <div className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-[var(--primary)]">
-              <span>Practice Clinical Cases</span>
-              <ArrowRight className="h-4 w-4" />
-            </div>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onNavigateSection('abbreviations')}
-            className="clinical-sheet group flex flex-col justify-between p-5 text-left transition-colors hover:border-[var(--primary)]"
-          >
-            <div>
-              <div className="flex items-center justify-between">
-                <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--primary-soft)] text-[var(--primary)]">
-                  <BookA className="h-5 w-5" />
-                </span>
-                <span className="font-mono-data text-xs font-medium text-[var(--text-subtle)]">
-                  {allAbbreviations.length} terms · {errorProneCount} unsafe
-                </span>
-              </div>
-              <h2 className="mt-4 text-base font-semibold text-[var(--text)] group-hover:text-[var(--primary)]">
-                Hospital Abbreviations
-              </h2>
-              <p className="mt-1 text-sm leading-relaxed text-[var(--text-muted)]">
-                Ward shorthand glossary, ACSQHC error-prone "Do Not Use" warnings, Quick Add, and
-                the hard acronym-matched quiz.
-              </p>
-            </div>
-            <div className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-[var(--primary)]">
-              <span>Open Abbreviations</span>
-              <ArrowRight className="h-4 w-4" />
-            </div>
-          </button>
+          )}
         </div>
       </section>
 
-      {/* Secondary Row: Saved Notes + High-Yield Quick Jumps */}
+      {/* Four Distinct Colour-Coded Core Destinations */}
+      <section aria-label="Core sections" className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        {/* Medications — Clinical Teal */}
+        <button
+          type="button"
+          onClick={() => onNavigateSection('medications')}
+          className="clinical-sheet group flex flex-col justify-between border-t-[3px] border-t-teal-600 p-5 text-left transition-colors hover:border-teal-500 dark:border-t-teal-400"
+        >
+          <div>
+            <div className="flex items-center justify-between">
+              <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-teal-50 text-teal-700 dark:bg-teal-950/60 dark:text-teal-300">
+                <Pill className="h-5 w-5" />
+              </span>
+              <span className="rounded-md border border-teal-200 bg-teal-50 px-2 py-0.5 font-mono-data text-xs font-semibold text-teal-800 dark:border-teal-800 dark:bg-teal-950/60 dark:text-teal-300">
+                {allMedications.length} drugs
+              </span>
+            </div>
+            <h2 className="mt-4 text-base font-semibold text-[var(--text)] group-hover:text-teal-700 dark:group-hover:text-teal-400">
+              Medications Guide
+            </h2>
+            <p className="mt-1 text-sm leading-relaxed text-[var(--text-muted)]">
+              Common &amp; specialty ward drugs with eMIMS brands, pre-administration checks, red
+              flags, antidotes, and Quick Add.
+            </p>
+          </div>
+          <div className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-teal-700 dark:text-teal-400">
+            <span>Browse Medications</span>
+            <ArrowRight className="h-4 w-4" />
+          </div>
+        </button>
+
+        {/* Blood Tests — Deep Rose / Crimson */}
+        <button
+          type="button"
+          onClick={() => onNavigateSection('labs')}
+          className="clinical-sheet group flex flex-col justify-between border-t-[3px] border-t-rose-600 p-5 text-left transition-colors hover:border-rose-500 dark:border-t-rose-400"
+        >
+          <div>
+            <div className="flex items-center justify-between">
+              <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300">
+                <FlaskConical className="h-5 w-5" />
+              </span>
+              <span className="rounded-md border border-rose-200 bg-rose-50 px-2 py-0.5 font-mono-data text-xs font-semibold text-rose-800 dark:border-rose-800 dark:bg-rose-950/60 dark:text-rose-300">
+                {BLOOD_TESTS.length} SI tests
+              </span>
+            </div>
+            <h2 className="mt-4 text-base font-semibold text-[var(--text)] group-hover:text-rose-700 dark:group-hover:text-rose-400">
+              Blood Tests &amp; SI Ranges
+            </h2>
+            <p className="mt-1 text-sm leading-relaxed text-[var(--text-muted)]">
+              UEC, FBC, LFTs, Coags, Sepsis, CMP &amp; ABG/VBG — what High vs Low means and how
+              patient management changes.
+            </p>
+          </div>
+          <div className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-rose-700 dark:text-rose-400">
+            <span>Explore Blood Tests</span>
+            <ArrowRight className="h-4 w-4" />
+          </div>
+        </button>
+
+        {/* Lab Case Quizzes — Warm Amber */}
+        <button
+          type="button"
+          onClick={() => onNavigateSection('quiz')}
+          className="clinical-sheet group flex flex-col justify-between border-t-[3px] border-t-amber-500 p-5 text-left transition-colors hover:border-amber-500 dark:border-t-amber-400"
+        >
+          <div>
+            <div className="flex items-center justify-between">
+              <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300">
+                <ClipboardCheck className="h-5 w-5" />
+              </span>
+              <span className="rounded-md border border-amber-200 bg-amber-50 px-2 py-0.5 font-mono-data text-xs font-semibold text-amber-800 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
+                {casesDone}/{LAB_QUIZ_CASES.length} done
+              </span>
+            </div>
+            <h2 className="mt-4 text-base font-semibold text-[var(--text)] group-hover:text-amber-700 dark:group-hover:text-amber-400">
+              Blood Test Case Quizzes
+            </h2>
+            <p className="mt-1 text-sm leading-relaxed text-[var(--text-muted)]">
+              Practise on 15 realistic hospital pathology panels, spot medications to withhold, and
+              decide urgent escalation steps.
+            </p>
+          </div>
+          <div className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-amber-700 dark:text-amber-400">
+            <span>Practice Clinical Cases</span>
+            <ArrowRight className="h-4 w-4" />
+          </div>
+        </button>
+
+        {/* Abbreviations — Rich Violet */}
+        <button
+          type="button"
+          onClick={() => onNavigateSection('abbreviations')}
+          className="clinical-sheet group flex flex-col justify-between border-t-[3px] border-t-violet-600 p-5 text-left transition-colors hover:border-violet-500 dark:border-t-violet-400"
+        >
+          <div>
+            <div className="flex items-center justify-between">
+              <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-violet-50 text-violet-700 dark:bg-violet-950/60 dark:text-violet-300">
+                <BookA className="h-5 w-5" />
+              </span>
+              <span className="rounded-md border border-violet-200 bg-violet-50 px-2 py-0.5 font-mono-data text-xs font-semibold text-violet-800 dark:border-violet-800 dark:bg-violet-950/60 dark:text-violet-300">
+                {allAbbreviations.length} terms · {errorProneCount} unsafe
+              </span>
+            </div>
+            <h2 className="mt-4 text-base font-semibold text-[var(--text)] group-hover:text-violet-700 dark:group-hover:text-violet-400">
+              Hospital Abbreviations
+            </h2>
+            <p className="mt-1 text-sm leading-relaxed text-[var(--text-muted)]">
+              Ward shorthand glossary, ACSQHC error-prone "Do Not Use" traps, Quick Add, and the
+              hard acronym-matched quiz.
+            </p>
+          </div>
+          <div className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-violet-700 dark:text-violet-400">
+            <span>Open Abbreviations</span>
+            <ArrowRight className="h-4 w-4" />
+          </div>
+        </button>
+      </section>
+
+      {/* Bottom Row: Multi-Tone Quick Shortcuts + Sky-Blue Saved Hub */}
       <section className="grid grid-cols-1 gap-4 md:grid-cols-12">
         <div className="clinical-sheet flex flex-col justify-between gap-4 p-5 md:col-span-7">
           <div>
             <h2 className="text-sm font-semibold text-[var(--text)]">Quick Study Shortcuts</h2>
             <p className="mt-0.5 text-xs text-[var(--text-muted)]">
-              Jump straight to high-frequency ward checks or test yourself right away.
+              Jump directly to high-yield hospital safety protocols or active drills.
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
               onClick={onStartHardAbbrQuiz}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-xs font-medium text-[var(--text)] hover:border-[var(--primary)] hover:text-[var(--primary)]"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-violet-200 bg-violet-50 px-3 py-2 text-xs font-semibold text-violet-800 hover:bg-violet-100 dark:border-violet-800 dark:bg-violet-950/60 dark:text-violet-300"
             >
-              <BookA className="h-3.5 w-3.5 text-[var(--primary)]" />
+              <BookA className="h-3.5 w-3.5" />
               <span>Hard Acronym Quiz</span>
             </button>
             <button
               type="button"
               onClick={() => onSelectLab('potassium')}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-xs font-medium text-[var(--text)] hover:border-[var(--primary)] hover:text-[var(--primary)]"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-xs font-semibold text-sky-800 hover:bg-sky-100 dark:border-sky-800 dark:bg-sky-950/60 dark:text-sky-300"
             >
-              <FlaskConical className="h-3.5 w-3.5 text-[var(--primary)]" />
-              <span>Potassium (K+) Protocol</span>
+              <FlaskConical className="h-3.5 w-3.5" />
+              <span>Potassium (K+) Care</span>
             </button>
             <button
               type="button"
               onClick={() => onSelectAbbreviation('err-u-iu')}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--accent-border)] bg-[var(--accent-soft)] px-3 py-2 text-xs font-medium text-[var(--accent)]"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-800 hover:bg-rose-100 dark:border-rose-800 dark:bg-rose-950/60 dark:text-rose-300"
             >
               <AlertTriangle className="h-3.5 w-3.5" />
-              <span>ACSQHC Do-Not-Use Traps</span>
+              <span>ACSQHC Do-Not-Use</span>
             </button>
             <button
               type="button"
               onClick={() => onNavigateSection('medications')}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-xs font-medium text-[var(--text)] hover:border-[var(--primary)] hover:text-[var(--primary)]"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-teal-200 bg-teal-50 px-3 py-2 text-xs font-semibold text-teal-800 hover:bg-teal-100 dark:border-teal-800 dark:bg-teal-950/60 dark:text-teal-300"
             >
-              <Plus className="h-3.5 w-3.5 text-[var(--primary)]" />
-              <span>Add Custom Drug</span>
+              <Plus className="h-3.5 w-3.5" />
+              <span>Quick Add Drug</span>
             </button>
           </div>
         </div>
 
+        {/* Saved & Notes — Ocean Sky */}
         <button
           type="button"
           onClick={() => onNavigateSection('study-hub')}
-          className="clinical-sheet group flex flex-col justify-between p-5 text-left transition-colors hover:border-[var(--primary)] md:col-span-5"
+          className="clinical-sheet group flex flex-col justify-between border-t-[3px] border-t-sky-600 p-5 text-left transition-colors hover:border-sky-500 dark:border-t-sky-400 md:col-span-5"
         >
           <div>
             <div className="flex items-center justify-between">
-              <span className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--text)] group-hover:text-[var(--primary)]">
-                <Bookmark className="h-4 w-4 text-[var(--primary)]" />
-                <span>Saved Items, Notes &amp; Backup</span>
+              <span className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--text)] group-hover:text-sky-700 dark:group-hover:text-sky-400">
+                <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-sky-50 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300">
+                  <Bookmark className="h-4 w-4" />
+                </span>
+                <span>Saved, Notes &amp; Backup</span>
               </span>
-              <span className="font-mono-data text-xs text-[var(--text-subtle)]">
+              <span className="rounded-md border border-sky-200 bg-sky-50 px-2 py-0.5 font-mono-data text-xs font-semibold text-sky-800 dark:border-sky-800 dark:bg-sky-950/60 dark:text-sky-300">
                 {savedTotal} saved
               </span>
             </div>
-            <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-muted)]">
-              Review your bookmarked drugs &amp; labs, Needs Review queue, personal ward notes, and
-              export/import JSON backups.
+            <p className="mt-2.5 text-xs leading-relaxed text-[var(--text-muted)]">
+              Bookmarks, Needs Review queue, personal ward notes, and JSON backup export/import.
             </p>
           </div>
-          <div className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-[var(--primary)]">
+          <div className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-sky-700 dark:text-sky-400">
             <span>Open Saved Hub</span>
             <ArrowRight className="h-3.5 w-3.5" />
           </div>

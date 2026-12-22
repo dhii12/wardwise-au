@@ -23,6 +23,7 @@ import type {
   Medication,
 } from '../types/clinical'
 import { SETTING_LABELS } from '../types/clinical'
+import { SETTING_ACTIVE_TAB_CLASSES, SETTING_BADGE_CLASSES } from '../utils/themeTones'
 import { StudyControls } from './StudyControls'
 
 interface MedicationsViewProps {
@@ -528,15 +529,21 @@ export function MedicationsView({
         <div className="flex flex-wrap items-center gap-2 border-t border-[var(--border)] pt-3">
           {SETTINGS_FILTER.map((setting) => {
             const active = settingFilter === setting
+            const activeCls =
+              setting === 'all'
+                ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-950'
+                : SETTING_ACTIVE_TAB_CLASSES[setting]
+            const idleCls =
+              setting === 'all'
+                ? 'border border-[var(--border)] bg-[var(--bg-subtle)] text-[var(--text-muted)] hover:text-[var(--text)]'
+                : `border ${SETTING_BADGE_CLASSES[setting]} opacity-85 hover:opacity-100`
             return (
               <button
                 key={setting}
                 type="button"
                 onClick={() => setSettingFilter(setting)}
                 className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
-                  active
-                    ? 'bg-[var(--primary)] text-white dark:text-slate-950'
-                    : 'bg-[var(--bg-subtle)] text-[var(--text-muted)] hover:text-[var(--text)]'
+                  active ? activeCls : idleCls
                 }`}
               >
                 {setting === 'all' ? 'All Settings' : SETTING_LABELS[setting]}
@@ -729,19 +736,38 @@ export function MedicationsView({
                         <div className="mt-0.5 truncate text-xs text-[var(--text-muted)]">
                           {med.brandNamesAU.length > 0 ? med.brandNamesAU.join(', ') : med.drugClass}
                         </div>
-                        <div className="mt-1 flex items-center gap-2 font-mono-data text-[11px]">
-                          <span className="text-[var(--text-subtle)]">{med.schedule}</span>
+                        <div className="mt-1.5 flex flex-wrap items-center gap-1.5 font-mono-data text-[11px]">
+                          <span
+                            className={`rounded border px-1.5 py-0.5 font-semibold ${
+                              med.schedule === 'S8'
+                                ? 'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-300'
+                                : 'border-[var(--border)] bg-[var(--bg-subtle)] text-[var(--text-subtle)]'
+                            }`}
+                          >
+                            {med.schedule}
+                          </span>
                           {med.highAlert && (
-                            <span className="font-semibold text-[var(--accent)]">High-Alert</span>
+                            <span className="rounded border border-rose-200 bg-rose-50 px-1.5 py-0.5 font-semibold text-rose-700 dark:border-rose-800 dark:bg-rose-950/50 dark:text-rose-300">
+                              High-Alert
+                            </span>
+                          )}
+                          {med.settings[0] && (
+                            <span
+                              className={`rounded border px-1.5 py-0.5 font-sans text-[10px] font-semibold ${
+                                SETTING_BADGE_CLASSES[med.settings[0]]
+                              }`}
+                            >
+                              {SETTING_LABELS[med.settings[0]]}
+                            </span>
                           )}
                           {med.isCustom && (
-                            <span className="font-semibold text-[var(--primary)]">Custom</span>
+                            <span className="font-semibold text-sky-700 dark:text-sky-400">Custom</span>
                           )}
                           {mStatus === 'confident' && (
                             <span className="text-emerald-700 dark:text-emerald-400">Confident</span>
                           )}
                           {mStatus === 'review' && (
-                            <span className="text-[var(--warn)]">Review</span>
+                            <span className="text-amber-700 dark:text-amber-400">Review</span>
                           )}
                         </div>
                       </div>
@@ -756,7 +782,7 @@ export function MedicationsView({
           {/* Right Clinical Sheet */}
           <div className={`lg:col-span-8 ${selectedMedId ? 'block' : 'hidden lg:block'}`}>
             {activeMed ? (
-              <article className="clinical-sheet p-5 sm:p-8">
+              <article className="clinical-sheet border-t-[3px] border-t-teal-600 p-5 dark:border-t-teal-400 sm:p-8">
                 <button
                   type="button"
                   onClick={() => onSelectMed(null)}
@@ -770,21 +796,29 @@ export function MedicationsView({
                 <div className="border-b border-[var(--border)] pb-5">
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <div className="flex flex-wrap items-center gap-2 font-mono-data text-xs">
-                        <span className="font-semibold text-[var(--text)]">
+                      <div className="flex flex-wrap items-center gap-2 text-xs">
+                        <span
+                          className={`rounded-md border px-2 py-0.5 font-mono-data font-semibold ${
+                            activeMed.schedule === 'S8'
+                              ? 'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-300'
+                              : 'border-[var(--border)] bg-[var(--bg-subtle)] text-[var(--text)]'
+                          }`}
+                        >
                           {activeMed.schedule}
                         </span>
-                        <span className="text-[var(--text-subtle)]">·</span>
-                        <span className="text-[var(--text-muted)]">
+                        <span
+                          className={`rounded-md border px-2 py-0.5 font-semibold ${
+                            activeMed.commonality === 'less-common'
+                              ? 'border-indigo-200 bg-indigo-50 text-indigo-800 dark:border-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300'
+                              : 'border-slate-200 bg-slate-100 text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
+                          }`}
+                        >
                           {activeMed.commonality === 'common' ? 'Common Ward Med' : 'Specialty Med'}
                         </span>
                         {activeMed.highAlert && (
-                          <>
-                            <span className="text-[var(--text-subtle)]">·</span>
-                            <span className="font-semibold text-[var(--accent)]">
-                              High-Alert{activeMed.apinch ? ` (${activeMed.apinch})` : ''}
-                            </span>
-                          </>
+                          <span className="rounded-md border border-rose-200 bg-rose-50 px-2 py-0.5 font-semibold text-rose-800 dark:border-rose-800 dark:bg-rose-950/60 dark:text-rose-300">
+                            High-Alert{activeMed.apinch ? ` · ${activeMed.apinch}` : ''}
+                          </span>
                         )}
                       </div>
 
@@ -827,8 +861,15 @@ export function MedicationsView({
                     </div>
                     <div>
                       <dt className="text-xs text-[var(--text-subtle)]">Clinical Settings</dt>
-                      <dd className="mt-0.5 font-medium text-[var(--text)]">
-                        {activeMed.settings.map((s) => SETTING_LABELS[s]).join(', ')}
+                      <dd className="mt-1 flex flex-wrap gap-1">
+                        {activeMed.settings.map((s) => (
+                          <span
+                            key={s}
+                            className={`rounded border px-1.5 py-0.5 text-[11px] font-semibold ${SETTING_BADGE_CLASSES[s]}`}
+                          >
+                            {SETTING_LABELS[s]}
+                          </span>
+                        ))}
                       </dd>
                     </div>
                   </dl>

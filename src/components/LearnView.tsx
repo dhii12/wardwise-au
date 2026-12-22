@@ -106,16 +106,16 @@ export function LearnView({
           </p>
         </div>
 
-        <div className="clinical-sheet w-full px-4 py-3 sm:w-64">
+        <div className="clinical-sheet w-full border-t-[3px] border-t-indigo-600 px-4 py-3 dark:border-t-indigo-400 sm:w-64">
           <div className="flex items-center justify-between text-xs font-medium">
-            <span className="text-[var(--text-muted)]">Progress</span>
-            <span className="font-mono-data font-semibold text-[var(--primary)]">
-              {completedLessons.length} / {CURRICULUM_LESSONS.length} lessons ({progressPct}%)
+            <span className="text-[var(--text-muted)]">Course Progress</span>
+            <span className="font-mono-data font-semibold text-indigo-700 dark:text-indigo-400">
+              {completedLessons.length} / {CURRICULUM_LESSONS.length} ({progressPct}%)
             </span>
           </div>
-          <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-[var(--bg)]">
+          <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-indigo-100 dark:bg-indigo-950">
             <div
-              className="h-full rounded-full bg-[var(--primary)] transition-all"
+              className="h-full rounded-full bg-indigo-600 transition-all dark:bg-indigo-400"
               style={{ width: `${progressPct}%` }}
             />
           </div>
@@ -142,17 +142,19 @@ export function LearnView({
                         onClick={() => handleChooseLesson(lesson.id)}
                         className={`flex w-full items-center gap-3 border-l-[3px] px-4 py-3 text-left transition-colors ${
                           active
-                            ? 'border-[var(--primary)] bg-[var(--primary-soft)]'
+                            ? 'border-indigo-600 bg-indigo-50/75 dark:border-indigo-400 dark:bg-indigo-950/40'
                             : 'border-transparent hover:bg-[var(--bg-subtle)]'
                         }`}
                       >
                         <span className="shrink-0">
                           {done ? (
-                            <CheckCircle2 className="h-4 w-4 text-[var(--primary)]" />
+                            <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
                           ) : (
                             <Circle
                               className={`h-4 w-4 ${
-                                active ? 'text-[var(--primary)]' : 'text-[var(--border-strong)]'
+                                active
+                                  ? 'text-indigo-600 dark:text-indigo-400'
+                                  : 'text-[var(--border-strong)]'
                               }`}
                             />
                           )}
@@ -185,19 +187,19 @@ export function LearnView({
         </aside>
 
         <article className={`lg:col-span-8 ${mobileShowReader ? 'block' : 'hidden lg:block'}`}>
-          <div className="clinical-sheet p-5 sm:p-8">
+          <div className="clinical-sheet border-t-[3px] border-t-indigo-600 p-5 dark:border-t-indigo-400 sm:p-8">
             {/* Top Mobile Back + Quick Prev/Next Bar */}
             <div className="mb-5 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-4">
               <button
                 type="button"
                 onClick={() => setMobileShowReader(false)}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] px-3 py-1.5 text-xs font-medium text-[var(--primary)] lg:hidden"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 dark:border-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300 lg:hidden"
               >
                 <ArrowLeft className="h-3.5 w-3.5" />
                 <span>All Lessons</span>
               </button>
 
-              <span className="font-mono-data text-xs font-semibold text-[var(--primary)]">
+              <span className="rounded-md border border-indigo-200 bg-indigo-50 px-2.5 py-1 font-mono-data text-xs font-semibold text-indigo-800 dark:border-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300">
                 Lesson {activeIndex + 1} of {CURRICULUM_LESSONS.length} · Module{' '}
                 {activeLesson.moduleNumber}
               </span>
@@ -246,8 +248,8 @@ export function LearnView({
                 {activeLesson.summary}
               </p>
 
-              <div className="mt-5 rounded-lg bg-[var(--bg-subtle)] p-4">
-                <div className="text-xs font-semibold uppercase tracking-wide text-[var(--text-subtle)]">
+              <div className="mt-5 rounded-lg border border-indigo-100 bg-indigo-50/55 p-4 dark:border-indigo-900/60 dark:bg-indigo-950/30">
+                <div className="text-xs font-semibold uppercase tracking-wide text-indigo-700 dark:text-indigo-300">
                   What you will learn
                 </div>
                 <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-[var(--text)]">
@@ -299,8 +301,10 @@ export function LearnView({
                   )}
 
                   {sec.clinicalRule && (
-                    <div className="clinical-callout-teal text-[15px] leading-relaxed text-[var(--text)]">
-                      <span className="font-semibold text-[var(--primary)]">Bedside Rule: </span>
+                    <div className="clinical-callout-indigo text-[15px] leading-relaxed text-[var(--text)]">
+                      <span className="font-semibold text-indigo-700 dark:text-indigo-300">
+                        Bedside Rule:{' '}
+                      </span>
                       {sec.clinicalRule}
                     </div>
                   )}
@@ -465,7 +469,7 @@ export function LearnView({
                 <button
                   type="button"
                   onClick={handleCompleteAndNext}
-                  className="inline-flex items-center gap-2 rounded-lg bg-[var(--primary)] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[var(--primary-hover)] dark:text-slate-950"
+                  className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-indigo-700 dark:bg-indigo-400 dark:text-slate-950 dark:hover:bg-indigo-300"
                 >
                   <span>
                     {nextLesson
